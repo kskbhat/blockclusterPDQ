@@ -5,7 +5,7 @@ Authors@R:
     person("Shrikrishna", "Bhat Kapu", , "skbhat.in@gmail.com", role = c("aut", "cre"),
            comment = c(ORCID = "0009-0000-6180-5783"))
 Description: What the package does (one paragraph).
-License: MIT + file LICENSE
+License: GPL (>= 3)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.2
