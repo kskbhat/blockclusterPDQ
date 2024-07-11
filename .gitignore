@@ -9,8 +9,9 @@
 # User-specific files
 .Ruserdata
 
-# Example code in package build process
+# Example code or data in package build process
 *-Ex.R
+*-Ex.rda
 
 # Output files from R CMD build
 /*.tar.gz
@@ -47,3 +48,6 @@ po/*~
 
 # RStudio Connect folder
 rsconnect/
+
+# File Reference for documentation
+man/kmeans.Rd

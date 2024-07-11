@@ -174,8 +174,15 @@ LBPDQ <- function(X,
 
   row_label = matrix(apply(p_ik,1,which.max), ncol = 1)
   col_label = matrix(apply(p_jl,1,which.max), ncol = 1)
-  q_k = as.matrix(table(row_label))
-  q_l = as.matrix(table(col_label))
+
+  if (pdtype == "pd") {
+    q_k = as.matrix(rep(1,K))
+    q_l = as.matrix(rep(1,L))
+  } else if (pdtype == "pdq") {
+    q_k = as.matrix(table(row_label))
+    q_l = as.matrix(table(col_label))
+  }
+
 
   # Validity of Initialization
   if (nrow(q_k) < K || nrow(q_l) < L) {

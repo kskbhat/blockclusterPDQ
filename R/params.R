@@ -1,4 +1,30 @@
-#paste0()
+# Update p_ik, p_jl
+p.params = function(){
+
+
+
+}
+
+# Update d_ik, d_jl
+d.params = function(){
+
+
+
+}
+
+# Update q_k, q_l
+q.params = function(){
+
+
+
+}
+
+# Update D_i, D_j
+JDF.params = function(){
+
+
+
+}
 
 #For euclidean distance
 euclidean.params = function(X, K, L, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
