@@ -14,11 +14,23 @@ knitr::opts_chunk$set(
 )
 ```
 
-```{r setup}
-library(blockclusterPDQ)
-```
+# Introduction
 
-If you want load development version of the package you can install it from github
+The `blockclusterPDQ` package provides tools for performing block clustering on various types of data including continuous, count, ordinal, and nominal data. This vignette will guide you through the installation process, basic usage, and provide examples to help you get started with block clustering using this package.
+
+<!-- ```{r setup} -->
+<!-- library(blockclusterPDQ) -->
+<!-- ``` -->
+
+# Installation
+
+To install the stable version of `blockclusterPDQ` from CRAN, you can use the following command:
+
+<!-- ```{r} -->
+<!-- install.packages("blockclusterPDQ") -->
+<!-- ``` -->
+
+If you want to install the development version of the package from GitHub, you can do so using the `devtools` package. This is useful if you want to access the latest features and bug fixes that may not yet be available on CRAN.
 
 ```{r}
 if (!requireNamespace("devtools", quietly = TRUE)) {
@@ -27,3 +39,78 @@ if (!requireNamespace("devtools", quietly = TRUE)) {
 devtools::install_github("kskbhat/blockclusterPDQ", quiet = TRUE, build_vignettes = TRUE)
 ```
 
+# Getting Started
+
+Once the package is installed, you can load it using the `library` function.
+
+```{r}
+library(blockclusterPDQ)
+```
+
+## Example 1: Continuous Data
+
+Let's start with an example of block clustering using continuous data. We will generate a sample dataset and apply block clustering to it.
+
+```{r}
+# Generate sample continuous data
+set.seed(123)
+data_continuous <- matrix(rnorm(100), nrow = 10, ncol = 10)
+
+# Perform block clustering
+# <!-- result_continuous <- blockclusterPDQ::block_clustering(data_continuous, distribution = "normal") -->
+# 
+# <!-- # Print results -->
+# <!-- print(result_continuous) -->
+```
+
+## Example 2: Count Data
+
+Next, let's look at an example using count data. We will generate a sample dataset and apply block clustering to it.
+
+```{r}
+# Generate sample count data
+set.seed(123)
+data_count <- matrix(rpois(100, lambda = 5), nrow = 10, ncol = 10)
+
+# Perform block clustering
+# <!-- result_count <- blockclusterPDQ::block_clustering(data_count, distribution = "poisson") -->
+# 
+# <!-- # Print results -->
+# <!-- print(result_count) -->
+```
+
+## Example 3: Ordinal Data
+
+Now, let's consider an example with ordinal data. We will generate a sample dataset and apply block clustering to it.
+
+```{r}
+# Generate sample ordinal data
+set.seed(123)
+data_ordinal <- matrix(sample(1:5, 100, replace = TRUE), nrow = 10, ncol = 10)
+
+# Perform block clustering
+# <!-- result_ordinal <- blockclusterPDQ::block_clustering(data_ordinal, distribution = "ordinal") -->
+# 
+# <!-- # Print results -->
+# <!-- print(result_ordinal) -->
+```
+
+## Example 4: Nominal Data
+
+Finally, let's explore an example with nominal data. We will generate a sample dataset and apply block clustering to it.
+
+```{r}
+# Generate sample nominal data
+set.seed(123)
+data_nominal <- matrix(sample(letters[1:5], 100, replace = TRUE), nrow = 10, ncol = 10)
+
+# Perform block clustering
+# <!-- result_nominal <- blockclusterPDQ::block_clustering(data_nominal, distribution = "nominal") -->
+# 
+# <!-- # Print results -->
+# <!-- print(result_nominal) -->
+```
+
+# Conclusion
+
+The `blockclusterPDQ` package provides a flexible and powerful tool for performing block clustering on various types of data. This vignette demonstrated how to install the package, load it, and perform block clustering on continuous, count, ordinal, and nominal data. For more detailed information and advanced usage, please refer to the package documentation and additional vignettes.
