@@ -20,7 +20,7 @@ if (!requireNamespace("devtools", quietly = TRUE)) {
 Once `devtools` is installed, you can install the `blockclusterPDQ` package from GitHub with the following command:
 
 ```r
-devtools::install_github("kskbhat/blockclusterPDQ", quiet = TRUE, build_vignettes = TRUE)
+devtools::install_github("kskbhat/blockclusterPDQ", build_vignettes = TRUE)
 ```
 
 ### Step 3: Access Package Documentation
