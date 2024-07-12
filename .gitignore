@@ -51,3 +51,4 @@ rsconnect/
 
 # File Reference for documentation
 man/kmeans.Rd
+inst/doc

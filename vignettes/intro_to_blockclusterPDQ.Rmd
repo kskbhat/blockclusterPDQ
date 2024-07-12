@@ -1,0 +1,29 @@
+---
+title: "Introduction to blockclusterPDQ"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Introduction to blockclusterPDQ}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>"
+)
+```
+
+```{r setup}
+library(blockclusterPDQ)
+```
+
+If you want load development version of the package you can install it from github
+
+```{r}
+if (!requireNamespace("devtools", quietly = TRUE)) {
+  install.packages("devtools")
+}
+devtools::install_github("kskbhat/blockclusterPDQ",quiet = TRUE)
+```
+
