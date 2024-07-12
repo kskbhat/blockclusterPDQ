@@ -7,9 +7,9 @@ To install the package from GitHub, you need to use the `devtools` package. If y
 
 ```r
 if (!requireNamespace("devtools", quietly = TRUE)) {
-  install.packages("devtools")
+    install.packages("devtools")
 }
-devtools::install_github("kskbhat/blockclusterPDQ")
+devtools::install_github("kskbhat/blockclusterPDQ", build_vignettes = TRUE)
 ```
 
 When rendered, it will clearly show the instructions and the R code necessary for users to install the package from a GitHub repository.
