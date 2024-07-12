@@ -1,36 +1,50 @@
+
+<!-- README.md is generated from README.Rmd. Please edit that file -->
+
 # blockclusterPDQ
-R Package for PDQ Block Clustering
 
-## Installing the `blockclusterPDQ` Package from GitHub
+<!-- badges: start -->
+<!-- badges: end -->
 
-To install the development version of the `blockclusterPDQ` package from GitHub, you will need the `devtools` package. Follow the steps below to ensure you have `devtools` installed, and then use it to install `blockclusterPDQ`.
+The goal of blockclusterPDQ is to …
 
-### Step 1: Install `devtools` (if not already installed)
+## Installation
 
-If you do not have the `devtools` package installed, you can install it using the following R code:
+You can install the development version of blockclusterPDQ from
+[GitHub](https://github.com/) with:
 
-```r
-if (!requireNamespace("devtools", quietly = TRUE)) {
-  install.packages("devtools")
-}
+``` r
+# install.packages("devtools")
+devtools::install_github("kskbhat/blockclusterPDQ")
 ```
 
-### Step 2: Install `blockclusterPDQ` from GitHub
+## Example
 
-Once `devtools` is installed, you can install the `blockclusterPDQ` package from GitHub with the following command:
+This is a basic example which shows you how to solve a common problem:
 
-```r
-devtools::install_github("kskbhat/blockclusterPDQ", build_vignettes = TRUE)
+``` r
+library(blockclusterPDQ)
+## basic example code
 ```
 
-### Step 3: Access Package Documentation
+What is special about using `README.Rmd` instead of just `README.md`?
+You can include R chunks like so:
 
-After installation, you can access detailed help and function documentation for the `blockclusterPDQ` package by running:
-
-```r
-help(package = "blockclusterPDQ")
+``` r
+summary(cars)
+#>      speed           dist       
+#>  Min.   : 4.0   Min.   :  2.00  
+#>  1st Qu.:12.0   1st Qu.: 26.00  
+#>  Median :15.0   Median : 36.00  
+#>  Mean   :15.4   Mean   : 42.98  
+#>  3rd Qu.:19.0   3rd Qu.: 56.00  
+#>  Max.   :25.0   Max.   :120.00
 ```
 
-This command will open the comprehensive help files and function documentation, providing you with all the necessary information to use the `blockclusterPDQ` package effectively.
+You’ll still need to render `README.Rmd` regularly, to keep `README.md`
+up-to-date. `devtools::build_readme()` is handy for this.
 
-By following these steps, you can easily install and start using the `blockclusterPDQ` package for your block clustering needs.
+You can also embed plots, for example:
+
+In that case, don’t forget to commit and push the resulting figure
+files, so they display on GitHub and CRAN.
