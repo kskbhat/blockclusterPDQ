@@ -6,7 +6,9 @@ R Package for PDQ Block Clustering
 To install the package from GitHub, you need to use the `devtools` package. If you don't have `devtools` installed, you can install it first and load package from GitHub as
 
 ```r
-install.packages("devtools")
+if (!requireNamespace("devtools", quietly = TRUE)) {
+  install.packages("devtools")
+}
 devtools::install_github("kskbhat/blockclusterPDQ")
 ```
 
