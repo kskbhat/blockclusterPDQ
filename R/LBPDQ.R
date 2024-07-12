@@ -19,16 +19,15 @@
 LBPDQ <- function(X,
                   K,
                   L,
-                  distance = c("euclidean","chisquare","guassianpd","tpd","ordinal","nominal"), #Blcok distance
-                  pdtype = c("pdq","pd"),
-                  assign = c("classify","cluster"),
+                  distance = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"), # Blcok distance
+                  pdtype = c("pdq", "pd"),
+                  assign = c("classify", "cluster"),
                   threshold = 0.01,
                   iter.max = 100,
-                  initialize = c("lbm","pdqclust","input"),
+                  initialize = c("lbm", "pdqclust", "input"),
                   row_mem.prob = NULL,
-                  col_mem.prob = NULL
-) {
-  #START
+                  col_mem.prob = NULL) {
+  # START
 
   # Importing subsidiary R scripts -------------------------------------------
   # source("R/params.R") # has functions for updates block distances
@@ -46,9 +45,9 @@ LBPDQ <- function(X,
   # q_l = column cluster size i.e., q_.l
 
   # install and Load the required packages ----------------------------------
-  #Packages Details
-  #"FPDclustering","blockcluster" packages used for initialisation
-  #"rootSolve" packages used for solving [ADD]
+  # Packages Details
+  # "FPDclustering","blockcluster" packages used for initialisation
+  # "rootSolve" packages used for solving [ADD]
 
   # list.of.packages <- c("FPDclustering","blockcluster","rootSolve")
   # new.packages <- list.of.packages[!(list.of.packages %in% installed.packages()[,"Package"])]
@@ -81,7 +80,7 @@ LBPDQ <- function(X,
 
   # Valid distance
   blockdist <- match.arg(distance)
-  blockdist = distance
+  blockdist <- distance
   # Check if all values in X are positive integers when distance is chi, ordinal amd nominal
   if (blockdist %in% c("chisquare", "ordinal", "nominal") && (any(X < 0) || any(X - round(X) != 0))) {
     stop("All values in 'X' must be positive integers when distance is 'chisquare', 'ordinal', 'nominal'.")
@@ -126,101 +125,101 @@ LBPDQ <- function(X,
     }
   }
 
-  eps=.Machine$double.xmin
-  rmax=.Machine$double.xmax
+  eps <- .Machine$double.xmin
+  rmax <- .Machine$double.xmax
 
   name.distance <- paste(noquote(blockdist))
   name.K <- paste(deparse(K))
   name.L <- paste(deparse(L))
   name.assign <- paste(noquote(assign))
   cat("-------------------------------------------------------------------------------------")
-  cat("\nLBPDQ:",name.assign,name.distance,"distance with",name.K,"row clusters and",name.L,"column clusters\n")
+  cat("\nLBPDQ:", name.assign, name.distance, "distance with", name.K, "row clusters and", name.L, "column clusters\n")
   cat("-------------------------------------------------------------------------------------\n")
 
 
   # Initialisation of parameters based on initialize method -----------------
   if (initialize == "lbm") {
-    if(blockdist %in% c("euclidean","guassianpd","tpd")){
-      coclust_result = coclusterContinuous(X,nbcocluster=c(K,L))
+    if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
+      coclust_result <- coclusterContinuous(X, nbcocluster = c(K, L))
     } else if (blockdist == "chisquare") {
-      coclust_result = coclusterContingency(X,nbcocluster=c(K,L))
+      coclust_result <- coclusterContingency(X, nbcocluster = c(K, L))
     } else if (blockdist == "nominal") {
-      coclust_result = coclusterCategorical(X,nbcocluster=c(K,L))
+      coclust_result <- coclusterCategorical(X, nbcocluster = c(K, L))
     } else if (blockdist == "ordinal") {
       stop("Not Added ordinal Initialisation in lbm Initialisation")
     }
-    p_ik = coclust_result@rowposteriorprob
-    p_jl = coclust_result@colposteriorprob
+    p_ik <- coclust_result@rowposteriorprob
+    p_jl <- coclust_result@colposteriorprob
   } else if (initialize == "pdqclust") {
-    if(blockdist %in% c("euclidean","guassianpd","tpd")){
-      row_result = PDQ(X, K)
-      col_result = PDQ(t(X), L)
+    if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
+      row_result <- PDQ(X, K)
+      col_result <- PDQ(t(X), L)
     } else if (blockdist == "chisquare") {
-      row_result = PDQ(X, K, dist = "chi")
-      col_result = PDQ(t(X), L, dist = "chi")
+      row_result <- PDQ(X, K, dist = "chi")
+      col_result <- PDQ(t(X), L, dist = "chi")
     } else if (blockdist == "nominal") {
-      row_result = PDQ(X, K, dist = "gower", cat = 1:d)
-      col_result = PDQ(t(X), L, dist = "gower", cat = 1:d)
+      row_result <- PDQ(X, K, dist = "gower", cat = 1:d)
+      col_result <- PDQ(t(X), L, dist = "gower", cat = 1:d)
     } else if (blockdist == "ordinal") {
-      row_result = PDQ(X, K, dist = "gower", ord = 1:d)
-      col_result = PDQ(t(X), L, dist = "gower", ord = 1:d)
+      row_result <- PDQ(X, K, dist = "gower", ord = 1:d)
+      col_result <- PDQ(t(X), L, dist = "gower", ord = 1:d)
     }
-    p_ik = row_result$probability
-    p_jl = col_result$probability
+    p_ik <- row_result$probability
+    p_jl <- col_result$probability
   } else if (initialize == "pdqclust") {
-    p_ik = row_mem.prob
-    p_jl = col_mem.prob
+    p_ik <- row_mem.prob
+    p_jl <- col_mem.prob
   }
 
-  row_label = matrix(apply(p_ik,1,which.max), ncol = 1)
-  col_label = matrix(apply(p_jl,1,which.max), ncol = 1)
+  row_label <- matrix(apply(p_ik, 1, which.max), ncol = 1)
+  col_label <- matrix(apply(p_jl, 1, which.max), ncol = 1)
 
   if (pdtype == "pd") {
-    q_k = as.matrix(rep(1,K))
-    q_l = as.matrix(rep(1,L))
+    q_k <- as.matrix(rep(1, K))
+    q_l <- as.matrix(rep(1, L))
   } else if (pdtype == "pdq") {
-    q_k = as.matrix(table(row_label))
-    q_l = as.matrix(table(col_label))
+    q_k <- as.matrix(table(row_label))
+    q_l <- as.matrix(table(col_label))
   }
 
 
   # Validity of Initialization
   if (nrow(q_k) < K || nrow(q_l) < L) {
-    stop(paste(noquote(assign),"Initialize method producing empty block clusters. Use another method or input the values of row_mem.prob and col_mem.prob in the function."))
+    stop(paste(noquote(assign), "Initialize method producing empty block clusters. Use another method or input the values of row_mem.prob and col_mem.prob in the function."))
   }
 
   # Fixing row column marginal distances as 1
-  d_ik = matrix(1,nrow=n,ncol=K)
-  d_jl = matrix(1,nrow=d,ncol=L)
+  d_ik <- matrix(1, nrow = n, ncol = K)
+  d_jl <- matrix(1, nrow = d, ncol = L)
 
 
   # Update theta_kl_b -------------------------------------------------------
 
-  blockdist.params = paste0(blockdist,".params")
+  blockdist.params <- paste0(blockdist, ".params.mu_kl")
 
-  mu_kl_b = do.call(blockdist.params,list(X, K, L, p_ik, p_jl, d_ik, d_jl, q_k, q_l, assign, itr.step ="block"))
+  mu_kl_b <- do.call(blockdist.params, list(X, K, L, p_ik, p_jl, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
 
 
   # Block clustering --------------------------------------------------------
 
   # some empty arrays and lists to store outputs
 
-  mu_kl_r_masterlist = list()
-  mu_kl_c_list = list()
-  mu_kl_c_masterlist = list()
+  mu_kl_r_masterlist <- list()
+  mu_kl_c_list <- list()
+  mu_kl_c_masterlist <- list()
 
 
-  #block iteration counter
-  block.itr = 1
+  # block iteration counter
+  block.itr <- 1
 
   repeat {
     # Updating initial theta_kl_r ---------------------------------------------
-    #block iteration counter
-    row.itr = 1
+    # block iteration counter
+    row.itr <- 1
 
-    mu_kl_b = mu_kl_r
+    mu_kl_b <- mu_kl_r
 
-    mu_kl_r_list = list(mu_kl_r)
+    mu_kl_r_list <- list(mu_kl_r)
 
 
 
@@ -233,12 +232,11 @@ LBPDQ <- function(X,
 
     # Repeat block clustering until converges ---------------------------------
 
-    block.itr = block.itr + 1
-    if (block.itr > iter.max || ADD ) {
+    block.itr <- block.itr + 1
+    if (block.itr > iter.max || ADD) {
       break
     }
   }
 
-  #END
+  # END
 }
-
