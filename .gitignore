@@ -12,6 +12,8 @@
 # Example code or data in package build process
 *-Ex.R
 *-Ex.rda
+*-Ex.md
+*-Ex.rmd
 
 # Output files from R CMD build
 /*.tar.gz
