@@ -1,3 +1,9 @@
 ^README\.Rmd$
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^.*-Ex\.R$
+^.*-Ex\.rda$
+^data/.*-Ex\.rda$
+^.*\.md$
+^Documentation-Ex\.R$
+^Data_to_check-Ex\.R$

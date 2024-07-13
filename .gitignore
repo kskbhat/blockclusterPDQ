@@ -24,7 +24,7 @@
 # RStudio files
 .Rproj.user/
 
-# produced vignettes
+# Produced vignettes
 vignettes/*.html
 vignettes/*.pdf
 
@@ -45,7 +45,7 @@ vignettes/*.pdf
 # pkgdown site
 docs/
 
-# translation temp files
+# Translation temp files
 po/*~
 
 # RStudio Connect folder
@@ -54,3 +54,8 @@ rsconnect/
 # File Reference for documentation
 man/kmeans.Rd
 inst/doc
+
+# Additional entries
+# Ignore Documentation-Ex and Data_to_check-Ex files
+Documentation-Ex.R
+Data_to_check-Ex.R
