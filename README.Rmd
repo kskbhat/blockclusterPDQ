@@ -1,5 +1,5 @@
 ---
-title: "Installing blockclusterPDQ Package"
+title: "Installation and Help for the blockclusterPDQ Package"
 output: html_document
 ---
 
