@@ -1,7 +1,5 @@
----
-title: "Installation and Help for the blockclusterPDQ Package"
-output: html_document
----
+
+# Installation and Help for the `blockclusterPDQ` Package
 
 ## Installing the `blockclusterPDQ` Package from GitHub
 
