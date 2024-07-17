@@ -2,7 +2,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
 ^.*-Ex\.R$
-^.*-Ex\.rda$
+^.*_Ex\.rda$
 ^data/.*-Ex\.rda$
 ^.*\.md$
 ^Documentation-Ex\.R$
