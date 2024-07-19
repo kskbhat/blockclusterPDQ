@@ -58,7 +58,7 @@ data_continuous <- matrix(rnorm(100), nrow = 10, ncol = 10)
 
 # Perform block clustering
 # <!-- result_continuous <- blockclusterPDQ::block_clustering(data_continuous, distribution = "normal") -->
-# 
+#
 # <!-- # Print results -->
 # <!-- print(result_continuous) -->
 ```
@@ -74,7 +74,7 @@ data_count <- matrix(rpois(100, lambda = 5), nrow = 10, ncol = 10)
 
 # Perform block clustering
 # <!-- result_count <- blockclusterPDQ::block_clustering(data_count, distribution = "poisson") -->
-# 
+#
 # <!-- # Print results -->
 # <!-- print(result_count) -->
 ```
@@ -90,7 +90,7 @@ data_ordinal <- matrix(sample(1:5, 100, replace = TRUE), nrow = 10, ncol = 10)
 
 # Perform block clustering
 # <!-- result_ordinal <- blockclusterPDQ::block_clustering(data_ordinal, distribution = "ordinal") -->
-# 
+#
 # <!-- # Print results -->
 # <!-- print(result_ordinal) -->
 ```
@@ -106,7 +106,7 @@ data_nominal <- matrix(sample(letters[1:5], 100, replace = TRUE), nrow = 10, nco
 
 # Perform block clustering
 # <!-- result_nominal <- blockclusterPDQ::block_clustering(data_nominal, distribution = "nominal") -->
-# 
+#
 # <!-- # Print results -->
 # <!-- print(result_nominal) -->
 ```
