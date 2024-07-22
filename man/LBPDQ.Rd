@@ -8,39 +8,61 @@ LBPDQ(
   X,
   K,
   L,
+  method = c("BEM1", "BEM2", "FDKM"),
   distance = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"),
   pdtype = c("pdq", "pd"),
   assign = c("classify", "cluster"),
   threshold = 0.01,
   iter.max = 100,
   initialize = c("lbm", "pdqclust", "input"),
-  row_mem.prob = NULL,
-  col_mem.prob = NULL
+  row_mem = NULL,
+  col_mem = NULL
 )
 }
 \arguments{
-\item{X}{Input data as matrix.}
+\item{X}{Input data as a matrix.}
 
-\item{K}{Integer value specifying the number of column clusters.}
+\item{K}{Integer value specifying the number of row clusters.}
 
 \item{L}{Integer value specifying the number of column clusters.}
 
-\item{distance}{Character string specifying the distance metric to be used for calculating block cluster distance.}
+\item{method}{Character string specifying the algorithm used for clustering. Options are "BEM1", "BEM2", "FDKM".}
 
-\item{pdtype}{Character string specifying pd principle assumption.}
+\item{distance}{Character string specifying the distance metric to be used for calculating block cluster distance.
+Options are "euclidean", "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".}
 
-\item{assign}{Character string specifying assignment type.}
+\item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" and "pd".}
 
-\item{threshold}{Numeric value specifying the threshold to stop iterations in all row, column and block cluster levels.}
+\item{assign}{Character string specifying assignment type. Options are "classify" and "cluster".}
 
-\item{iter.max}{Integer value specifying the maximum number of iterations in all row, column and block cluster levels.}
+\item{threshold}{Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.}
 
-\item{initialize}{Character string specifying algorithm used to initialize row and column membership probability matrix.}
+\item{iter.max}{Integer value specifying the maximum number of iterations in all row, column, and block cluster levels.}
 
-\item{row_mem.prob}{Initial row membership probability matrix when initialize == "input".}
+\item{initialize}{Character string specifying the algorithm used to initialize row and column membership probability matrices.
+Options are "lbm", "pdqclust", and "input".}
 
-\item{col_mem.prob}{Initial column membership probability matrix when initialize == "input".}
+\item{row_mem}{Initial row membership probability matrix when \code{initialize == "input"}.}
+
+\item{col_mem}{Initial column membership probability matrix when \code{initialize == "input"}.}
+}
+\value{
+A list containing:
+\item{row_membership}{Row membership probability matrix.}
+\item{col_membership}{Column membership probability matrix.}
+\item{block_distances}{Block cluster distances.}
+\item{iterations}{Number of iterations performed.}
+\item{converged}{Logical indicating if the algorithm converged.}
 }
 \description{
-Latent Block Probabilistic Distance Clustering
+This function performs Latent Block Probabilistic Distance Clustering on the input data matrix \code{X}.
+}
+\examples{
+# Example usage:
+X <- matrix(runif(100), nrow = 10, ncol = 10)
+result <- LBPDQ(X, K = 3, L = 2, distance = "euclidean", pdtype = "pdq", assign = "cluster")
+print(result)
+}
+\references{
+Author, A. A., Author, B. B., & Author, C. C. (Year). Title of the paper. \emph{Journal Name}, \bold{Volume(Issue)}, pages. \url{https://doi.org/xx.xxx/yyyy}
 }
