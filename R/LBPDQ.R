@@ -1,32 +1,51 @@
 #' Latent Block Probabilistic Distance Clustering
 #'
-#' @param X Input data as matrix.
-#' @param K Integer value specifying the number of column clusters.
-#' @param L Integer value specifying the number of column clusters.
-#' @param distance Character string specifying the distance metric to be used for calculating block cluster distance.
-#' @param pdtype Character string specifying pd principle assumption.
-#' @param assign Character string specifying assignment type.
-#' @param threshold Numeric value specifying the threshold to stop iterations in all row, column and block cluster levels.
-#' @param iter.max Integer value specifying the maximum number of iterations in all row, column and block cluster levels.
-#' @param initialize 	Character string specifying algorithm used to initialize row and column membership probability matrix.
-#' @param row_mem.prob Initial row membership probability matrix when initialize == "input".
-#' @param col_mem.prob Initial column membership probability matrix when initialize == "input".
+#' This function performs Latent Block Probabilistic Distance Clustering on the input data matrix `X`.
 #'
-#' @return
+#' @param X Input data as a matrix.
+#' @param K Integer value specifying the number of row clusters.
+#' @param L Integer value specifying the number of column clusters.
+#' @param method Character string specifying the algorithm used for clustering. Options are "BEM1", "BEM2", "FDKM".
+#' @param distance Character string specifying the distance metric to be used for calculating block cluster distance.
+#'                 Options are "euclidean", "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".
+#' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" and "pd".
+#' @param assign Character string specifying assignment type. Options are "classify" and "cluster".
+#' @param threshold Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.
+#' @param iter.max Integer value specifying the maximum number of iterations in all row, column, and block cluster levels.
+#' @param initialize Character string specifying the algorithm used to initialize row and column membership probability matrices.
+#'                   Options are "lbm", "pdqclust", and "input".
+#' @param row_mem Initial row membership probability matrix when `initialize == "input"`.
+#' @param col_mem Initial column membership probability matrix when `initialize == "input"`.
+#'
+#' @return A list containing:
+#' \item{row_membership}{Row membership probability matrix.}
+#' \item{col_membership}{Column membership probability matrix.}
+#' \item{block_distances}{Block cluster distances.}
+#' \item{iterations}{Number of iterations performed.}
+#' \item{converged}{Logical indicating if the algorithm converged.}
+#'
+#' @references
+#' Author, A. A., Author, B. B., & Author, C. C. (Year). Title of the paper. \emph{Journal Name}, \bold{Volume(Issue)}, pages. \url{https://doi.org/xx.xxx/yyyy}
+#'
 #' @export
 #'
 #' @examples
+#' # Example usage:
+#' X <- matrix(runif(100), nrow = 10, ncol = 10)
+#' result <- LBPDQ(X, K = 3, L = 2, distance = "euclidean", pdtype = "pdq", assign = "cluster")
+#' print(result)
 LBPDQ <- function(X,
                   K,
                   L,
+                  method = c("BEM1","BEM2","FDKM"),
                   distance = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"), # Blcok distance
                   pdtype = c("pdq", "pd"),
                   assign = c("classify", "cluster"),
                   threshold = 0.01,
                   iter.max = 100,
                   initialize = c("lbm", "pdqclust", "input"),
-                  row_mem.prob = NULL,
-                  col_mem.prob = NULL) {
+                  row_mem = NULL,
+                  col_mem = NULL) {
   # START
 
   # Importing subsidiary R scripts -------------------------------------------
@@ -68,15 +87,17 @@ LBPDQ <- function(X,
 
   # Check if K is a positive integer less than n and greater than 2
   if (K < 2 || K >= n || K - round(K) != 0) {
-    cat("Invalid value for K. K must be a positive integer less than n.\n")
-    K <- as.integer(readline("Enter a new value for K: "))
+    stop("Invalid value for K. K must be a positive integer less than the number of rows.")
   }
 
   # Check if L is a positive integer less than d and greater than 2
   if (L < 2 || L >= d || L - round(L) != 0) {
-    cat("Invalid value for L. L must greater than 1 less than d.\n")
-    L <- as.integer(readline("Enter a new value for L: "))
+    stop("Invalid value for L. L must be a positive integer less than the number of columns.")
   }
+
+  # Valid method
+  method <- match.arg(method)
+
 
   # Valid distance
   blockdist <- match.arg(distance)
@@ -92,16 +113,14 @@ LBPDQ <- function(X,
   # Valid assign
   assign <- match.arg(assign)
 
-  # Check if threshold is a numeric value
+  # Ensure threshold is numeric
   if (!is.numeric(threshold)) {
-    cat("Invalid threshold value. Please provide a numeric value.\n")
-    threshold <- as.numeric(readline("Enter a valid threshold: "))
+    stop("Invalid threshold value. Please provide a numeric value.")
   }
 
-  # Check if iter.max is positive integer
-  if (iter.max < 0 || iter.max - round(iter.max) != 0) {
-    cat("Invalid iter.max value. Please provide a positive integer value.\n")
-    iter.max <- as.integer(readline("Enter a valid iter.max: "))
+  # Ensure iter.max is a positive integer
+  if (iter.max <= 0 || iter.max != as.integer(iter.max)) {
+    stop("Invalid iter.max value. Please provide a positive integer value.")
   }
 
   # Valid initialize
@@ -109,19 +128,19 @@ LBPDQ <- function(X,
 
   # Check input values if initialize is "input"
   if (initialize == "input") {
-    # Check if row_mem.prob and col_mem.prob are provided and have the correct dimensions
-    if (is.null(row_mem.prob) || is.null(col_mem.prob) || nrow(row_mem.prob) != n || ncol(row_mem.prob) != K || nrow(col_mem.prob) != d || ncol(col_mem.prob) != L) {
-      stop("When initialize is 'input', row_mem.prob should be an n [row in X] x K matrix and col_mem.prob should be a d [col in X] x L matrix.")
+    # Check if row_mem and col_mem are provided and have the correct dimensions
+    if (is.null(row_mem) || is.null(col_mem) || nrow(row_mem) != n || ncol(row_mem) != K || nrow(col_mem) != d || ncol(col_mem) != L) {
+      stop("When initialize is 'input', row_mem should be an n [row in X] x K matrix and col_mem should be a d [col in X] x L matrix.")
     }
 
-    # Check if the sum of all elements in each row of row_mem.prob is equal to 1
-    if (!all(round(rowSums(row_mem.prob)) == 1)) {
-      stop("The sum of elements in each row of row_mem.prob should be equal to 1.")
+    # Check if the sum of all elements in each row of row_mem is equal to 1
+    if (!all(round(rowSums(row_mem)) == 1)) {
+      stop("The sum of elements in each row of row_mem should be equal to 1.")
     }
 
-    # Check if the sum of all elements in each row of col_mem.prob is equal to 1
-    if (!all(round(rowSums(col_mem.prob)) == 1)) {
-      stop("The sum of elements in each row of col_mem.prob should be equal to 1.")
+    # Check if the sum of all elements in each row of col_mem is equal to 1
+    if (!all(round(rowSums(col_mem)) == 1)) {
+      stop("The sum of elements in each row of col_mem should be equal to 1.")
     }
   }
 
@@ -138,39 +157,15 @@ LBPDQ <- function(X,
 
 
   # Initialisation of parameters based on initialize method -----------------
-  if (initialize == "lbm") {
-    if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
-      coclust_result <- coclusterContinuous(X, nbcocluster = c(K, L))
-    } else if (blockdist == "chisquare") {
-      coclust_result <- coclusterContingency(X, nbcocluster = c(K, L))
-    } else if (blockdist == "nominal") {
-      coclust_result <- coclusterCategorical(X, nbcocluster = c(K, L))
-    } else if (blockdist == "ordinal") {
-      stop("Not Added ordinal Initialisation in lbm Initialisation")
-    }
-    p_ik <- coclust_result@rowposteriorprob
-    p_jl <- coclust_result@colposteriorprob
-  } else if (initialize == "pdqclust") {
-    if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
-      row_result <- PDQ(X, K)
-      col_result <- PDQ(t(X), L)
-    } else if (blockdist == "chisquare") {
-      row_result <- PDQ(X, K, dist = "chi")
-      col_result <- PDQ(t(X), L, dist = "chi")
-    } else if (blockdist == "nominal") {
-      row_result <- PDQ(X, K, dist = "gower", cat = 1:d)
-      col_result <- PDQ(t(X), L, dist = "gower", cat = 1:d)
-    } else if (blockdist == "ordinal") {
-      row_result <- PDQ(X, K, dist = "gower", ord = 1:d)
-      col_result <- PDQ(t(X), L, dist = "gower", ord = 1:d)
-    }
-    p_ik <- row_result$probability
-    p_jl <- col_result$probability
-  } else if (initialize == "pdqclust") {
-    p_ik <- row_mem.prob
-    p_jl <- col_mem.prob
-  }
+  # Example usage of the initialize_parameters function
+  initialize_method <- paste0("initialize_", initialize)
+  initialize_result  <- do.call(initialize_method, list(X, K, L, blockdist, row_mem, col_mem))
 
+  # Extract the initialized parameters
+  p_ik_hat <- initialize_result$p_ik
+  p_jl_hat <- initialize_result$p_jl
+
+  #pending: is matrix needed _label
   row_label <- matrix(apply(p_ik, 1, which.max), ncol = 1)
   col_label <- matrix(apply(p_jl, 1, which.max), ncol = 1)
 
@@ -182,44 +177,59 @@ LBPDQ <- function(X,
     q_l <- as.matrix(table(col_label))
   }
 
-
   # Validity of Initialization
   if (nrow(q_k) < K || nrow(q_l) < L) {
-    stop(paste(noquote(assign), "Initialize method producing empty block clusters. Use another method or input the values of row_mem.prob and col_mem.prob in the function."))
+    stop(paste(noquote(initialize), "Initialize method producing empty block clusters. Use another method or input the values of row_mem and col_mem in the function."))
   }
 
   # Fixing row column marginal distances as 1
   d_ik <- matrix(1, nrow = n, ncol = K)
   d_jl <- matrix(1, nrow = d, ncol = L)
 
+  if (assign == "classify") {
+    p_ik_hat <- p.tilde(p_ik)
+    p_jl_hat <- p.tilde(p_jl)
+  } else {
+    p_ik_hat <- p_ik
+    p_jl_hat <- p_jl
+  }
 
   # Update theta_kl_b -------------------------------------------------------
+  blockdist = "euclidean"
+  blockdist.params <- paste0(blockdist, ".params")
 
-  blockdist.params <- paste0(blockdist, ".params.mu_kl")
+  params <- do.call(blockdist.params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
 
-  mu_kl_b <- do.call(blockdist.params, list(X, K, L, p_ik, p_jl, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
+  mu_kl_b = params$mu_kl
 
 
-  # Block clustering --------------------------------------------------------
+  # Algorithm Method --------------------------------------------------------
+
 
   # some empty arrays and lists to store outputs
-
+  mu_kl_b_list <- list()
   mu_kl_r_masterlist <- list()
-  mu_kl_c_list <- list()
+  mu_kl_r_list <- list()
   mu_kl_c_masterlist <- list()
+  mu_kl_c_list <- list()
+
+  # Block clustering --------------------------------------------------------
+  for (block.itr in 1:iter.max) {
+    mu_kl_b_list[block.itr] <- mu_kl_b
+
+    #initial row iteration block centre matrix theta_kl_b
+    mu_kl_r = mu_kl_b
+
+    # Row clustering ----------------------------------------------------------
+    for (row.itr in 1:iter.max) {
+
+      mu_kl_r_list[row.itr] <- mu_kl_r
 
 
-  # block iteration counter
-  block.itr <- 1
+    }
 
-  repeat {
-    # Updating initial theta_kl_r ---------------------------------------------
-    # block iteration counter
-    row.itr <- 1
+  }
 
-    mu_kl_b <- mu_kl_r
-
-    mu_kl_r_list <- list(mu_kl_r)
 
 
 
@@ -236,7 +246,71 @@ LBPDQ <- function(X,
     if (block.itr > iter.max || ADD) {
       break
     }
-  }
 
   # END
 }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# my_clustering_function <- function(data, n_clusters, method = c("algorithm1", "algorithm2", "algorithm3"), ...) {
+#   method <- match.arg(method)
+#
+#   result <- switch(method,
+#                    algorithm1 = {
+#                      # Code for algorithm 1
+#                      structure(list(clusters = clusters, additional_info = info1), class = "clustering_algorithm1")
+#                    },
+#                    algorithm2 = {
+#                      # Code for algorithm 2
+#                      structure(list(clusters = clusters, additional_info = info2), class = "clustering_algorithm2")
+#                    },
+#                    algorithm3 = {
+#                      # Code for algorithm 3
+#                      structure(list(clusters = clusters, additional_info = info3), class = "clustering_algorithm3")
+#                    },
+#                    stop("Invalid method selected."))
+#
+#   return(result)
+# }
+#
+# # Example methods to handle different output classes
+# print.clustering_algorithm1 <- function(x) {
+#   print("Output from algorithm 1")
+#   print(x$clusters)
+# }
+#
+# print.clustering_algorithm2 <- function(x) {
+#   print("Output from algorithm 2")
+#   print(x$clusters)
+# }
+#
+# print.clustering_algorithm3 <- function(x) {
+#   print("Output from algorithm 3")
+#   print(x$clusters)
+# }
