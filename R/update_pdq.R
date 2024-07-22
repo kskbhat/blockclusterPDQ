@@ -167,17 +167,52 @@ update_d_jl <- function(d, L, p_ik_array, d_ijkl, q_k_array) {
   d_jl
 }
 
+# To update q_kl ----------------------------------------------------------
+update_q_kl <- function(q_k, q_l) {
+  q_kl <- q_k %*% t(q_l)
+  q_kl
+}
+
+# To update p_ijkl --------------------------------------------------------
+update_p_ijkl <- function(p_ik, p_jl) {
+  p_ijkl <- array(dim = c(K, L, n, d))
+  for (i in 1:n) {
+    for (j in 1:d) {
+      p_ijkl[, , i, j] <- as.matrix(p_ik[i, ]) %*% t(as.matrix(p_jl[j, ]))
+    }
+  }
+  p_ijkl
+}
+
 # To update JDF_i ----------------------------------------------------------
-# v1
-# v2
-# pending
+update_JDF_i <- function(K, n, p_ik, d_ik, q_k) {
+  JDF_i <- matrix(NA, nrow = n, ncol = 1)
+  for (i in 1:n) {
+    JDF_i[i, 1] <- sum((p_ik[i, ] * d_ik[i, ]) / t(q_k)) / (K)
+  }
+  JDF_i
+}
 
 # To update JDF_j ----------------------------------------------------------
-# v1
-# v2
-# pending
-
+update_JDF_j <- function(L, d, p_jl, d_jl, q_l) {
+  JDF_j <- matrix(NA, nrow = d, ncol = 1)
+  for (j in 1:d) {
+    JDF_j[j, 1] <- sum((p_jl[j, ] * d_jl[j, ]) / t(q_l)) / (L)
+  }
+  JDF_j
+}
 # To update JDF_ij ----------------------------------------------------------
-# v1
-# v2
-# pending
+update_JDF_ij <- function(K, L, n, d, p_ijkl, d_ijkl, q_kl) {
+  JDF_ij <- matrix(NA, nrow = n, ncol = d)
+  for (i in 1:n) {
+    for (j in 1:d) {
+      JDF_ij[i, j] <- sum((p_ijkl[, , i, j] * d_ijkl[, , i, j]) / q_kl) / (K * L)
+    }
+  }
+  JDF_ij
+}
+
+update_JDF_ij_simple <- function(JDF_i, JDF_j) {
+  JDF_ij <- JDF_i %*% t(JDF_j)
+  JDF_ij
+}
