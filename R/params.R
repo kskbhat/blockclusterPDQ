@@ -1,7 +1,7 @@
 # For euclidean distance mu_kl --------------------------------------------
 euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
-                                   assign = c("classify", "cluster"),
-                                   itr.step = c("block", "row", "col")) {
+                             assign = c("classify", "cluster"),
+                             itr.step = c("block", "row", "col")) {
   check_positive_integer(n, "n")
   check_positive_integer(d, "d")
   check_positive_integer(K, "K")
@@ -77,8 +77,8 @@ euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
 
 # For chisquare distance mu_kl --------------------------------------------
 chisquare.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
-                                   assign = c("classify", "cluster"),
-                                   itr.step = c("block", "row", "col")) {
+                             assign = c("classify", "cluster"),
+                             itr.step = c("block", "row", "col")) {
   check_positive_integer(n, "n")
   check_positive_integer(d, "d")
   check_positive_integer(K, "K")
@@ -143,5 +143,5 @@ chisquare.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
       }
     }
   }
-  list(mu_kl=mu_kl)
+  list(mu_kl = mu_kl)
 }

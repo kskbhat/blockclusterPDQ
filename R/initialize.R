@@ -1,4 +1,4 @@
-#initialize using "blockcluster" package
+# initialize using "blockcluster" package
 initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
   if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
     coclust_result <- coclusterContinuous(X, nbcocluster = c(K, L))
@@ -14,7 +14,7 @@ initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
   list(p_ik = coclust_result@rowposteriorprob, p_jl = coclust_result@colposteriorprob)
 }
 
-#initialize using "FPDclustering" package
+# initialize using "FPDclustering" package
 initialize_pdqclust <- function(X, K, L, blockdist, row_mem, col_mem) {
   if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
     row_result <- PDQ(X, K)
@@ -35,6 +35,6 @@ initialize_pdqclust <- function(X, K, L, blockdist, row_mem, col_mem) {
 }
 
 initialize_input <- function(X, K, L, blockdist, row_mem, col_mem) {
-  #pending class assignment for row_mem and col_mem
+  # pending class assignment for row_mem and col_mem
   list(p_ik = row_mem, p_jl = col_mem)
 }

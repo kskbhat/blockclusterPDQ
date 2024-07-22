@@ -37,7 +37,7 @@
 LBPDQ <- function(X,
                   K,
                   L,
-                  method = c("BEM1","BEM2","FDKM"),
+                  method = c("BEM1", "BEM2", "FDKM"),
                   distance = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"), # Blcok distance
                   pdtype = c("pdq", "pd"),
                   assign = c("classify", "cluster"),
@@ -159,13 +159,13 @@ LBPDQ <- function(X,
   # Initialisation of parameters based on initialize method -----------------
   # Example usage of the initialize_parameters function
   initialize_method <- paste0("initialize_", initialize)
-  initialize_result  <- do.call(initialize_method, list(X, K, L, blockdist, row_mem, col_mem))
+  initialize_result <- do.call(initialize_method, list(X, K, L, blockdist, row_mem, col_mem))
 
   # Extract the initialized parameters
   p_ik_hat <- initialize_result$p_ik
   p_jl_hat <- initialize_result$p_jl
 
-  #pending: is matrix needed _label
+  # pending: is matrix needed _label
   row_label <- matrix(apply(p_ik, 1, which.max), ncol = 1)
   col_label <- matrix(apply(p_jl, 1, which.max), ncol = 1)
 
@@ -195,12 +195,12 @@ LBPDQ <- function(X,
   }
 
   # Update theta_kl_b -------------------------------------------------------
-  blockdist = "euclidean"
+  blockdist <- "euclidean"
   blockdist.params <- paste0(blockdist, ".params")
 
   params <- do.call(blockdist.params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
 
-  mu_kl_b = params$mu_kl
+  mu_kl_b <- params$mu_kl
 
 
   # Algorithm Method --------------------------------------------------------
@@ -217,17 +217,13 @@ LBPDQ <- function(X,
   for (block.itr in 1:iter.max) {
     mu_kl_b_list[block.itr] <- mu_kl_b
 
-    #initial row iteration block centre matrix theta_kl_b
-    mu_kl_r = mu_kl_b
+    # initial row iteration block centre matrix theta_kl_b
+    mu_kl_r <- mu_kl_b
 
     # Row clustering ----------------------------------------------------------
     for (row.itr in 1:iter.max) {
-
       mu_kl_r_list[row.itr] <- mu_kl_r
-
-
     }
-
   }
 
 
@@ -240,12 +236,12 @@ LBPDQ <- function(X,
 
 
 
-    # Repeat block clustering until converges ---------------------------------
+  # Repeat block clustering until converges ---------------------------------
 
-    block.itr <- block.itr + 1
-    if (block.itr > iter.max || ADD) {
-      break
-    }
+  block.itr <- block.itr + 1
+  if (block.itr > iter.max || ADD) {
+    break
+  }
 
   # END
 }
