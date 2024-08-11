@@ -28,8 +28,8 @@ chisquare.blockdist <- function(X, K, L, n, d, params) {
 }
 
 
-# For guassianpd distance
-guassianpd.blockdist <- function(X, K, L, n, d, params) {
+# For gaussianpd distance
+gaussianpd.blockdist <- function(X, K, L, n, d, params) {
   # Initialize the array within the function
   den_ijkl <- array(dim = c(K, L, n, d))
   for (k in 1:K) {
