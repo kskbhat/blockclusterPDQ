@@ -66,8 +66,8 @@ LBPDQ <- function(X,
                   row_mem = NULL,
                   col_mem = NULL) {
   # START
-  require(FPDclustering)
-  require(blockcluster)
+  # require(FPDclustering)
+  # require(blockcluster)
 
   # Importing subsidiary R scripts -------------------------------------------
   # source("R/params.R") # has functions for updates block distances
@@ -237,7 +237,15 @@ LBPDQ <- function(X,
   # Algorithm Method --------------------------------------------------------
   method.algo <- paste0("method.", method)
   out <- do.call(method.algo, list(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, JDF_ij, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype))
-
+  cat("\n")
+  cat("Row Clusters\n")
+  cat(out$row_mem)
+  cat("\n")
+  cat("Column Clusters\n")
+  cat(out$col_mem)
+  cat("\n")
+  cat("\nAvailable components:\n")
+  print(names(out))
   structure(out, class = "LBPDQ")
 }
 
@@ -253,7 +261,7 @@ LBPDQ <- function(X,
 #' @details
 #' The `plot.LBPDQ` function offers two types of visualizations:
 #' \describe{
-#'   \item{`"blockcluster"`}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference.}
+#'   \item{`"blockcluster"`}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference. Optionally, row and column labels can be displayed.}
 #'   \item{`"distribution"`}{This plot shows histograms of data values within each block and a final mixture density histogram.}
 #' }
 #'
@@ -264,73 +272,6 @@ LBPDQ <- function(X,
 #' # 'result' is an object of class 'LBPDQ'
 #' plot(result, type = "blockcluster")
 #' plot(result, type = "distribution")
-# plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE, ...) {
-#   if (!inherits(x, "LBPDQ")) {
-#     stop("The object is not of class 'LBPDQ'")
-#   }
-#
-#   # Valid method
-#   type <- match.arg(type)
-#
-#   data <- x$data
-#   rowclust_size <- x$rowclust_size
-#   colclust_size <- x$colclust_size
-#
-#
-#   blockclusterplot <- type == "blockcluster"
-#   min_val <- min(data)
-#   max_val <- max(data)
-#
-#   if (blockclusterplot) {
-#     layout(matrix(data = c(1, 2, 3), nrow = 1, ncol = 3), widths = c(6, 6, 1))
-#     Color <- gray((0:256) / 256)
-#     ColorLevels <- seq(min_val, max_val, length = length(Color))
-#
-#     # Original Data
-#     par(mar = c(1, 1, 1, 1))
-#     if (asp == FALSE) {
-#       image(t(data), col = Color, axes = FALSE, xaxt='n', yaxt='n')
-#     } else {
-#       image(t(data), col = Color, axes = FALSE, xaxt='n', yaxt='n', asp = nrow(data) / ncol(data))
-#     }
-#     title("Original Data")
-#
-#     # Blockclustered Data
-#     par(mar = c(1, 1, 1, 1))
-#     if (asp == FALSE) {
-#       image(t(data)[order(x$col_mem), order(x$row_mem)], col = Color, axes = FALSE, xaxt='n', yaxt='n')
-#     } else {
-#       image(t(data)[order(x$col_mem), order(x$row_mem)], col = Color, axes = FALSE, xaxt='n', yaxt='n', asp = nrow(data) / ncol(data))
-#     }
-#
-#     abline(h=cumsum(table(x$row_mem)/nrow(x$data))[-length(unique(x$row_mem))])
-#     abline(v=cumsum(table(x$col_mem)/ncol(x$data))[-length(unique(x$row_mem))])
-#     title("Blockclustered Data")
-#
-#     # Scale
-#     par(mar = c(1, 2, 1.5, 1))
-#     image(1, ColorLevels, matrix(data = ColorLevels, ncol = length(ColorLevels), nrow = 1), col = Color, xaxt = "n")
-#     title("Scale")
-#   } else {
-#     # Distribution plot
-#     par(mfrow = c(x$K + 1, x$L + 1))
-#     cumSample <- 0
-#
-#     for (i in 1:x$K) {
-#       cumVar <- 0
-#       for (j in 1:x$L) {
-#         block_data <- data[(cumSample + 1):(cumSample + rowclust_size[i]), (cumVar + 1):(cumVar + colclust_size[j])]
-#         hist(block_data, xlab = paste("Data values of block (", i, ",", j, ")"), col = "lightblue", ylab = "Frequency", main = paste("Block (", i, ",", j, ")"), prob = TRUE)
-#         cumVar <- cumVar + colclust_size[j]
-#       }
-#       cumSample <- cumSample + rowclust_size[i]
-#     }
-#
-#     # Mixture of rows and columns
-#     hist(data, xlab = "Data values", ylab = "Frequency", col = "lightblue", main = "Final mixture density", prob = TRUE)
-#     title(main = "Histograms and densities of each block", outer = TRUE, line = -1)
-#   }
-# }
 plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE, ...) {
   if (!inherits(x, "LBPDQ")) {
     stop("The object is not of class 'LBPDQ'")
@@ -346,7 +287,7 @@ plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE,
   col_mem <- x$col_mem
 
   if (type == "blockcluster") {
-    # Blockcluster plot code (already working)
+    # Blockcluster plot code
     layout(matrix(data = c(1, 2, 3), nrow = 1, ncol = 3), widths = c(6, 6, 1))
     Color <- gray((0:256) / 256)
     ColorLevels <- seq(min(data), max(data), length = length(Color))
@@ -366,8 +307,8 @@ plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE,
     } else {
       image(t(ordered_data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n', asp = nrow(data) / ncol(data))
     }
-    abline(h=cumsum(table(x$row_mem)/nrow(x$data))[-length(unique(x$row_mem))], col = "blue")
-    abline(v=cumsum(table(x$col_mem)/ncol(x$data))[-length(unique(x$row_mem))], col = "blue")
+    abline(h=cumsum(table(x$row_mem)/nrow(x$data))[-length(unique(x$row_mem))], col = "blue", lwd = 2)
+    abline(v=cumsum(table(x$col_mem)/ncol(x$data))[-length(unique(x$row_mem))], col = "blue", lwd = 2)
     title("Blockclustered Data")
 
     par(mar = c(1, 2, 1.5, 1))
@@ -375,103 +316,24 @@ plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE,
     title("Scale")
 
   } else if (type == "distribution") {
-    # Distribution plot
-    num_plots <- x$K * x$L
-    layout(matrix(seq_len(num_plots), nrow = x$K, ncol = x$L))
-    par(mar = c(4, 4, 2, 1))
+    # Adjust margins to create space for the title
+    par(mfrow = c(x$K, x$L), oma = c(0, 0, 4, 0))  # oma sets outer margins, with extra space at the top
 
     for (i in 1:x$K) {
       for (j in 1:x$L) {
         # Extract the block of data corresponding to the current row and column cluster
         rows_in_cluster <- which(row_mem == i)
         cols_in_cluster <- which(col_mem == j)
-        if (length(rows_in_cluster) > 0 && length(cols_in_cluster) > 0) {
-          block_data <- data[rows_in_cluster, cols_in_cluster]
+        block_data <- data[rows_in_cluster, cols_in_cluster]
 
-          # Flatten the block data for histogram plotting
-          block_data_flat <- as.vector(block_data)
-
-          hist(block_data_flat, xlab = paste("Block (", i, ",", j, ")"), col = "lightblue", ylab = "Frequency", main = paste("Block (", i, ",", j, ")"), prob = TRUE)
-        } else {
-          plot.new()  # Placeholder for empty blocks
-          title(main = paste("Block (", i, ",", j, ") - Empty"))
-        }
+        # Flatten the block data for histogram plotting
+        block_data_flat <- as.vector(block_data)
+        hist(block_data_flat, xlab = "", col = "lightblue", ylab = "Frequency", main = paste("Block (", i, ",", j, ")"), prob = TRUE)
       }
     }
-    }
+
+    # Add an overall title for the entire plot
+    mtext("Histograms of Data Blocks", side = 3, line = 1, outer = TRUE, cex = 1.5)
+  }
 }
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# my_clustering_function <- function(data, n_clusters, method = c("algorithm1", "algorithm2", "algorithm3"), ...) {
-#   method <- match.arg(method)
-#
-#   result <- switch(method,
-#                    algorithm1 = {
-#                      # Code for algorithm 1
-#                      structure(list(clusters = clusters, additional_info = info1), class = "clustering_algorithm1")
-#                    },
-#                    algorithm2 = {
-#                      # Code for algorithm 2
-#                      structure(list(clusters = clusters, additional_info = info2), class = "clustering_algorithm2")
-#                    },
-#                    algorithm3 = {
-#                      # Code for algorithm 3
-#                      structure(list(clusters = clusters, additional_info = info3), class = "clustering_algorithm3")
-#                    },
-#                    stop("Invalid method selected."))
-#
-#   return(result)
-# }
-#
-# # Example methods to handle different output classes
-# print.clustering_algorithm1 <- function(x) {
-#   print("Output from algorithm 1")
-#   print(x$clusters)
-# }
-#
-# print.clustering_algorithm2 <- function(x) {
-#   print("Output from algorithm 2")
-#   print(x$clusters)
-# }
-#
-# print.clustering_algorithm3 <- function(x) {
-#   print("Output from algorithm 3")
-#   print(x$clusters)
-# }
