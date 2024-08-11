@@ -2,16 +2,6 @@
 euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
                              assign = c("classify", "cluster"),
                              itr.step = c("block", "row", "col")) {
-  check_positive_integer(n, "n")
-  check_positive_integer(d, "d")
-  check_positive_integer(K, "K")
-  check_positive_integer(L, "L")
-  check_numeric_matrix(d_ik, n, K, "d_ik")
-  check_numeric_matrix(d_jl, d, L, "d_jl")
-  check_numeric_matrix(p_ik, n, K, "p_ik")
-  check_numeric_matrix(p_jl, d, L, "p_jl")
-  check_numeric_matrix(q_k, K, 1, "q_k")
-  check_numeric_matrix(q_l, L, 1, "q_l")
   # Add Check for X: Pending
 
   # Empty params matrix
@@ -79,16 +69,6 @@ euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
 chisquare.params <- function(X, K, L, n, d, p_ik, p_jl, d_ik, d_jl, q_k, q_l,
                              assign = c("classify", "cluster"),
                              itr.step = c("block", "row", "col")) {
-  check_positive_integer(n, "n")
-  check_positive_integer(d, "d")
-  check_positive_integer(K, "K")
-  check_positive_integer(L, "L")
-  check_numeric_matrix(d_ik, n, K, "d_ik")
-  check_numeric_matrix(d_jl, d, L, "d_jl")
-  check_numeric_matrix(p_ik, n, K, "p_ik")
-  check_numeric_matrix(p_jl, d, L, "p_jl")
-  check_numeric_matrix(q_k, K, 1, "q_k")
-  check_numeric_matrix(q_l, L, 1, "q_l")
   # Add Check for X: Pending
 
   # Empty parms matrix
