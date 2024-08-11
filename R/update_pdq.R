@@ -14,22 +14,6 @@
 #   p_ik_array: Array of p_ik values for multiple dimensions (K x L x n x d).
 #   p_jl_array: Array of p_jl values for multiple dimensions (K x L x n x d).
 
-# Checking arguments
-# check_positive_integer(n, "n")
-# check_positive_integer(d, "d")
-# check_positive_integer(K, "K")
-# check_positive_integer(L, "L")
-# check_numeric_matrix(d_ik, n, K, "d_ik")
-# check_numeric_matrix(p_ik, n, K, "p_ik")
-# check_numeric_matrix(q_k, K, 1, "q_k")
-# check_numeric_matrix(d_jl, d, L, "d_jl")
-# check_numeric_matrix(p_jl, d, L, "p_jl")
-# check_numeric_matrix(q_l, L, 1, "q_l")
-# check_numeric_array(d_ijkl, c(K, L, n, d), "d_ijkl")
-# check_numeric_array(q_l_array, c(K, L, n, d), "q_l_array")
-# check_numeric_array(p_jl_array, c(K, L, n, d), "p_jl_array")
-# check_numeric_array(q_k_array, c(K, L, n, d), "q_k_array")
-# check_numeric_array(p_ik_array, c(K, L, n, d), "p_ik_array")
 
 # To update q_k -----------------------------------------------------------
 update_q_k <- function(n, K, d_ik, p_ik) {
@@ -144,7 +128,9 @@ update_p_jl_array <- function(p_jl, K, L, n, d) {
 }
 
 # To update d_ik ----------------------------------------------------------
-update_d_ik <- function(n, K, p_jl_array, d_ijkl, q_l_array) {
+update_d_ik <- function(K, L, n, d, p_jl, d_ijkl, q_l) {
+  p_jl_array <- update_p_jl_array(p_jl, K, L, n, d)
+  q_l_array <- update_q_l_array(q_l, K, L, n, d)
   p_jl2d_ijkl_by_q_l <- (p_jl_array^2) * d_ijkl / q_l_array
   d_ik <- matrix(nrow = n, ncol = K)
   for (i in 1:n) {
@@ -156,7 +142,9 @@ update_d_ik <- function(n, K, p_jl_array, d_ijkl, q_l_array) {
 }
 
 # To update d_jl ----------------------------------------------------------
-update_d_jl <- function(d, L, p_ik_array, d_ijkl, q_k_array) {
+update_d_jl <- function(K, L, n, d, p_ik, d_ijkl, q_k) {
+  p_ik_array <- update_p_ik_array(p_ik, K, L, n, d)
+  q_k_array <- update_q_k_array(q_k, K, L, n, d)
   d_jl <- matrix(nrow = d, ncol = L)
   p_ik2d_ijkl_by_q_k <- (p_ik_array^2) * d_ijkl / q_k_array
   for (j in 1:d) {
