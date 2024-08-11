@@ -45,9 +45,9 @@
 #' # Example usage:
 #' row.size <- c(0.4, 0.6)
 #' col.size <- c(0.3, 0.3, 0.4)
-#' meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
-#' sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
-#' data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)#'
+#' meanmat <- matrix(c(-0, 0, 10, -10, -10, 10), nrow = 2)
+#' sigmamat <- matrix(c(20, 10, 10, 20, 10, 20), nrow = 2)
+#' data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat) #'
 #' X <- data$data
 #' result <- LBPDQ(X, K = 3, L = 2, blockdist = "euclidean", pdtype = "pdq", assign = "cluster")
 #' print(result)
@@ -212,13 +212,13 @@ LBPDQ <- function(X,
   }
 
 
-# Calculate Initail JDF ---------------------------------------------------
+  # Calculate Initail JDF ---------------------------------------------------
 
-  JDF_i = update_JDF_i(K, n, p_ik_hat, d_ik, q_k)
+  JDF_i <- update_JDF_i(K, n, p_ik_hat, d_ik, q_k)
 
-  JDF_j = update_JDF_j(L, d, p_jl_hat, d_jl, q_l)
+  JDF_j <- update_JDF_j(L, d, p_jl_hat, d_jl, q_l)
 
-  JDF_ij = update_JDF_ij_simple(JDF_i, JDF_j)
+  JDF_ij <- update_JDF_ij_simple(JDF_i, JDF_j)
 
   # Update theta_kl_b -------------------------------------------------------
 
@@ -230,10 +230,10 @@ LBPDQ <- function(X,
   # Algorithm Method --------------------------------------------------------
   method.FDKM
   method.algo <- paste0("method.", method)
-  out = do.call(method.algo, list(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, JDF_ij, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype))
+  out <- do.call(method.algo, list(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, JDF_ij, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype))
 
-  strucuture(out,class = "LBPDQ")
-  }
+  strucuture(out, class = "LBPDQ")
+}
 
 #' @rdname LBPDQ
 #' @export
@@ -258,7 +258,7 @@ LBPDQ <- function(X,
 #' # 'result' is an object of class 'LBPDQ'
 #' plot(result, type = "blockcluster")
 #' plot(result, type = "distribution")
-plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"),  asp = FALSE, ...) {
+plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE, ...) {
   if (!inherits(x, "LBPDQ")) {
     stop("The object is not of class 'LBPDQ'")
   }
