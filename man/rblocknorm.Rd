@@ -34,8 +34,8 @@ This function generates a random matrix with Gaussian-distributed block structur
 \examples{
 row.size <- c(0.4, 0.6)
 col.size <- c(0.3, 0.3, 0.4)
-meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
-sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
+meanmat <- matrix(c(-0, 0, 10, -10, -10, 10), nrow = 2)
+sigmamat <- matrix(c(20, 10, 10, 20, 10, 20), nrow = 2)
 data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)
 print(data)
 }
