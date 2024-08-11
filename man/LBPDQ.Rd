@@ -34,7 +34,7 @@ LBPDQ(
 \item{method}{Character string specifying the algorithm used for clustering. Options are "FDKM" (default), "BEM1", "BEM2".}
 
 \item{blockdist}{Character string specifying the distance metric to be used for calculating block cluster distance.
-Options are "euclidean" (default), "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".}
+Options are "euclidean" (default), "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".}
 
 \item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".}
 
@@ -97,11 +97,11 @@ The \code{plot.LBPDQ} function offers two types of visualizations:
 # Example usage:
 row.size <- c(0.4, 0.6)
 col.size <- c(0.3, 0.3, 0.4)
-meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
-sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
-data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)#'
+meanmat <- matrix(c(-0, 0, 10, -10, -10, 10), nrow = 2)
+sigmamat <- matrix(c(20, 10, 10, 20, 10, 20), nrow = 2)
+data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)
 X <- data$data
-result <- LBPDQ(X, K = 3, L = 2, blockdist = "euclidean", pdtype = "pdq", assign = "cluster")
+result <- LBPDQ(X, K = 2, L = 3, blockdist = "euclidean", pdtype = "pdq", assign = "cluster")
 print(result)
 # 'result' is an object of class 'LBPDQ'
 plot(result, type = "blockcluster")
