@@ -2,66 +2,110 @@
 % Please edit documentation in R/LBPDQ.R
 \name{LBPDQ}
 \alias{LBPDQ}
+\alias{plot.LBPDQ}
 \title{Latent Block Probabilistic Distance Clustering}
 \usage{
 LBPDQ(
   X,
   K,
   L,
-  method = c("BEM1", "BEM2", "FDKM"),
-  distance = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"),
+  method = c("FDKM", "BEM1", "BEM2"),
+  blockdist = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"),
   pdtype = c("pdq", "pd"),
-  assign = c("classify", "cluster"),
+  assign = c("cluster", "classify"),
   threshold = 0.01,
   iter.max = 100,
-  initialize = c("lbm", "pdqclust", "input"),
+  convergeusing = c("JDF", "center"),
+  convergeby = c("diff", "aitken"),
+  initialize = c("pdq", "lbm", "input"),
   row_mem = NULL,
   col_mem = NULL
 )
+
+\method{plot}{LBPDQ}(x, type = c("blockcluster", "distribution"), asp = FALSE, ...)
 }
 \arguments{
-\item{X}{Input data as a matrix.}
+\item{X}{Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.}
 
 \item{K}{Integer value specifying the number of row clusters.}
 
 \item{L}{Integer value specifying the number of column clusters.}
 
-\item{method}{Character string specifying the algorithm used for clustering. Options are "BEM1", "BEM2", "FDKM".}
+\item{method}{Character string specifying the algorithm used for clustering. Options are "FDKM" (default), "BEM1", "BEM2".}
 
-\item{distance}{Character string specifying the distance metric to be used for calculating block cluster distance.
-Options are "euclidean", "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".}
+\item{blockdist}{Character string specifying the distance metric to be used for calculating block cluster distance.
+Options are "euclidean" (default), "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".}
 
-\item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" and "pd".}
+\item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".}
 
-\item{assign}{Character string specifying assignment type. Options are "classify" and "cluster".}
+\item{assign}{Character string specifying assignment type. Options are "cluster" (default) and "classify".}
 
 \item{threshold}{Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.}
 
 \item{iter.max}{Integer value specifying the maximum number of iterations in all row, column, and block cluster levels.}
 
+\item{convergeusing}{Parameter or Objective used to test convergence. Options are "JDF" (default) and "center".}
+
+\item{convergeby}{How convergence is evaluated. Options are "diff" (squared difference, default) and "aitken" (Aitken acceleration).}
+
 \item{initialize}{Character string specifying the algorithm used to initialize row and column membership probability matrices.
-Options are "lbm", "pdqclust", and "input".}
+Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclustering} package), "lbm" (using \link[blockcluster]{blockcluster} package), and "input".}
 
 \item{row_mem}{Initial row membership probability matrix when \code{initialize == "input"}.}
 
 \item{col_mem}{Initial column membership probability matrix when \code{initialize == "input"}.}
+
+\item{x}{An object of class 'LBPDQ'.}
+
+\item{type}{A character string specifying the type of plot. Options are \code{"blockcluster"} (default) and \code{"distribution"}.}
+
+\item{asp}{Logical value indicating whether to maintain the aspect ratio of the plot. Default is \code{FALSE}.}
+
+\item{...}{Additional arguments passed to the \code{plot} function.}
 }
 \value{
 A list containing:
-\item{row_membership}{Row membership probability matrix.}
-\item{col_membership}{Column membership probability matrix.}
-\item{block_distances}{Block cluster distances.}
+\item{data}{Input data matrix.}
+\item{K}{Number of row clusters.}
+\item{L}{Number of column clusters.}
+\item{row_mem}{Row membership probability matrix.}
+\item{col_mem}{Column membership probability matrix.}
+\item{row_mem_prob}{Row membership probability matrix.}
+\item{col_mem_prob}{Column membership probability matrix.}
+\item{row_dist}{Row distances.}
+\item{col_dist}{Column distances.}
+\item{rowclust_size}{Row cluster sizes.}
+\item{colclust_size}{Column cluster sizes.}
+\item{params}{Blockdist estimated parameters.}
+\item{center.jdf_list}{List of JDFs and centers.}
 \item{iterations}{Number of iterations performed.}
 \item{converged}{Logical indicating if the algorithm converged.}
+
+The function does not return a value but generates one or more plots as a side effect.
 }
 \description{
 This function performs Latent Block Probabilistic Distance Clustering on the input data matrix \code{X}.
 }
+\details{
+The \code{plot.LBPDQ} function offers two types of visualizations:
+\describe{
+\item{\code{"blockcluster"}}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference.}
+\item{\code{"distribution"}}{This plot shows histograms of data values within each block and a final mixture density histogram.}
+}
+}
 \examples{
 # Example usage:
-X <- matrix(runif(100), nrow = 10, ncol = 10)
-result <- LBPDQ(X, K = 3, L = 2, distance = "euclidean", pdtype = "pdq", assign = "cluster")
+row.size <- c(0.4, 0.6)
+col.size <- c(0.3, 0.3, 0.4)
+meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
+sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
+data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)#'
+X <- data$data
+result <- LBPDQ(X, K = 3, L = 2, blockdist = "euclidean", pdtype = "pdq", assign = "cluster")
 print(result)
+# 'result' is an object of class 'LBPDQ'
+plot(result, type = "blockcluster")
+plot(result, type = "distribution")
 }
 \references{
 Author, A. A., Author, B. B., & Author, C. C. (Year). Title of the paper. \emph{Journal Name}, \bold{Volume(Issue)}, pages. \url{https://doi.org/xx.xxx/yyyy}

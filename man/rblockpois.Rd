@@ -2,13 +2,37 @@
 % Please edit documentation in R/rblockpois.R
 \name{rblockpois}
 \alias{rblockpois}
-\title{Random sample generation for Poisson block Data}
+\title{Generate Random Poisson Block Data}
 \usage{
-rblockpois(row, col, row.b.size, col.b.size, lambdamat)
+rblockpois(row, col, row.size, col.size, lambdamat)
 }
 \arguments{
-\item{lambdamat}{}
+\item{row}{Integer. Number of rows in the simulated data.}
+
+\item{col}{Integer. Number of columns in the simulated data.}
+
+\item{row.size}{Numeric vector. Row cluster sizes or mixing proportions.}
+
+\item{col.size}{Numeric vector. Column cluster sizes or mixing proportions.}
+
+\item{lambdamat}{Matrix. Lambda (rate parameter) matrix for the block clusters.}
+}
+\value{
+A list with the following components:
+\describe{
+\item{data}{A matrix of simulated data.}
+\item{rowclass}{A vector indicating the row cluster assignment for each row.}
+\item{colclass}{A vector indicating the column cluster assignment for each column.}
+}
+The returned object is of class \code{rblockpois}.
 }
 \description{
-Random sample generation for Poisson block Data
+This function generates a random matrix with Poisson-distributed block structure.
+}
+\examples{
+row.size <- c(0.4, 0.6)
+col.size <- c(0.5, 0.5)
+lambdamat <- matrix(c(1, 3, 2, 4), nrow = 2)
+data <- rblockpois(100, 100, row.size, col.size, lambdamat)
+print(data)
 }

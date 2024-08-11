@@ -2,13 +2,40 @@
 % Please edit documentation in R/rblocknorm.R
 \name{rblocknorm}
 \alias{rblocknorm}
-\title{Random sample generation for Gaussian block Data}
+\title{Generate Random Gaussian Block Data}
 \usage{
-rblocknorm(row, col, row.b.size, col.b.size, meanmat, sigmamat = NULL)
+rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
 }
 \arguments{
-\item{sigmamat}{}
+\item{row}{Integer. Number of rows in the simulated data.}
+
+\item{col}{Integer. Number of columns in the simulated data.}
+
+\item{row.size}{Numeric vector. Row cluster sizes or mixing proportions.}
+
+\item{col.size}{Numeric vector. Column cluster sizes or mixing proportions.}
+
+\item{meanmat}{Matrix. Mean matrix for the block clusters.}
+
+\item{sigmamat}{Matrix. Standard deviation matrix for the block clusters. If not provided, defaults to a matrix of ones.}
+}
+\value{
+A list with the following components:
+\describe{
+\item{data}{A matrix of simulated data.}
+\item{rowclass}{A vector indicating the row cluster assignment for each row.}
+\item{colclass}{A vector indicating the column cluster assignment for each column.}
+}
+The returned object is of class \code{rblocknorm}.
 }
 \description{
-Random sample generation for Gaussian block Data
+This function generates a random matrix with Gaussian-distributed block structure.
+}
+\examples{
+row.size <- c(0.4, 0.6)
+col.size <- c(0.3, 0.3, 0.4)
+meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
+sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
+data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)
+print(data)
 }

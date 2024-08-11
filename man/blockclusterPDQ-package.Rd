@@ -1,6 +1,4 @@
-\name{blockclusterPDQ-package}
-\alias{blockclusterPDQ-package}
-\alias{blockclusterPDQ}
+\name{blockclusterPDQ}
 \docType{package}
 
 \title{Gaussian Mixture Modelling for Model-Based Clustering, Classification, and Density Estimation}
