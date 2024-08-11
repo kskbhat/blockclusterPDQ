@@ -69,7 +69,7 @@ check_numeric_array <- function(arr, dims, name) {
 
 # Convergence Checkers  ---------------------------------------------------
 
-converged.diff <- function(itr.counter, object, object_1, threshold) {
+converged.diff <- function(itr.counter, object, object_1, object_2, threshold) {
   converged_logic <- sqrt(sum((object - object_1)^2)) < threshold
   converged_logic
 }
