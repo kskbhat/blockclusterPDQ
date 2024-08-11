@@ -1,6 +1,6 @@
 # initialize using "blockcluster" package
 initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
-  if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
+  if (blockdist %in% c("euclidean", "gaussianpd", "tpd")) {
     coclust_result <- coclusterContinuous(X, nbcocluster = c(K, L))
   } else if (blockdist == "chisquare") {
     coclust_result <- coclusterContingency(X, nbcocluster = c(K, L))
@@ -16,7 +16,7 @@ initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
 
 # initialize using "FPDclustering" package
 initialize_pdq <- function(X, K, L, blockdist, row_mem, col_mem) {
-  if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
+  if (blockdist %in% c("euclidean", "gaussianpd", "tpd")) {
     row_result <- PDQ(X, K)
     col_result <- PDQ(t(X), L)
   } else if (blockdist == "chisquare") {
