@@ -15,7 +15,7 @@ initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
 }
 
 # initialize using "FPDclustering" package
-initialize_pdqclust <- function(X, K, L, blockdist, row_mem, col_mem) {
+initialize_pdq <- function(X, K, L, blockdist, row_mem, col_mem) {
   if (blockdist %in% c("euclidean", "guassianpd", "tpd")) {
     row_result <- PDQ(X, K)
     col_result <- PDQ(t(X), L)
@@ -29,7 +29,7 @@ initialize_pdqclust <- function(X, K, L, blockdist, row_mem, col_mem) {
     row_result <- PDQ(X, K, dist = "gower", ord = 1:ncol(X))
     col_result <- PDQ(t(X), L, dist = "gower", ord = 1:ncol(X))
   } else {
-    stop("Invalid blockdist for pdqclust initialization")
+    stop("Invalid blockdist for pdq initialization")
   }
   list(p_ik = row_result$probability, p_jl = col_result$probability)
 }
