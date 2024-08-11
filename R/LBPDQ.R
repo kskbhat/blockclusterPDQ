@@ -2,25 +2,37 @@
 #'
 #' This function performs Latent Block Probabilistic Distance Clustering on the input data matrix `X`.
 #'
-#' @param X Input data as a matrix.
+#' @param X Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.
 #' @param K Integer value specifying the number of row clusters.
 #' @param L Integer value specifying the number of column clusters.
-#' @param method Character string specifying the algorithm used for clustering. Options are "BEM1", "BEM2", "FDKM".
-#' @param distance Character string specifying the distance metric to be used for calculating block cluster distance.
-#'                 Options are "euclidean", "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".
-#' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" and "pd".
-#' @param assign Character string specifying assignment type. Options are "classify" and "cluster".
+#' @param method Character string specifying the algorithm used for clustering. Options are "FDKM" (default), "BEM1", "BEM2".
+#' @param blockdist Character string specifying the distance metric to be used for calculating block cluster distance.
+#'                 Options are "euclidean" (default), "chisquare", "guassianpd", "tpd", "ordinal", and "nominal".
+#' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".
+#' @param assign Character string specifying assignment type. Options are "cluster" (default) and "classify".
 #' @param threshold Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.
 #' @param iter.max Integer value specifying the maximum number of iterations in all row, column, and block cluster levels.
+#' @param convergeusing Parameter or Objective used to test convergence. Options are "JDF" (default) and "center".
+#' @param convergeby How convergence is evaluated. Options are "diff" (squared difference, default) and "aitken" (Aitken acceleration).
 #' @param initialize Character string specifying the algorithm used to initialize row and column membership probability matrices.
-#'                   Options are "lbm", "pdqclust", and "input".
+#'                   Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclustering} package), "lbm" (using \link[blockcluster]{blockcluster} package), and "input".
 #' @param row_mem Initial row membership probability matrix when `initialize == "input"`.
 #' @param col_mem Initial column membership probability matrix when `initialize == "input"`.
 #'
 #' @return A list containing:
-#' \item{row_membership}{Row membership probability matrix.}
-#' \item{col_membership}{Column membership probability matrix.}
-#' \item{block_distances}{Block cluster distances.}
+#' \item{data}{Input data matrix.}
+#' \item{K}{Number of row clusters.}
+#' \item{L}{Number of column clusters.}
+#' \item{row_mem}{Row membership probability matrix.}
+#' \item{col_mem}{Column membership probability matrix.}
+#' \item{row_mem_prob}{Row membership probability matrix.}
+#' \item{col_mem_prob}{Column membership probability matrix.}
+#' \item{row_dist}{Row distances.}
+#' \item{col_dist}{Column distances.}
+#' \item{rowclust_size}{Row cluster sizes.}
+#' \item{colclust_size}{Column cluster sizes.}
+#' \item{params}{Blockdist estimated parameters.}
+#' \item{center.jdf_list}{List of JDFs and centers.}
 #' \item{iterations}{Number of iterations performed.}
 #' \item{converged}{Logical indicating if the algorithm converged.}
 #'
@@ -31,19 +43,26 @@
 #'
 #' @examples
 #' # Example usage:
-#' X <- matrix(runif(100), nrow = 10, ncol = 10)
-#' result <- LBPDQ(X, K = 3, L = 2, distance = "euclidean", pdtype = "pdq", assign = "cluster")
+#' row.size <- c(0.4, 0.6)
+#' col.size <- c(0.3, 0.3, 0.4)
+#' meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
+#' sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
+#' data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)#'
+#' X <- data$data
+#' result <- LBPDQ(X, K = 3, L = 2, blockdist = "euclidean", pdtype = "pdq", assign = "cluster")
 #' print(result)
 LBPDQ <- function(X,
                   K,
                   L,
-                  method = c("BEM1", "BEM2", "FDKM"),
-                  distance = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"), # Blcok distance
+                  method = c("FDKM", "BEM1", "BEM2"),
+                  blockdist = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"), # Blcok distance
                   pdtype = c("pdq", "pd"),
-                  assign = c("classify", "cluster"),
+                  assign = c("cluster", "classify"),
                   threshold = 0.01,
                   iter.max = 100,
-                  initialize = c("lbm", "pdqclust", "input"),
+                  convergeusing = c("JDF", "center"),
+                  convergeby = c("diff", "aitken"),
+                  initialize = c("pdq", "lbm", "input"),
                   row_mem = NULL,
                   col_mem = NULL) {
   # START
@@ -76,10 +95,8 @@ LBPDQ <- function(X,
 
   # Checking input arguments ------------------------------------------------
 
-  # Check if X is a matrix
-  if (!is.matrix(X)) {
-    stop("Input 'X' is not a matrix. Please provide a data matrix for LBPDQ.")
-  }
+  # Check if X is a matrix or dataframe
+  X <- as.matrix(X)
 
   # Get the number of rows and columns of the data
   n <- nrow(X)
@@ -100,8 +117,8 @@ LBPDQ <- function(X,
 
 
   # Valid distance
-  blockdist <- match.arg(distance)
-  blockdist <- distance
+  blockdist <- match.arg(blockdist)
+
   # Check if all values in X are positive integers when distance is chi, ordinal amd nominal
   if (blockdist %in% c("chisquare", "ordinal", "nominal") && (any(X < 0) || any(X - round(X) != 0))) {
     stop("All values in 'X' must be positive integers when distance is 'chisquare', 'ordinal', 'nominal'.")
@@ -147,12 +164,12 @@ LBPDQ <- function(X,
   eps <- .Machine$double.xmin
   rmax <- .Machine$double.xmax
 
-  name.distance <- paste(noquote(blockdist))
+  name.blockdist <- paste(noquote(blockdist))
   name.K <- paste(deparse(K))
   name.L <- paste(deparse(L))
   name.assign <- paste(noquote(assign))
   cat("-------------------------------------------------------------------------------------")
-  cat("\nLBPDQ:", name.assign, name.distance, "distance with", name.K, "row clusters and", name.L, "column clusters\n")
+  cat("\nLBPDQ:", name.assign, name.blockdist, "distance with", name.K, "row clusters and", name.L, "column clusters\n")
   cat("-------------------------------------------------------------------------------------\n")
 
 
@@ -162,10 +179,10 @@ LBPDQ <- function(X,
   initialize_result <- do.call(initialize_method, list(X, K, L, blockdist, row_mem, col_mem))
 
   # Extract the initialized parameters
-  p_ik_hat <- initialize_result$p_ik
-  p_jl_hat <- initialize_result$p_jl
+  p_ik <- initialize_result$p_ik
+  p_jl <- initialize_result$p_jl
 
-  # pending: is matrix needed _label
+  # pending: is matrix needed *_label
   row_label <- matrix(apply(p_ik, 1, which.max), ncol = 1)
   col_label <- matrix(apply(p_jl, 1, which.max), ncol = 1)
 
@@ -194,57 +211,130 @@ LBPDQ <- function(X,
     p_jl_hat <- p_jl
   }
 
+
+# Calculate Initail JDF ---------------------------------------------------
+
+  JDF_i = update_JDF_i(K, n, p_ik_hat, d_ik, q_k)
+
+  JDF_j = update_JDF_j(L, d, p_jl_hat, d_jl, q_l)
+
+  JDF_ij = update_JDF_ij_simple(JDF_i, JDF_j)
+
   # Update theta_kl_b -------------------------------------------------------
-  blockdist <- "euclidean"
+
   blockdist.params <- paste0(blockdist, ".params")
 
   params <- do.call(blockdist.params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
 
-  mu_kl_b <- params$mu_kl
-
 
   # Algorithm Method --------------------------------------------------------
+  method.FDKM
+  method.algo <- paste0("method.", method)
+  out = do.call(method.algo, list(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, JDF_ij, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype))
+
+  strucuture(out,class = "LBPDQ")
+  }
+
+#' @rdname LBPDQ
+#' @export
+#' @method plot LBPDQ
+#'
+#' @param x An object of class 'LBPDQ'.
+#' @param type A character string specifying the type of plot. Options are `"blockcluster"` (default) and `"distribution"`.
+#' @param asp Logical value indicating whether to maintain the aspect ratio of the plot. Default is `FALSE`.
+#' @param ... Additional arguments passed to the `plot` function.
+#'
+#' @details
+#' The `plot.LBPDQ` function offers two types of visualizations:
+#' \describe{
+#'   \item{`"blockcluster"`}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference.}
+#'   \item{`"distribution"`}{This plot shows histograms of data values within each block and a final mixture density histogram.}
+#' }
+#'
+#' @return
+#' The function does not return a value but generates one or more plots as a side effect.
+#'
+#' @examples
+#' # 'result' is an object of class 'LBPDQ'
+#' plot(result, type = "blockcluster")
+#' plot(result, type = "distribution")
+plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"),  asp = FALSE, ...) {
+  if (!inherits(x, "LBPDQ")) {
+    stop("The object is not of class 'LBPDQ'")
+  }
+
+  # Valid method
+  type <- match.arg(type)
+
+  data <- x$data
+  reverse <- nrow(data):1
+  data <- data[reverse, ]
+  rowclust_size <- x$rowclust_size
+  colclust_size <- x$colclust_size
 
 
-  # some empty arrays and lists to store outputs
-  mu_kl_b_list <- list()
-  mu_kl_r_masterlist <- list()
-  mu_kl_r_list <- list()
-  mu_kl_c_masterlist <- list()
-  mu_kl_c_list <- list()
+  blockclusterplot <- type == "blockcluster"
+  min_val <- min(data)
+  max_val <- max(data)
 
-  # Block clustering --------------------------------------------------------
-  for (block.itr in 1:iter.max) {
-    mu_kl_b_list[block.itr] <- mu_kl_b
+  if (blockclusterplot) {
+    layout(matrix(data = c(1, 2, 3), nrow = 1, ncol = 3), widths = c(6, 6, 1))
+    Color <- gray((0:256) / 256)
+    ColorLevels <- seq(min_val, max_val, length = length(Color))
 
-    # initial row iteration block centre matrix theta_kl_b
-    mu_kl_r <- mu_kl_b
-
-    # Row clustering ----------------------------------------------------------
-    for (row.itr in 1:iter.max) {
-      mu_kl_r_list[row.itr] <- mu_kl_r
+    # Original Data
+    par(mar = c(1, 1, 1, 1))
+    if (asp == FALSE) {
+      image(t(data), col = Color, axes = FALSE, zlim = c(min_val, max_val))
+    } else {
+      image(t(data), col = Color, axes = FALSE, zlim = c(min_val, max_val), asp = nrow(data) / ncol(data))
     }
+    title("Original Data")
+
+    # Blockclustered Data
+    par(mar = c(1, 1, 1, 1))
+    if (asp == FALSE) {
+      image(t(x$col_mem), col = Color, axes = FALSE, zlim = c(min_val, max_val))
+    } else {
+      image(t(x$col_mem), col = Color, axes = FALSE, zlim = c(min_val, max_val), asp = nrow(data) / ncol(data))
+    }
+
+    abline(h = cumsum(rowclust_size[reverse])[1:x$K - 1], v = cumsum(colclust_size)[1:x$L - 1], col = "blue", lwd = 2)
+    title("Blockclustered Data")
+
+    # Scale
+    par(mar = c(1, 2, 1.5, 1))
+    image(1, ColorLevels, matrix(data = ColorLevels, ncol = length(ColorLevels), nrow = 1), col = Color, xaxt = "n")
+    title("Scale")
+  } else {
+    # Distribution plot
+    par(mfrow = c(x$K + 1, x$L + 1))
+    cumSample <- 0
+
+    for (i in 1:x$K) {
+      cumVar <- 0
+      for (j in 1:x$L) {
+        block_data <- data[(cumSample + 1):(cumSample + rowclust_size[i]), (cumVar + 1):(cumVar + colclust_size[j])]
+        hist(block_data, xlab = paste("Data values of block (", i, ",", j, ")"), col = "lightblue", ylab = "Frequency", main = paste("Block (", i, ",", j, ")"), prob = TRUE)
+        cumVar <- cumVar + colclust_size[j]
+      }
+      cumSample <- cumSample + rowclust_size[i]
+    }
+
+    # Mixture of rows and columns
+    hist(data, xlab = "Data values", ylab = "Frequency", col = "lightblue", main = "Final mixture density", prob = TRUE)
+    title(main = "Histograms and densities of each block", outer = TRUE, line = -1)
   }
-
-
-
-
-
-
-
-
-
-
-
-  # Repeat block clustering until converges ---------------------------------
-
-  block.itr <- block.itr + 1
-  if (block.itr > iter.max || ADD) {
-    break
-  }
-
-  # END
 }
+
+
+
+
+
+
+
+
+
 
 
 
