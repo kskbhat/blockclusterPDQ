@@ -48,3 +48,38 @@ check_numeric_array <- function(arr, dims, name) {
     stop(paste(name, "must be a numeric array of dimension", paste(dims, collapse = " x "), "."))
   }
 }
+
+# Checking arguments
+# check_positive_integer(n, "n")
+# check_positive_integer(d, "d")
+# check_positive_integer(K, "K")
+# check_positive_integer(L, "L")
+# check_numeric_matrix(d_ik, n, K, "d_ik")
+# check_numeric_matrix(p_ik, n, K, "p_ik")
+# check_numeric_matrix(q_k, K, 1, "q_k")
+# check_numeric_matrix(d_jl, d, L, "d_jl")
+# check_numeric_matrix(p_jl, d, L, "p_jl")
+# check_numeric_matrix(q_l, L, 1, "q_l")
+# check_numeric_array(d_ijkl, c(K, L, n, d), "d_ijkl")
+# check_numeric_array(q_l_array, c(K, L, n, d), "q_l_array")
+# check_numeric_array(p_jl_array, c(K, L, n, d), "p_jl_array")
+# check_numeric_array(q_k_array, c(K, L, n, d), "q_k_array")
+# check_numeric_array(p_ik_array, c(K, L, n, d), "p_ik_array")
+
+
+# Convergence Checkers  ---------------------------------------------------
+
+converged.diff <- function(itr.counter,object, object_1, threshold) {
+  converged_logic <- sqrt(sum((object - object_1)^2)) < threshold
+  converged_logic
+}
+
+converged.aitken <- function(itr.counter, object, object_1, object_2, threshold) {
+  if (itr.counter > 3) {
+    ak <- (object - object_1) / (object_1 - object_2)
+    objectinf <- object_1 + (object - object_1) / (1 - ak)
+    converged_logic <- sqrt(sum((objectinf - object_1)^2)) < threshold
+    return(converged_logic)
+  }
+}
+
