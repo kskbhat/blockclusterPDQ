@@ -74,11 +74,26 @@ converged.diff <- function(itr.counter, object, object_1, object_2, threshold) {
   converged_logic
 }
 
+# converged.aitken <- function(itr.counter, object, object_1, object_2, threshold) {
+#   if (itr.counter > 3) {
+#     ak <- (object - object_1) / (object_1 - object_2)
+#     objectinf <- object_1 + (object - object_1) / (1 - ak)
+#     converged_logic <- sqrt(sum((objectinf - object_1)^2)) < threshold
+#     converged_logic
+#   } else {
+#     converged_logic = FALSE
+#     converged_logic
+#   }
+# }
+
 converged.aitken <- function(itr.counter, object, object_1, object_2, threshold) {
   if (itr.counter > 3) {
     ak <- (object - object_1) / (object_1 - object_2)
     objectinf <- object_1 + (object - object_1) / (1 - ak)
     converged_logic <- sqrt(sum((objectinf - object_1)^2)) < threshold
-    return(converged_logic)
+    converged_logic
+  } else {
+    converged_logic = FALSE
+    converged_logic
   }
 }
