@@ -22,7 +22,13 @@ LBPDQ(
   col_mem = NULL
 )
 
-\method{plot}{LBPDQ}(x, type = c("blockcluster", "distribution"), asp = FALSE, ...)
+\method{plot}{LBPDQ}(
+  x,
+  type = c("blockcluster", "distribution"),
+  asp = FALSE,
+  grayscale = TRUE,
+  ...
+)
 }
 \arguments{
 \item{X}{Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.}
@@ -89,7 +95,7 @@ This function performs Latent Block Probabilistic Distance Clustering on the inp
 \details{
 The \code{plot.LBPDQ} function offers two types of visualizations:
 \describe{
-\item{\code{"blockcluster"}}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference.}
+\item{\code{"blockcluster"}}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference. Optionally, row and column labels can be displayed.}
 \item{\code{"distribution"}}{This plot shows histograms of data values within each block and a final mixture density histogram.}
 }
 }
