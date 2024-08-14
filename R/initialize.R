@@ -1,11 +1,11 @@
 # initialize using "blockcluster" package
 initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
   if (blockdist %in% c("euclidean", "gaussianpd", "tpd")) {
-    coclust_result <- coclusterContinuous(X, nbcocluster = c(K, L))
+    coclust_result <- blockcluster::coclusterContinuous(X, nbcocluster = c(K, L))
   } else if (blockdist == "chisquare") {
-    coclust_result <- coclusterContingency(X, nbcocluster = c(K, L))
+    coclust_result <- blockcluster::coclusterContingency(X, nbcocluster = c(K, L))
   } else if (blockdist == "nominal") {
-    coclust_result <- coclusterCategorical(X, nbcocluster = c(K, L))
+    coclust_result <- blockcluster::coclusterCategorical(X, nbcocluster = c(K, L))
   } else if (blockdist == "ordinal") {
     stop("Not Added ordinal Initialisation in lbm Initialisation")
   } else {
@@ -17,17 +17,17 @@ initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
 # initialize using "FPDclustering" package
 initialize_pdq <- function(X, K, L, blockdist, row_mem, col_mem) {
   if (blockdist %in% c("euclidean", "gaussianpd", "tpd")) {
-    row_result <- PDQ(X, K)
-    col_result <- PDQ(t(X), L)
+    row_result <- FPDclustering::PDQ(X, K)
+    col_result <- FPDclustering::PDQ(t(X), L)
   } else if (blockdist == "chisquare") {
-    row_result <- PDQ(X, K, dist = "chi")
-    col_result <- PDQ(t(X), L, dist = "chi")
+    row_result <- FPDclustering::PDQ(X, K, dist = "chi")
+    col_result <- FPDclustering::PDQ(t(X), L, dist = "chi")
   } else if (blockdist == "nominal") {
-    row_result <- PDQ(X, K, dist = "gower", cat = 1:ncol(X))
-    col_result <- PDQ(t(X), L, dist = "gower", cat = 1:ncol(X))
+    row_result <- FPDclustering::PDQ(X, K, dist = "gower", cat = 1:ncol(X))
+    col_result <- FPDclustering::PDQ(t(X), L, dist = "gower", cat = 1:ncol(X))
   } else if (blockdist == "ordinal") {
-    row_result <- PDQ(X, K, dist = "gower", ord = 1:ncol(X))
-    col_result <- PDQ(t(X), L, dist = "gower", ord = 1:ncol(X))
+    row_result <- FPDclustering::PDQ(X, K, dist = "gower", ord = 1:ncol(X))
+    col_result <- FPDclustering::PDQ(t(X), L, dist = "gower", ord = 1:ncol(X))
   } else {
     stop("Invalid blockdist for pdq initialization")
   }
