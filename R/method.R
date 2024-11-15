@@ -91,6 +91,7 @@ method.BEM1 <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
   # some empty arrays and lists to store outputs
   mu_kl_b_list <- list()
   jdf.b <- c()
+
 }
 
 method.BEM2 <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype) {
@@ -112,8 +113,13 @@ method.BEM2 <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
 method.FDKM <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, JDF_ij, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype) {
   # Initialize lists and vectors
   center_b_list <- list(params$mu_kl)
-  jdf_b <- numeric(iter.max + 1)
-  jdf_b[1] <- sum(JDF_ij)
+  jdf_b <- c(sum(JDF_ij))
+  diff = NA
+
+  row_label <- apply(p_ik_hat, 1, which.max)
+  col_label <- apply(p_jl_hat, 1, which.max)
+  KL = length(unique(row_label))*length(unique(row_label))
+
 
   # Create function names for distance and parameter calculations
   distance_blockdist <- paste0(blockdist, ".blockdist")
@@ -123,7 +129,7 @@ method.FDKM <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
   converged <- FALSE
 
   # Main iteration loop
-  for (b in seq_len(iter.max)) {
+  for (b in 1:iter.max) {
     # Calculate distance matrix
     d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
 
@@ -164,25 +170,29 @@ method.FDKM <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
       object_1 <- center_b_list[[b]]
       object_2 <- if (b >= 3) center_b_list[[b - 1]] else NULL
     }
+    con = do.call(converge_by_func, list(b, object, object_1, object_2, threshold))
+    diff[b + 1]= con$diff
 
-    if (do.call(converge_by_func, list(b, object, object_1, object_2, threshold))) {
+    # Assign cluster labels
+    row_label <- apply(p_ik_hat, 1, which.max)
+    col_label <- apply(p_jl_hat, 1, which.max)
+    KL[b + 1] = length(unique(row_label))*length(unique(row_label))
+
+    if (con$converged_logic) {
       converged <- TRUE
       break
     }
   }
 
-  # Assign cluster labels
-  row_label <- apply(p_ik_hat, 1, which.max)
-  col_label <- apply(p_jl_hat, 1, which.max)
+
 
   # Prepare output
-  center_jdf_list <- list(center_itr = center_b_list, jdf_itr = jdf_b)
+  center_jdf_list <- list(center_itr = center_b_list, jdf_itr = jdf_b, diff = round(diff,2) , KL = round(KL))
   out <- list(
     data = X, K = K, L = L, row_mem = row_label, col_mem = col_label,
     row_mem_prob = p_ik_hat, col_mem_prob = p_jl_hat, row_dist = d_ik, col_dist = d_jl,
     rowclust_size = q_k[, 1], colclust_size = q_l[, 1], params = params,
-    center.jdf_list = center_jdf_list, iterations = b, converged = converged
-  )
+    center.jdf_list = center_jdf_list, iterations = b, converged = converged)
 
   return(out)
 }

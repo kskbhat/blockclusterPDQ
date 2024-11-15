@@ -12,9 +12,7 @@ RoxygenNote: 7.3.2
 Imports: 
     blockcluster,
     dplyr,
-    FPDclustering,
-    ggplot2,
-    ggpubr
+    FPDclustering
 Depends: 
     R (>= 2.10)
 LazyData: true
