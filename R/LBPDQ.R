@@ -7,7 +7,7 @@
 #' @param L Integer value specifying the number of column clusters.
 #' @param method Character string specifying the algorithm used for clustering. Options are "FDKM" (default), "BEM1", "BEM2".
 #' @param blockdist Character string specifying the distance metric to be used for calculating block cluster distance.
-#'                 Options are "euclidean" (default), "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".
+#'                 Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".
 #' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".
 #' @param assign Character string specifying assignment type. Options are "cluster" (default) and "classify".
 #' @param threshold Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.
@@ -55,19 +55,26 @@ LBPDQ <- function(X,
                   K,
                   L,
                   method = c("FDKM", "BEM1", "BEM2"),
-                  blockdist = c("euclidean", "chisquare", "gaussianpd", "tpd", "ordinal", "nominal"), # Blcok distance
+                  blockdist = c("euclidean",
+                                "mahalanobis",
+                                "chisquare",
+                                "gaussianpd",
+                                "tpd",
+                                "ordinal",
+                                "nominal"),
                   pdtype = c("pdq", "pd"),
                   assign = c("cluster", "classify"),
                   threshold = 0.01,
                   iter.max = 100,
                   convergeusing = c("JDF", "center"),
                   convergeby = c("diff", "aitken"),
-                  initialize = c("pdq", "lbm", "input"),
+                  initialize = c("lbm", "pdq", "input"),
                   row_mem = NULL,
                   col_mem = NULL) {
   # START
 
-  # Importing subsidiary R scripts -------------------------------------------
+
+  # Subsidiary R scripts Information ----------------------------------------
   # source("R/params.R") # has functions for updates block distances
   # source("R/blockdist.R") # has functions for updates block distance parameters
   # source("R/helpers.R") # has other helpful functions for this algorithm
@@ -138,8 +145,11 @@ LBPDQ <- function(X,
   initialize <- match.arg(initialize)
 
   # Check if all values in X are positive integers when distance is chi, ordinal amd nominal
-  if (blockdist %in% c("chisquare", "ordinal", "nominal") && (any(X < 0) || any(X - round(X) != 0))) {
-    stop("All values in 'X' must be positive integers when distance is 'chisquare', 'ordinal', 'nominal'.")
+  if (blockdist %in% c("chisquare", "ordinal", "nominal") &&
+      (any(X < 0) || any(X - round(X) != 0))) {
+    stop(
+      "All values in 'X' must be positive integers when distance is 'chisquare', 'ordinal', 'nominal'."
+    )
   }
 
   # Ensure threshold is numeric
@@ -155,8 +165,13 @@ LBPDQ <- function(X,
   # Check input values if initialize is "input"
   if (initialize == "input") {
     # Check if row_mem and col_mem are provided and have the correct dimensions
-    if (is.null(row_mem) || is.null(col_mem) || nrow(row_mem) != n || ncol(row_mem) != K || nrow(col_mem) != d || ncol(col_mem) != L) {
-      stop("When initialize is 'input', row_mem should be an n [row in X] x K matrix and col_mem should be a d [col in X] x L matrix.")
+    if (is.null(row_mem) ||
+        is.null(col_mem) ||
+        nrow(row_mem) != n ||
+        ncol(row_mem) != K || nrow(col_mem) != d || ncol(col_mem) != L) {
+      stop(
+        "When initialize is 'input', row_mem should be an n [row in X] x K matrix and col_mem should be a d [col in X] x L matrix."
+      )
     }
 
     # Check if the sum of all elements in each row of row_mem is equal to 1
@@ -177,9 +192,22 @@ LBPDQ <- function(X,
   name.K <- paste(deparse(K))
   name.L <- paste(deparse(L))
   name.assign <- paste(noquote(assign))
-  cat("-------------------------------------------------------------------------------------")
-  cat("\nLBPDQ:", name.assign, name.blockdist, "distance with", name.K, "row clusters and", name.L, "column clusters\n")
-  cat("-------------------------------------------------------------------------------------\n")
+  cat(
+    "-------------------------------------------------------------------------------------"
+  )
+  cat(
+    "\nLBPDQ:",
+    name.assign,
+    name.blockdist,
+    "distance with",
+    name.K,
+    "row clusters and",
+    name.L,
+    "column clusters\n"
+  )
+  cat(
+    "-------------------------------------------------------------------------------------\n"
+  )
 
 
   # Initialisation of parameters based on initialize method -----------------
@@ -201,16 +229,30 @@ LBPDQ <- function(X,
   } else if (pdtype == "pdq") {
     q_k <- as.matrix(table(row_label))
     q_l <- as.matrix(table(col_label))
+    # q_k <- as.matrix(table(row_label)) / n
+    # q_l <- as.matrix(table(col_label)) / d
   }
 
   # Validity of Initialization
   if (nrow(q_k) < K || nrow(q_l) < L) {
-    stop(paste(noquote(initialize), "Initialize method producing empty block clusters. Use another method or input the values of row_mem and col_mem in the function."))
+    stop(
+      paste(
+        noquote(initialize),
+        "Initialize method producing empty block clusters. Use another method or input the values of row_mem and col_mem in the function."
+      )
+    )
   }
 
   # Fixing row column marginal distances as 1
-  d_ik <- matrix(1, nrow = n, ncol = K)
-  d_jl <- matrix(1, nrow = d, ncol = L)
+  # d_ik <- matrix(1, nrow = n, ncol = K)
+  # d_jl <- matrix(1, nrow = d, ncol = L)
+
+  # Fixing row column marginal distances as -log(p)
+  d_ik <- -log(p_ik+1e-6)
+  d_jl <- -log(p_jl+1e-6)
+
+  # d_ik[d_ik < 0] = 0
+  # d_jl[d_jl < 0] = 0
 
   if (assign == "classify") {
     p_ik_hat <- p.tilde(p_ik)
@@ -233,12 +275,53 @@ LBPDQ <- function(X,
 
   blockdist.params <- paste0(blockdist, ".params")
 
-  params <- do.call(blockdist.params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
+  params <- do.call(
+    blockdist.params,
+    list(
+      X,
+      K,
+      L,
+      n,
+      d,
+      p_ik_hat,
+      p_jl_hat,
+      d_ik,
+      d_jl,
+      q_k,
+      q_l,
+      assign,
+      itr.step = "block"
+    )
+  )
 
 
   # Algorithm Method --------------------------------------------------------
   method.algo <- paste0("method.", method)
-  out <- do.call(method.algo, list(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, JDF_ij, blockdist, params, threshold, iter.max, convergeby, convergeusing, assign, pdtype))
+  out <- do.call(
+    method.algo,
+    list(
+      X,
+      K,
+      L,
+      n,
+      d,
+      p_ik_hat,
+      d_ik,
+      q_k,
+      p_jl_hat,
+      d_jl,
+      q_l,
+      JDF_ij,
+      blockdist,
+      params,
+      threshold,
+      iter.max,
+      convergeby,
+      convergeusing,
+      assign,
+      pdtype
+    )
+  )
   cat("\n")
   cat("Row Clusters\n")
   cat(out$row_mem)
@@ -274,76 +357,11 @@ LBPDQ <- function(X,
 #' # 'result' is an object of class 'LBPDQ'
 #' plot(result, type = "blockcluster")
 #' plot(result, type = "distribution")
-# plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE, grayscale = TRUE, ...) {
-#   if (!inherits(x, "LBPDQ")) {
-#     stop("The object is not of class 'LBPDQ'")
-#   }
-#
-#   # Valid method
-#   type <- match.arg(type)
-#
-#   data <- x$data
-#   rowclust_size <- x$rowclust_size
-#   colclust_size <- x$colclust_size
-#   row_mem <- x$row_mem
-#   col_mem <- x$col_mem
-#
-#   if (type == "blockcluster") {
-#     # Blockcluster plot code
-#     layout(matrix(data = c(1, 2, 3), nrow = 1, ncol = 3), widths = c(6, 6, 1))
-#
-#     # Define color gradient
-#     if (grayscale) {
-#       Color <- gray((0:256) / 256)
-#     } else {
-#       Color <- hcl.colors(256, "YlOrRd", rev = TRUE)  # More colors for a smoother gradient
-#     }
-#
-#     # Adjust ColorLevels to cover the range of the data
-#     ColorLevels <- seq(min(data, na.rm = TRUE), max(data, na.rm = TRUE), length = length(Color))
-#
-#     par(mar = c(1, 1, 1, 1))
-#     if (!asp) {
-#       image(t(data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n')
-#     } else {
-#       image(t(data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n', asp = nrow(data) / ncol(data))
-#     }
-#     title("Original Data")
-#
-#     par(mar = c(1, 1, 1, 1))
-#     ordered_data <- data[order(row_mem), order(col_mem)]
-#     if (!asp) {
-#       image(t(ordered_data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n')
-#     } else {
-#       image(t(ordered_data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n', asp = nrow(data) / ncol(data))
-#     }
-#     abline(h=cumsum(table(x$row_mem)/nrow(x$data))[-length(unique(x$row_mem))], col = "blue", lwd = 2)
-#     abline(v=cumsum(table(x$col_mem)/ncol(x$data))[-length(unique(x$col_mem))], col = "blue", lwd = 2)
-#     title("Blockclustered Data")
-#
-#     par(mar = c(1, 2, 1.5, 1))
-#     image(1, ColorLevels, matrix(data = ColorLevels, ncol = length(ColorLevels), nrow = 1), col = Color, xaxt = "n")
-#     title("Scale")
-#
-#   } else if (type == "distribution") {
-#     # Adjust margins to create space for the title and axis labels
-#     par(mfrow = c(x$K, x$L), mar = c(4, 4, 2, 1))
-#
-#     for (i in 1:x$K) {
-#       for (j in 1:x$L) {
-#         # Extract the block of data corresponding to the current row and column cluster
-#         rows_in_cluster <- which(row_mem == i)
-#         cols_in_cluster <- which(col_mem == j)
-#         block_data <- data[rows_in_cluster, cols_in_cluster]
-#
-#         # Flatten the block data for histogram plotting
-#         block_data_flat <- as.vector(block_data)
-#         hist(block_data_flat, xlab = "", col = "lightblue", ylab = "Frequency", main = paste("Block (", i, ",", j, ")"), prob = TRUE, xaxt = "s")
-#       }
-#     }
-#   }
-# }
-plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE, grayscale = TRUE, ...) {
+plot.LBPDQ <- function(x,
+                       type = c("blockcluster", "distribution"),
+                       asp = FALSE,
+                       grayscale = TRUE,
+                       ...) {
   if (!inherits(x, "LBPDQ")) {
     stop("The object is not of class 'LBPDQ'")
   }
@@ -359,7 +377,11 @@ plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE,
 
   if (type == "blockcluster") {
     # Blockcluster plot code
-    layout(matrix(data = c(1, 2, 3), nrow = 1, ncol = 3), widths = c(6, 6, 1))
+    layout(matrix(
+      data = c(1, 2, 3),
+      nrow = 1,
+      ncol = 3
+    ), widths = c(6, 6, 1))
 
     # Define color gradient
     if (grayscale) {
@@ -369,34 +391,80 @@ plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE,
     }
 
     # Adjust ColorLevels to cover the range of the data
-    ColorLevels <- seq(min(data, na.rm = TRUE), max(data, na.rm = TRUE), length = length(Color))
+    ColorLevels <- seq(min(data, na.rm = TRUE),
+                       max(data, na.rm = TRUE),
+                       length = length(Color))
 
     par(mar = c(1, 1, 1, 1))
     if (!asp) {
-      image(t(data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n')
+      image(
+        t(data),
+        col = Color,
+        axes = FALSE,
+        xaxt = 'n',
+        yaxt = 'n'
+      )
     } else {
-      image(t(data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n', asp = nrow(data) / ncol(data))
+      image(
+        t(data),
+        col = Color,
+        axes = FALSE,
+        xaxt = 'n',
+        yaxt = 'n',
+        asp = nrow(data) / ncol(data)
+      )
     }
     title("Original Data")
 
     par(mar = c(1, 1, 1, 1))
     ordered_data <- data[order(row_mem), order(col_mem)]
     if (!asp) {
-      image(t(ordered_data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n')
+      image(
+        t(ordered_data),
+        col = Color,
+        axes = FALSE,
+        xaxt = 'n',
+        yaxt = 'n'
+      )
     } else {
-      image(t(ordered_data), col = Color, axes = FALSE, xaxt = 'n', yaxt = 'n', asp = nrow(data) / ncol(data))
+      image(
+        t(ordered_data),
+        col = Color,
+        axes = FALSE,
+        xaxt = 'n',
+        yaxt = 'n',
+        asp = nrow(data) / ncol(data)
+      )
     }
-    abline(h=cumsum(table(x$row_mem)/nrow(x$data))[-length(unique(x$row_mem))], col = "blue", lwd = 2)
-    abline(v=cumsum(table(x$col_mem)/ncol(x$data))[-length(unique(x$col_mem))], col = "blue", lwd = 2)
+    abline(h = cumsum(table(x$row_mem) / nrow(x$data))[-length(unique(x$row_mem))],
+           col = "blue",
+           lwd = 2)
+    abline(v = cumsum(table(x$col_mem) / ncol(x$data))[-length(unique(x$col_mem))],
+           col = "blue",
+           lwd = 2)
     title("Blockclustered Data")
 
     par(mar = c(1, 2, 1.5, 1))
-    image(1, ColorLevels, matrix(data = ColorLevels, ncol = length(ColorLevels), nrow = 1), col = Color, xaxt = "n")
+    image(
+      1,
+      ColorLevels,
+      matrix(
+        data = ColorLevels,
+        ncol = length(ColorLevels),
+        nrow = 1
+      ),
+      col = Color,
+      xaxt = "n"
+    )
     title("Scale")
 
   } else if (type == "distribution") {
     # Adjust margins to create space for the title and axis labels
-    par(mfrow = c(x$K, x$L), mar = c(4, 4, 2, 1), oma = c(0, 0, 2, 0))
+    par(
+      mfrow = c(x$K, x$L),
+      mar = c(4, 4, 2, 1),
+      oma = c(0, 0, 2, 0)
+    )
 
     for (i in 1:x$K) {
       for (j in 1:x$L) {
@@ -407,9 +475,19 @@ plot.LBPDQ <- function(x, type = c("blockcluster", "distribution"), asp = FALSE,
 
         # Flatten the block data for histogram plotting
         block_data_flat <- as.vector(block_data)
-        hist(block_data_flat, xlab = paste("Data values of block (", i, ",", j, ")"), col = "lightblue", ylab = "Probability", main = paste("Block (", i, ",", j, ")"), prob = TRUE, xaxt = "s")
+        hist(
+          block_data_flat,
+          xlab = paste("Data values of block (", i, ",", j, ")"),
+          col = "lightblue",
+          ylab = "Probability",
+          main = paste("Block (", i, ",", j, ")"),
+          prob = TRUE,
+          xaxt = "s"
+        )
       }
     }
-    mtext("Histograms of each block", outer = TRUE, cex = 1.25)
+    mtext("Histograms of each block",
+          outer = TRUE,
+          cex = 1.25)
   }
 }

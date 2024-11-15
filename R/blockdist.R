@@ -4,14 +4,27 @@ euclidean.blockdist <- function(X, K, L, n, d, params) {
   d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
 
   # Calculate the Euclidean distance
-  for (i in 1:nrow(X)) {
-    for (j in 1:ncol(X)) {
+  for (i in seq_len(nrow(X))) {
+    for (j in seq_len(ncol(X))) {
       d_ijkl[, , i, j] <- abs(X[i, j] - params$mu_kl)
     }
   }
   d_ijkl
 }
 
+# For mahalanobis distance
+mahalanobis.blockdist <- function(X, K, L, n, d, params) {
+  # Initialize the array within the function
+  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
+
+  # Calculate the Euclidean distance
+  for (i in seq_len(nrow(X))) {
+    for (j in seq_len(ncol(X))) {
+      d_ijkl[, , i, j] <- sqrt((X[i, j] - params$mu_kl)^2/params$sigma2_kl)
+    }
+  }
+  d_ijkl
+}
 
 # For chisquare distance
 chisquare.blockdist <- function(X, K, L, n, d, params) {
@@ -19,8 +32,8 @@ chisquare.blockdist <- function(X, K, L, n, d, params) {
   d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
 
   # Calculate the Euclidean distance
-  for (i in 1:nrow(X)) {
-    for (j in 1:ncol(X)) {
+  for (i in seq_len(nrow(X))) {
+    for (j in seq_len(ncol(X))) {
       d_ijkl[, , i, j] <- sqrt(((X[i, j] - params$mu_kl)^2) / params$mu_kl)
     }
   }
@@ -32,17 +45,17 @@ chisquare.blockdist <- function(X, K, L, n, d, params) {
 gaussianpd.blockdist <- function(X, K, L, n, d, params) {
   # Initialize the array within the function
   den_ijkl <- array(dim = c(K, L, n, d))
-  for (k in 1:K) {
-    for (l in 1:L) {
-      for (i in 1:n) {
-        for (j in 1:d) {
+  for (k in seq_len(K)) {
+    for (l in seq_len(L)) {
+      for (i in seq_len(n)) {
+        for (j in seq_len(d)) {
           den_ijkl[k, l, i, j] <- dnorm(x = X[i, j], mean = params$mu_kl[k, l], sd = sqrt(params$sigma2_kl[k, l]))
         }
       }
     }
   }
-  for (i in 1:n) {
-    for (j in 1:d) {
+  for (i in seq_len(n)) {
+    for (j in seq_len(d)) {
       d_ijkl[, , i, j] <- log(max(den_ijkl[, , i, j])) - log(den_ijkl[, , i, j])
     }
   }
@@ -53,17 +66,17 @@ gaussianpd.blockdist <- function(X, K, L, n, d, params) {
 tpd.blockdist <- function(X, K, L, n, d, params) {
   # Initialize the array within the function
   den_ijkl <- array(dim = c(K, L, n, d))
-  for (k in 1:K) {
-    for (l in 1:L) {
-      for (i in 1:n) {
-        for (j in 1:d) {
+  for (k in seq_len(K)) {
+    for (l in seq_len(L)) {
+      for (i in seq_len(n)) {
+        for (j in seq_len(d)) {
           den_ijkl[k, l, i, j] <- dt(x = (X[i, j] - params$mu_kl[k, l]) / sqrt(params$sigma2_kl[k, l]), df = params$v_kl[k, l]) / sqrt(params$sigma2_kl[k, l])
         }
       }
     }
   }
-  for (i in 1:n) {
-    for (j in 1:d) {
+  for (i in seq_len(n)) {
+    for (j in seq_len(d)) {
       d_ijkl[, , i, j] <- log(max(den_ijkl[, , i, j])) - log(den_ijkl[, , i, j])
     }
   }

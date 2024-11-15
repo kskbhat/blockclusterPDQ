@@ -20,6 +20,7 @@ update_q_k <- function(n, K, d_ik, p_ik) {
   q_k <- matrix(nrow = K, ncol = 1)
   for (k in 1:K) {
     q_k[k, 1] <- (n * sqrt(sum(d_ik[, k] * (p_ik[, k]^2)))) / sum(sqrt(colSums((d_ik * (p_ik^2)))))
+    # q_k[k, 1] <- (sqrt(sum(d_ik[, k] * (p_ik[, k]^2)))) / sum(sqrt(colSums((d_ik * (p_ik^2)))))
   }
   q_k
 }
@@ -35,6 +36,7 @@ update_q_l <- function(d, L, d_jl, p_jl) {
   q_l <- matrix(nrow = L, ncol = 1)
   for (l in 1:L) {
     q_l[l, 1] <- (d * sqrt(sum(d_jl[, l] * (p_jl[, l]^2)))) / sum(sqrt(colSums((d_jl * (p_jl^2)))))
+    # q_l[l, 1] <- (sqrt(sum(d_jl[, l] * (p_jl[, l]^2)))) / sum(sqrt(colSums((d_jl * (p_jl^2)))))
   }
   q_l
 }
@@ -203,4 +205,34 @@ update_JDF_ij <- function(K, L, n, d, p_ijkl, d_ijkl, q_kl) {
 update_JDF_ij_simple <- function(JDF_i, JDF_j) {
   JDF_ij <- JDF_i %*% t(JDF_j)
   JDF_ij
+}
+
+# calculating p.tilde (classes) of cluster membership probability matrix (mat)
+p.tilde <- function(mat) {
+  # Find the index of the maximum value in each row
+  max_indices <- max.col(mat, ties.method = "first")
+
+  # Preallocate the result matrix with zeros
+  result <- matrix(0, nrow = nrow(mat), ncol = ncol(mat))
+
+  # Create the result matrix by setting the maximum value index to 1 for each row
+  for (i in 1:nrow(mat)) {
+    result[i, max_indices[i]] <- 1
+  }
+  result
+}
+
+# Function to convert cluster assignments to membership probability matrix
+convert_to_membership_matrix <- function(cluster_assignments) {
+  # Number of data points
+  n <- length(cluster_assignments)
+  # Number of clusters
+  k <- length(unique(cluster_assignments))
+  # Initialize the membership matrix with zeros
+  membership_matrix <- matrix(0, n, k)
+  # Assign 1 to the appropriate positions
+  for (i in 1:n) {
+    membership_matrix[i, cluster_assignments[i]] <- 1
+  }
+  return(membership_matrix)
 }

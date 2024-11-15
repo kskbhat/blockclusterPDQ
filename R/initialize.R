@@ -1,6 +1,6 @@
 # initialize using "blockcluster" package
 initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
-  if (blockdist %in% c("euclidean", "gaussianpd", "tpd")) {
+  if (blockdist %in% c("euclidean", "gaussianpd", "tpd", "mahalanobis")) {
     coclust_result <- blockcluster::coclusterContinuous(X, nbcocluster = c(K, L))
   } else if (blockdist == "chisquare") {
     coclust_result <- blockcluster::coclusterContingency(X, nbcocluster = c(K, L))

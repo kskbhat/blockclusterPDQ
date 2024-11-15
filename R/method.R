@@ -118,7 +118,7 @@ method.FDKM <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
 
   row_label <- apply(p_ik_hat, 1, which.max)
   col_label <- apply(p_jl_hat, 1, which.max)
-  KL = length(unique(row_label))*length(unique(row_label))
+  KL = length(unique(row_label))*length(unique(col_label))
 
 
   # Create function names for distance and parameter calculations
@@ -176,7 +176,7 @@ method.FDKM <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
     # Assign cluster labels
     row_label <- apply(p_ik_hat, 1, which.max)
     col_label <- apply(p_jl_hat, 1, which.max)
-    KL[b + 1] = length(unique(row_label))*length(unique(row_label))
+    KL[b + 1] = length(unique(row_label))*length(unique(col_label))
 
     if (con$converged_logic) {
       converged <- TRUE
