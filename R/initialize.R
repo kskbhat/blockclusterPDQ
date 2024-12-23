@@ -7,7 +7,7 @@ initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
   } else if (blockdist == "nominal") {
     coclust_result <- blockcluster::coclusterCategorical(X, nbcocluster = c(K, L))
   } else if (blockdist == "ordinal") {
-    stop("Not Added ordinal Initialisation in lbm Initialisation")
+    stop("Not Added ordinal Initialisation in l4bm Initialisation")
   } else {
     stop("Invalid blockdist for lbm initialization")
   }
@@ -37,4 +37,13 @@ initialize_pdq <- function(X, K, L, blockdist, row_mem, col_mem) {
 initialize_input <- function(X, K, L, blockdist, row_mem, col_mem) {
   # pending class assignment for row_mem and col_mem
   list(p_ik = row_mem, p_jl = col_mem)
+}
+
+
+initialize_random <- function(X, K, L, blockdist, row_mem, col_mem) {
+  p_ik <- matrix(runif(nrow(X) * K), nrow(X), L)
+  p_ik <- t(apply(p_ik, 1, function(row) row / sum(row)))
+  p_jl <- matrix(runif(ncol(X) * L), ncol(X), L)
+  p_jl <- t(apply(p_jl, 1, function(row) row / sum(row)))
+  list(p_ik = p_ik, p_jl = p_jl)
 }

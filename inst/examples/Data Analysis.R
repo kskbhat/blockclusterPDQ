@@ -8,7 +8,7 @@ sigmamat2 <- matrix(c(6, 4.5, 3, 3, 4.5, 7.5), nrow = 2, ncol = 3)
 simdata1 <- rblocknorm(100, 100, row.size1, col.size1, meanmat1, sigmamat1)
 simdata2 <- rblocknorm(100, 100, row.size1, col.size1, meanmat1, sigmamat2)
 
-X = simdata1$data
+X = simdata2$data
 K = 2
 L = 3
 method = "FDKM"
@@ -42,8 +42,7 @@ plot(result2.2e)
 
 plot(result2.2e$center.jdf_list$jdf_itr[-1])
 plot(result2.1e$center.jdf_list$KL)
-result2.1e$center.jdf_list$diff
-, threshold = 6
+result2.1e$center.jdf_list$diff, threshold = 6
 result2.1m <- LBPDQ(simdata2$data, K = 2, L = 3,initialize = "lbm", blockdist = "mahalanobis")
 plot(result2.1m$center.jdf_list$jdf_itr[-1])
 plot(result2.1m$center.jdf_list$KL)

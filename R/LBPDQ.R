@@ -15,7 +15,7 @@
 #' @param convergeusing Parameter or Objective used to test convergence. Options are "JDF" (default) and "center".
 #' @param convergeby How convergence is evaluated. Options are "diff" (squared difference, default) and "aitken" (Aitken acceleration). Aitken acceleration only works when  `convergeusing = "JDF"`
 #' @param initialize Character string specifying the algorithm used to initialize row and column membership probability matrices.
-#'                   Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclustering} package), "lbm" (using \link[blockcluster]{blockcluster} package), and "input".
+#'                   Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclustering} package), "lbm" (using \link[blockcluster]{blockcluster} package), "random", and "input".
 #' @param row_mem Initial row membership probability matrix when `initialize = "input"`.
 #' @param col_mem Initial column membership probability matrix when `initialize = "input"`.
 #'
@@ -68,7 +68,7 @@ LBPDQ <- function(X,
                   iter.max = 100,
                   convergeusing = c("JDF", "center"),
                   convergeby = c("diff", "aitken"),
-                  initialize = c("lbm", "pdq", "input"),
+                  initialize = c("lbm", "pdq", "input", "random"),
                   row_mem = NULL,
                   col_mem = NULL) {
   # START
@@ -243,13 +243,35 @@ LBPDQ <- function(X,
     )
   }
 
+  u=p_ik^2
+  m1=u/matrix(colSums(u),n,K,1)
+  crnew=t(m1)%*%X
+
+
+  v=p_jl^2
+  m2=v/matrix(colSums(v),d,L,1)
+  dim(m2)
+  ccnew=t(m2)%*%t(X)
+  ccnew
+
+  d_ik=matrix(0,n,K)
+  for( i in 1:K){
+    d_ik[,i]=sqrt(rowSums((X-matrix(crnew[i,],n,d,1))^2))
+  }
+
+  disc=matrix(0,d,L)
+  for(j in 1:L){
+    d_jl[,j]=sqrt(rowSums((t(X)-matrix(ccnew[j,],d,n,1))^2))
+  }
+
+
   # Fixing row column marginal distances as 1
   # d_ik <- matrix(1, nrow = n, ncol = K)
   # d_jl <- matrix(1, nrow = d, ncol = L)
 
   # Fixing row column marginal distances as -log(p)
-  d_ik <- -log(p_ik+1e-6)
-  d_jl <- -log(p_jl+1e-6)
+  # d_ik <- -log(p_ik+1e-6)
+  # d_jl <- -log(p_jl+1e-6)
 
   # d_ik[d_ik < 0] = 0
   # d_jl[d_jl < 0] = 0
@@ -490,4 +512,15 @@ plot.LBPDQ <- function(x,
           outer = TRUE,
           cex = 1.25)
   }
+}
+
+
+stddata.cont <- function(X) {
+  n <- nrow(X)
+  p <- ncol(X)
+
+  # Centering and normalizing the dataset
+  Jm <- diag(n) - matrix(1, n, n) / n
+  X <- Jm %*% X / apply(X, 2, sd)
+  X
 }
