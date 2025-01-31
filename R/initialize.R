@@ -41,7 +41,7 @@ initialize_input <- function(X, K, L, blockdist, row_mem, col_mem) {
 
 
 initialize_random <- function(X, K, L, blockdist, row_mem, col_mem) {
-  p_ik <- matrix(runif(nrow(X) * K), nrow(X), L)
+  p_ik <- matrix(runif(nrow(X) * K), nrow(X), K)
   p_ik <- t(apply(p_ik, 1, function(row) row / sum(row)))
   p_jl <- matrix(runif(ncol(X) * L), ncol(X), L)
   p_jl <- t(apply(p_jl, 1, function(row) row / sum(row)))
