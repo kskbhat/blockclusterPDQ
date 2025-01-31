@@ -2,15 +2,19 @@ row.size <- c(0.4, 0.6)
 col.size <- c(0.3, 0.3, 0.4)
 meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
 # meanmat <- matrix(c(-0, 0, 1, -1, -1, 1 ), nrow = 2)
-# sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
+#sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
 sigmamat <- matrix(c(4, 3, 2, 2, 3, 5), nrow = 2, ncol = 3)
+sigmamat <- matrix(c(6), nrow = 2, ncol = 3)
 data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
 X = data$data
+X= std.cont(data$data)
 load("R:/My Drive/Article 2/data/gaussiandata.rda")
 # X=scale(gaussiandata)
 X=gaussiandata
-result <- LBPDQ(X, K = 2, L = 3,initialize = "lbm",convergeby = "aitken")
 result <- LBPDQ(X, K = 2, L = 3,initialize = "lbm")
+result <- LBPDQ(X, K = 2, L = 3,initialize = "lbm", threshold = 10)
+Y= stddata.cont(X)
+result <- LBPDQ(Y, K = 2, L = 3,initialize = "lbm")
 result$center.jdf_list$KL
 result$center.jdf_list$diff
 result$center.jdf_list$jdf_itr
@@ -243,3 +247,141 @@ plot(result$center.jdf_list$KL)
 result$center.jdf_list$diff
 result <- LBPDQ(data[,c(-1,-2,-3,-4)], K = 3, L = 2,initialize = "lbm",blockdist = "chisquare",threshold = 1500)
 plot.LBPDQ(result,grayscale = FALSE)
+
+
+
+
+
+row.size <- c(0.4, 0.6)
+col.size <- c(0.3, 0.3, 0.4)
+meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
+sigmamat <- matrix(c(4, 3, 2, 2, 3, 5), nrow = 2, ncol = 3)
+data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
+X = data$data
+K = 2
+L =3
+method = "FDKM"
+blockdist = "euclidean"
+pdtype = "pdq"
+assign = "cluster"
+threshold = 0.01
+iter.max = 100
+convergeusing = "JDF"
+convergeby = "diff"
+initialize = "lbm"
+row_mem = NULL
+col_mem = NULL
+
+
+data = as.matrix(blockclusterPDQ::AmiardFishes[-1])
+result <- LBPDQ(data, K = 5, L = 3,initialize = "lbm")
+result <- LBPDQ(data, K = 5, L = 3,initialize = "lbm",threshold = 4)
+plot(result)
+result$center.jdf_list$KL
+result$center.jdf_list$diff
+result$center.jdf_list$jdf_itr
+round(result$center.jdf_list$jdf_itr)
+result$center.jdf_list$center_itr
+
+X = data
+K = 5
+L =3
+method = "FDKM"
+blockdist = "euclidean"
+pdtype = "pdq"
+assign = "cluster"
+threshold = 0.01
+iter.max = 100
+convergeusing = "JDF"
+convergeby = "diff"
+initialize = "lbm"
+row_mem = NULL
+col_mem = NULL
+
+?LBPDQ
+#result <- LBPDQ(data, K = 5, L = 3,initialize = "random",threshold = 3)
+
+
+
+
+row.size <- c(0.4,0.4,0.2)
+col.size <- c(0.3, 0.3, 0.4)
+u=4
+meanmat = matrix(c(-0.5,-u+0.5,u,u-0.5,0.5,-u,-u-0.5,u+0.5,0), nrow = 3)
+diff(range(meanmat))
+#sigmamat = 1
+sigmamat <- matrix(1, nrow = 3, ncol = 3)
+data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
+X = data$data
+result1 <- LBPDQ(X, K = 3, L = 3)
+
+cari.pdq1 =c()
+cari.lbm1 =c()
+cari.dfkmm = c()
+for (d in 1:50) {
+  data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
+  X = data$data
+  result1 <- LBPDQ(X, K = 3, L = 3, threshold = 0.5)
+  cari.pdq1[d] = bikm1::CARI(result1$row_mem,result1$col_mem,data$rowclass,data$colclass)[[1]]
+  out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,3) )
+  cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]
+  out2 = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 0.1, maxit = 100)
+  cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]
+}
+summary(cari.pdq1)
+summary(cari.lbm1)
+
+result1$center.jdf_list$KL
+result1$center.jdf_list$diff
+result1$center.jdf_list$jdf_itr
+result1 <- LBPDQ(X, K = 3, L = 3,threshold = 0.7)
+plot(result1)
+
+
+
+out = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 75, maxit = 100)
+out = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 0.1, maxit = 100)
+row_class = apply(out$Uopt,MARGIN = 1,FUN = which.max)
+col_class = apply(out$Vopt,MARGIN = 1,FUN = which.max)
+row_class; col_class
+
+
+#sigmamat = 1 std
+X = std.cont(data$data)
+result1.s <- LBPDQ(X, K = 3, L = 3)
+result1.s$center.jdf_list$KL
+result1.s$center.jdf_list$diff
+result1.s$center.jdf_list$jdf_itr
+result1.s <- LBPDQ(X, K = 3, L = 3,threshold = 2)
+
+
+#sigmamat = 2
+sigmamat <- matrix(2, nrow = 3, ncol = 3)
+data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
+X = data$data
+result2 <- LBPDQ(X, K = 3, L = 3)
+result2$center.jdf_list$KL
+result2$center.jdf_list$diff
+result2$center.jdf_list$jdf_itr
+result2 <- LBPDQ(X, K = 3, L = 3,threshold = 50)
+plot(result2)
+
+#sigmamat = 2 std
+X = std.cont(data$data)
+result2.s <- LBPDQ(X, K = 3, L = 3)
+result2.s$center.jdf_list$KL
+result2.s$center.jdf_list$diff
+result2.s$center.jdf_list$jdf_itr
+result2.s <- LBPDQ(X, K = 3, L = 3,threshold = 2)
+plot(result2.s)
+
+
+
+
+
+row.size <- c(0.4, 0.6)
+col.size <- c(0.3, 0.3, 0.4)
+meanmat <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
+# meanmat <- matrix(c(-0, 0, 1, -1, -1, 1 ), nrow = 2)
+#sigmamat <- matrix(c(20, 10, 10, 20, 10, 20 ), nrow = 2)
+sigmamat <- matrix(c(4, 3, 2, 2, 3, 5), nrow = 2, ncol = 3)
