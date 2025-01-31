@@ -10,26 +10,19 @@ LBPDQ(
   K,
   L,
   method = c("FDKM", "BEM1", "BEM2"),
-  blockdist = c("euclidean", "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal",
-    "nominal"),
+  blockdist = c("euclidean", "chisquare", "guassianpd", "tpd", "ordinal", "nominal"),
   pdtype = c("pdq", "pd"),
   assign = c("cluster", "classify"),
   threshold = 0.01,
   iter.max = 100,
   convergeusing = c("JDF", "center"),
   convergeby = c("diff", "aitken"),
-  initialize = c("lbm", "pdq", "input"),
+  initialize = c("pdq", "lbm", "input"),
   row_mem = NULL,
   col_mem = NULL
 )
 
-\method{plot}{LBPDQ}(
-  x,
-  type = c("blockcluster", "distribution"),
-  asp = FALSE,
-  grayscale = TRUE,
-  ...
-)
+\method{plot}{LBPDQ}(x, type = c("blockcluster", "distribution"), asp = FALSE, ...)
 }
 \arguments{
 \item{X}{Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.}
@@ -41,7 +34,7 @@ LBPDQ(
 \item{method}{Character string specifying the algorithm used for clustering. Options are "FDKM" (default), "BEM1", "BEM2".}
 
 \item{blockdist}{Character string specifying the distance metric to be used for calculating block cluster distance.
-Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".}
+Options are "euclidean" (default), "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".}
 
 \item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".}
 
@@ -53,14 +46,14 @@ Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tp
 
 \item{convergeusing}{Parameter or Objective used to test convergence. Options are "JDF" (default) and "center".}
 
-\item{convergeby}{How convergence is evaluated. Options are "diff" (squared difference, default) and "aitken" (Aitken acceleration). Aitken acceleration only works when  \code{convergeusing = "JDF"}}
+\item{convergeby}{How convergence is evaluated. Options are "diff" (squared difference, default) and "aitken" (Aitken acceleration).}
 
 \item{initialize}{Character string specifying the algorithm used to initialize row and column membership probability matrices.
 Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclustering} package), "lbm" (using \link[blockcluster]{blockcluster} package), and "input".}
 
-\item{row_mem}{Initial row membership probability matrix when \code{initialize = "input"}.}
+\item{row_mem}{Initial row membership probability matrix when \code{initialize == "input"}.}
 
-\item{col_mem}{Initial column membership probability matrix when \code{initialize = "input"}.}
+\item{col_mem}{Initial column membership probability matrix when \code{initialize == "input"}.}
 
 \item{x}{An object of class 'LBPDQ'.}
 
