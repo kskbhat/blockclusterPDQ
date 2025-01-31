@@ -192,7 +192,6 @@ DFKM <- function(X, k, c, m, l, stand, RS, conv, maxit) {
       Hopt <- H
     }
   }
-<<<<<<< HEAD
   row_class = apply(Uopt,MARGIN = 1,FUN = which.max)
   col_class = apply(Vopt,MARGIN = 1,FUN = which.max)
   return(list(Uopt = Uopt, Vopt = Vopt, Hopt = Hopt, LFV = fopt, row_class = row_class, col_class = col_class))
@@ -293,8 +292,6 @@ DFKM_lbm <- function(X, k, c, m, l, stand, conv, maxit) {
     row_class = apply(Uopt,MARGIN = 1,FUN = which.max)
     col_class = apply(Vopt,MARGIN = 1,FUN = which.max)
   return(list(Uopt = Uopt, Vopt = Vopt, Hopt = Hopt, LFV = fopt, row_class = row_class, col_class = col_class))
-=======
 
   return(list(Uopt = Uopt, Vopt = Vopt, Hopt = Hopt, LFV = LFV))
->>>>>>> 4b310a3028f3449a86f3f307bb7e9afcbd6c452f
 }
