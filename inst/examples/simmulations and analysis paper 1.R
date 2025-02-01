@@ -13,6 +13,7 @@ diff(range(meanmat))
 sigmamat <- matrix(sigma, nrow = 3, ncol = 3)
 cari.pdqe =c()
 cari.pdqm =c()
+cari.pdqms =c()
 cari.lbm1 =c()
 cari.dfkm =c()
 for (d in 1:50) {
@@ -21,6 +22,8 @@ for (d in 1:50) {
   X = (data$data)
   resulte <- PDBQ(X, K = 3, L = 3,threshold = 4)
   cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
+  resultms <- PDBQ(X, K = 3, L = 3,threshold = 4,blockdist = "mahalanobis")
+  cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
   resultm <- PDBQ(X, K = 3, L = 3,threshold = 4,blockdist = "mahalanobis",std = FALSE)
   cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
   out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,3),model = "pik_rhol_sigma2kl" )
@@ -28,6 +31,8 @@ for (d in 1:50) {
   out2 = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 1, maxit = 100)
   cari.dfkm[d] = bikm1::CARI(out2$row_class,out2$col_class,data$rowclass,data$colclass)[[1]]
 }
+out = list(pdqe= meansd(cari.pdqe),  pdqms = meansd(cari.pdqms) ,  pdqm = meansd(cari.pdqm) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
+out
 meansd(cari.pdqe)
 meansd(cari.pdqm)
 meansd(cari.lbm1)
@@ -49,6 +54,7 @@ diff(range(meanmat))
 sigmamat <- matrix(sigma, nrow = 3, ncol = 2)
 cari.pdqe =c()
 cari.pdqm =c()
+cari.pdqms =c()
 cari.lbm1 =c()
 cari.dfkm =c()
 for (d in 1:50) {
@@ -57,12 +63,17 @@ for (d in 1:50) {
   X = (data$data)
   resulte <- PDBQ(X, K = 3, L = 2,threshold = 4)
   cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
-  resultm <- PDBQ(X, K = 3, L = 2,threshold = 4,blockdist = "mahalanobis")
-  cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]  out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,2),model = "pik_rhol_sigma2kl" )
+  resultms <- PDBQ(X, K = 3, L = 2,threshold = 4,blockdist = "mahalanobis")
+  cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
+  resultm <- PDBQ(X, K = 3, L = 2,threshold = 4,blockdist = "mahalanobis", std = FALSE)
+  cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
+  out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,2),model = "pik_rhol_sigma2kl" )
   cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]
   out2 = DFKM_lbm(X = X, k = 3, c = 2, m = 2, l = 2, stand = 1, conv = 0.01, maxit = 100)
   cari.dfkm[d] = bikm1::CARI(out2$row_class,out2$col_class,data$rowclass,data$colclass)[[1]]
 }
+out = list(pdqe= meansd(cari.pdqe),  pdqms = meansd(cari.pdqms) ,  pdqm = meansd(cari.pdqm) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
+out
 meansd(cari.pdqe)
 meansd(cari.pdqm)
 meansd(cari.lbm1)
@@ -71,7 +82,7 @@ meansd(cari.dfkm)
 
 
 
-
+#########################################################################
 
 sim1 <- function(u,sigma) {
   row.size <- c(0.4,0.4,0.2)
@@ -83,6 +94,7 @@ sim1 <- function(u,sigma) {
   sigmamat <- matrix(sigma, nrow = 3, ncol = 3)
   cari.pdqe =c()
   cari.pdqm =c()
+  cari.pdqms =c()
   cari.lbm1 =c()
   cari.dfkm =c()
   for (d in 1:50) {
@@ -91,6 +103,8 @@ sim1 <- function(u,sigma) {
     X = (data$data)
     resulte <- PDBQ(X, K = 3, L = 3,threshold = 4)
     cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
+    resultms <- PDBQ(X, K = 3, L = 3,threshold = 4,blockdist = "mahalanobis")
+    cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
     resultm <- PDBQ(X, K = 3, L = 3,threshold = 4,blockdist = "mahalanobis",std = FALSE)
     cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
     out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,3),model = "pik_rhol_sigma2kl" )
@@ -98,7 +112,7 @@ sim1 <- function(u,sigma) {
     out2 = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 1, maxit = 100)
     cari.dfkm[d] = bikm1::CARI(out2$row_class,out2$col_class,data$rowclass,data$colclass)[[1]]
   }
-  out = list(pdqe= meansd(cari.pdqe),  pdqm = meansd(cari.pdqm) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
+  out = list(pdqe= meansd(cari.pdqe),  pdqms = meansd(cari.pdqms) ,  pdqm = meansd(cari.pdqm) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
   out
 }
 
@@ -113,6 +127,7 @@ sim2 <- function(u,sigma) {
   sigmamat <- matrix(sigma, nrow = 3, ncol = 2)
   cari.pdqe =c()
   cari.pdqm =c()
+  cari.pdqms =c()
   cari.lbm1 =c()
   cari.dfkm =c()
   for (d in 1:50) {
@@ -121,14 +136,17 @@ sim2 <- function(u,sigma) {
     X = (data$data)
     resulte <- PDBQ(X, K = 3, L = 2,threshold = 4)
     cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
-    resultm <- PDBQ(X, K = 3, L = 2,threshold = 4,blockdist = "mahalanobis")
-    cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]  out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,2),model = "pik_rhol_sigma2kl" )
+    resultms <- PDBQ(X, K = 3, L = 2,threshold = 4,blockdist = "mahalanobis")
+    cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
+    resultm <- PDBQ(X, K = 3, L = 2,threshold = 4,blockdist = "mahalanobis", std = FALSE)
+    cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
+    out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,2),model = "pik_rhol_sigma2kl" )
     cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]
     out2 = DFKM_lbm(X = X, k = 3, c = 2, m = 2, l = 2, stand = 1, conv = 0.01, maxit = 100)
     cari.dfkm[d] = bikm1::CARI(out2$row_class,out2$col_class,data$rowclass,data$colclass)[[1]]
   }
-  out = list(pdqe= meansd(cari.pdqe),  pdqm = meansd(cari.pdqm) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
-             out
+  out = list(pdqe= meansd(cari.pdqe),  pdqms = meansd(cari.pdqms) ,  pdqm = meansd(cari.pdqm) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
+  out
 }
 
 
@@ -145,27 +163,6 @@ out1_42 = sim1(4,2)
 out1_43 = sim1(4,3)
 out1_44 = sim1(4,4)
 out1_51 = sim1(5,1)
-out1_52 = sim1(5,2)
-out1_53 = sim1(5,3)
-out1_54 = sim1(5,4)
-
-
-out2_21 = sim2(2,1)
-out2_22 = sim2(2,2)
-out2_23 = sim2(2,3)
-out2_24 = sim2(2,4)
-out2_31 = sim2(3,1)
-out2_32 = sim2(3,2)
-out2_33 = sim2(3,3)
-out2_34 = sim2(3,4)
-out2_41 = sim2(4,1)
-out2_42 = sim2(4,2)
-out2_43 = sim2(4,3)
-out2_44 = sim2(4,4)
-out2_51 = sim2(5,1)
-out2_52 = sim2(5,2)
-out2_53 = sim2(5,3)
-out2_54 = sim2(5,4)
 
 out1_21
 out1_22
