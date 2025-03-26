@@ -1,7 +1,8 @@
 # Convergence Checkers  ---------------------------------------------------
 
 converged.diff <- function(itr.counter, object, object_1, object_2, threshold) {
-  diff <- sqrt(sum((object - object_1)^2))
+  # diff <- sqrt(sum((object - object_1)^2))
+  diff <- abs(object - object_1)
   converged_logic <- diff < threshold
   list(converged_logic = converged_logic, diff = diff)
 }
