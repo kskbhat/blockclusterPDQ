@@ -2,20 +2,21 @@
 row.size1 <- c(0.4, 0.6)
 col.size1 <- c(0.3, 0.3, 0.4)
 meanmat1 <- matrix(c(-0, 0, 10, -10, -10, 10 ), nrow = 2)
+
 sigmamat1 <- matrix(c(4, 3, 2, 2, 3, 5), nrow = 2, ncol = 3)
 sigmamat2 <- matrix(c(6, 4.5, 3, 3, 4.5, 7.5), nrow = 2, ncol = 3)
 
 simdata1 <- rblocknorm(100, 100, row.size1, col.size1, meanmat1, sigmamat1)
 simdata2 <- rblocknorm(100, 100, row.size1, col.size1, meanmat1, sigmamat2)
 
-X = simdata2$data
+X = simdata1$data
 K = 2
 L = 3
 method = "FDKM"
-blockdist = "mahalanobis"
+blockdist = "gaussianpd"
 pdtype = "pdq"
 assign = "cluster"
-threshold = 0.01
+threshold = 3
 iter.max = 100
 convergeusing = "JDF"
 convergeby = "diff"
