@@ -164,7 +164,7 @@ update_q_kl <- function(q_k, q_l) {
 }
 
 # To update p_ijkl --------------------------------------------------------
-update_p_ijkl <- function(p_ik, p_jl) {
+update_p_ijkl <- function(p_ik, p_jl,K, L, n, d) {
   p_ijkl <- array(dim = c(K, L, n, d))
   for (i in 1:n) {
     for (j in 1:d) {
@@ -180,7 +180,7 @@ update_JDF_i <- function(K, n, p_ik, d_ik, q_k) {
   for (i in 1:n) {
     JDF_i[i, 1] <- sum((p_ik[i, ] * d_ik[i, ]) / t(q_k)) / (K)
   }
-  JDF_i
+  sum(JDF_i)
 }
 
 # To update JDF_j ----------------------------------------------------------
@@ -189,7 +189,7 @@ update_JDF_j <- function(L, d, p_jl, d_jl, q_l) {
   for (j in 1:d) {
     JDF_j[j, 1] <- sum((p_jl[j, ] * d_jl[j, ]) / t(q_l)) / (L)
   }
-  JDF_j
+  sum(JDF_j)
 }
 # To update JDF_ij ----------------------------------------------------------
 update_JDF_ij <- function(K, L, n, d, p_ijkl, d_ijkl, q_kl) {
@@ -199,14 +199,56 @@ update_JDF_ij <- function(K, L, n, d, p_ijkl, d_ijkl, q_kl) {
       JDF_ij[i, j] <- sum((p_ijkl[, , i, j] * d_ijkl[, , i, j]) / q_kl) / (K * L)
     }
   }
-  JDF_ij
+  sum(JDF_ij)
 }
 
 update_JDF_ij_simple <- function(JDF_i, JDF_j) {
   JDF_ij <- JDF_i %*% t(JDF_j)
-  JDF_ij
+  sum(JDF_ij)
 }
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# To update OBJ_i ----------------------------------------------------------
+update_OBJ_i <- function(K, n, p_ik, d_ik, q_k) {
+  OBJ_i <- matrix(NA, nrow = n, ncol = 1)
+  for (i in 1:n) {
+    OBJ_i[i, 1] <- sum(((p_ik[i, ])^2 * d_ik[i, ]) / t(q_k))
+  }
+  sum(OBJ_i)
+}
+
+# To update OBJ_j ----------------------------------------------------------
+update_OBJ_j <- function(L, d, p_jl, d_jl, q_l) {
+  OBJ_j <- matrix(NA, nrow = d, ncol = 1)
+  for (j in 1:d) {
+    OBJ_j[j, 1] <- sum(((p_jl[j, ])^2 * d_jl[j, ]) / t(q_l))
+  }
+  sum(OBJ_j)
+}
+# To update OBJ_ij ----------------------------------------------------------
+update_OBJ_ij <- function(K, L, n, d, p_ijkl, d_ijkl, q_kl) {
+  OBJ_ij <- matrix(NA, nrow = n, ncol = d)
+  for (i in 1:n) {
+    for (j in 1:d) {
+      OBJ_ij[i, j] <- sum(((p_ijkl[, , i, j])^2 * d_ijkl[, , i, j]) / q_kl)
+    }
+  }
+  sum(OBJ_ij)
+}
 # calculating p.tilde (classes) of cluster membership probability matrix (mat)
 p.tilde <- function(mat) {
   # Find the index of the maximum value in each row
