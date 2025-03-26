@@ -45,6 +45,7 @@ chisquare.blockdist <- function(X, K, L, n, d, params) {
 gaussianpd.blockdist <- function(X, K, L, n, d, params) {
   # Initialize the array within the function
   den_ijkl <- array(dim = c(K, L, n, d))
+  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
   for (k in seq_len(K)) {
     for (l in seq_len(L)) {
       for (i in seq_len(n)) {
@@ -66,6 +67,7 @@ gaussianpd.blockdist <- function(X, K, L, n, d, params) {
 tpd.blockdist <- function(X, K, L, n, d, params) {
   # Initialize the array within the function
   den_ijkl <- array(dim = c(K, L, n, d))
+  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
   for (k in seq_len(K)) {
     for (l in seq_len(L)) {
       for (i in seq_len(n)) {
