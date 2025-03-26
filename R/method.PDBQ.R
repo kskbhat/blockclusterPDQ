@@ -58,11 +58,11 @@ method.PDBQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
   d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
 
   OBJ_ij = update_OBJ_ij(K,L,n,d,p_ijkl,d_ijkl,q_kl)
-  KL[itr + 1] = length(unique(row_label))*length(unique(col_label))
-  diff[itr+1] = abs(OBJ_ij - OBJ_ij_old)
-  }
   row_label <- apply(p_ik_hat, 1, which.max)
   col_label <- apply(p_jl_hat, 1, which.max)
+  KL[itr+1] = length(unique(row_label))*length(unique(col_label))
+  diff[itr+1] = abs(OBJ_ij - OBJ_ij_old)
+  }
 
   if (abs(OBJ_ij - OBJ_ij_old) <= threshold) {
     converged = TRUE
