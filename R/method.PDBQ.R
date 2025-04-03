@@ -54,6 +54,7 @@ method.PDBQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
 
   p_ijkl = update_p_ijkl(p_ik_hat, p_jl_hat,K, L, n, d)
   q_kl = update_q_kl(q_k,q_l)
+  params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
   # Calculate distance matrix
   d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
 
@@ -62,11 +63,9 @@ method.PDBQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
   col_label <- apply(p_jl_hat, 1, which.max)
   KL[itr+1] = length(unique(row_label))*length(unique(col_label))
   diff[itr+1] = abs(OBJ_ij - OBJ_ij_old)
+  converged <- abs(OBJ_ij - OBJ_ij_old) <= threshold
   }
 
-  if (abs(OBJ_ij - OBJ_ij_old) <= threshold) {
-    converged = TRUE
-  }
   # Prepare output
   center_obj_list <- list(OBJ_itr = OBJ_itr, diff = round(diff,2) , KL = round(KL))
   out <- list(
