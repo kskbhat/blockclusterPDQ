@@ -54,9 +54,8 @@ method.DPDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
 
       p_ik <- update_p_ik_bhat(n, K, d_ik, q_k)
       p_ik_hat <- if (assign == "classify") p.tilde(p_ik) else p_ik
-      params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
       # Calculate distance matrix
-      d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
+      d_ijkl <- update_d_ijkl(d_ik,d_jl,K,L,n,d)
       OBJ_i = update_OBJ_i(K, n, p_ik_hat, d_ik, q_k)
     }
     # Column clustering phase ----------------------------------------------------
@@ -80,9 +79,8 @@ method.DPDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
       p_jl <- update_p_jl_bhat(d, L, d_jl, q_l)
       p_jl_hat <- if (assign == "classify") p.tilde(p_jl) else p_jl
 
-      params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
       # Calculate distance matrix
-      d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
+      d_ijkl <- update_d_ijkl(d_ik,d_jl,K,L,n,d)
       OBJ_j = update_OBJ_j(L, d, p_jl_hat,d_jl, q_l)
     }
 
