@@ -174,18 +174,6 @@ update_p_ijkl <- function(p_ik, p_jl,K, L, n, d) {
   p_ijkl
 }
 
-
-# To update d_ijkl --------------------------------------------------------
-update_d_ijkl <- function(d_ik, d_jl,K, L, n, d) {
-  d_ijkl <- array(dim = c(K, L, n, d))
-  for (i in 1:n) {
-    for (j in 1:d) {
-      d_ijkl[, , i, j] <- as.matrix(d_ik[i, ]) %*% t(as.matrix(d_jl[j, ]))
-    }
-  }
-  d_ijkl
-}
-
 # To update JDF_i ----------------------------------------------------------
 update_JDF_i <- function(K, n, p_ik, d_ik, q_k) {
   JDF_i <- matrix(NA, nrow = n, ncol = 1)
