@@ -5,7 +5,7 @@
 #' @param X Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.
 #' @param K Integer value specifying the number of row clusters.
 #' @param L Integer value specifying the number of column clusters.
-#' @param method Character string specifying the algorithm used for clustering. Options are "PDBQ" (default), "DPDQ".
+#' @param method Character string specifying the algorithm used for clustering. Options are "PDBQ" (default), "DPDQ", "PDQ".
 #' @param blockdist Character string specifying the distance metric to be used for calculating block cluster distance.
 #'                 Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".
 #' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".
@@ -54,7 +54,7 @@
 BPDQ <- function(X,
                   K,
                   L,
-                  method = c("PDBQ","DPDQ"),
+                  method = c("PDBQ","DPDQ","PDQ"),
                   blockdist = c("euclidean",
                                 "mahalanobis",
                                 "chisquare",
