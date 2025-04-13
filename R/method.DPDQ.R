@@ -1,4 +1,4 @@
-method.DPDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, blockdist, params, threshold, iter.max, convergeby, assign, pdtype) {
+method.DPDQ <- function(X, K, L, n, d, p_ik_hat, q_k, p_jl_hat, q_l, blockdist, params, threshold, iter.max, convergeby, assign, pdtype) {
 
   # Create function names for distance and parameter calculations
   distance_blockdist <- paste0(blockdist, ".blockdist")
@@ -55,7 +55,7 @@ method.DPDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
       p_ik <- update_p_ik_bhat(n, K, d_ik, q_k)
       p_ik_hat <- if (assign == "classify") p.tilde(p_ik) else p_ik
 
-      params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
+      params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l))
       # Calculate distance matrix
       d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
 
@@ -83,14 +83,14 @@ method.DPDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l,
       p_jl <- update_p_jl_bhat(d, L, d_jl, q_l)
       p_jl_hat <- if (assign == "classify") p.tilde(p_jl) else p_jl
 
-      params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
+      params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l))
       # Calculate distance matrix
       d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
 
       OBJ_j = update_OBJ_j(L, d, p_jl_hat,d_jl, q_l)
     }
 
-    params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
+    params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l))
     p_ijkl = update_p_ijkl(p_ik_hat, p_jl_hat,K, L, n, d)
     q_kl = update_q_kl(q_k,q_l)
 

@@ -1,4 +1,4 @@
-method.PDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, blockdist, params, threshold, iter.max, convergeby, assign, pdtype) {
+method.PDQ <- function(X, K, L, n, d, p_ik_hat, q_k, p_jl_hat, q_l, blockdist, params, threshold, iter.max, convergeby, assign, pdtype) {
 
   # Create function names for distance and parameter calculations
   distance_blockdist <- paste0(blockdist, ".blockdist")
@@ -66,7 +66,7 @@ method.PDQ <- function(X, K, L, n, d, p_ik_hat, d_ik, q_k, p_jl_hat, d_jl, q_l, 
     q_kl = update_q_kl(q_k,q_l)
     OBJ_ij_b = update_OBJ_ij(K,L,n,d,p_ijkl,d_ijkl,q_kl)
     }
-    params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ik, d_jl, q_k, q_l, assign, itr.step = "block"))
+    params <- do.call(blockdist_params, list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l))
     # Calculate distance matrix
     d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
 
