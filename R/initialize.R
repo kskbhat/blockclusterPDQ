@@ -16,7 +16,7 @@ initialize_lbm <- function(X, K, L, blockdist, row_mem, col_mem) {
 
 # initialize using "FPDclustering" package
 initialize_pdq <- function(X, K, L, blockdist, row_mem, col_mem) {
-  if (blockdist %in% c("euclidean", "gaussianpd", "tpd")) {
+  if (blockdist %in% c("euclidean", "gaussianpd", "tpd","mahalanobis")) {
     row_result <- FPDclustering::PDQ(X, K)
     col_result <- FPDclustering::PDQ(t(X), L)
   } else if (blockdist == "chisquare") {
