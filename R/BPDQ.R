@@ -245,27 +245,27 @@ BPDQ <- function(X,
       )
     )
   }
-
-  u=p_ik^2
-  m1=u/matrix(colSums(u),n,K,1)
-  crnew=t(m1)%*%X
-
-
-  v=p_jl^2
-  m2=v/matrix(colSums(v),d,L,1)
-  dim(m2)
-  ccnew=t(m2)%*%t(X)
-  ccnew
-
-  d_ik=matrix(0,n,K)
-  for( i in 1:K){
-    d_ik[,i]=sqrt(rowSums((X-matrix(crnew[i,],n,d,1))^2))
-  }
-
-  d_jl=matrix(0,d,L)
-  for(j in 1:L){
-    d_jl[,j]=sqrt(rowSums((t(X)-matrix(ccnew[j,],d,n,1))^2))
-  }
+  #
+  #   u=p_ik^2
+  #   m1=u/matrix(colSums(u),n,K,1)
+  #   crnew=t(m1)%*%X
+  #
+  #
+  #   v=p_jl^2
+  #   m2=v/matrix(colSums(v),d,L,1)
+  #   dim(m2)
+  #   ccnew=t(m2)%*%t(X)
+  #   ccnew
+  #
+  #   d_ik=matrix(0,n,K)
+  #   for( i in 1:K){
+  #     d_ik[,i]=sqrt(rowSums((X-matrix(crnew[i,],n,d,1))^2))
+  #   }
+  #
+  #   d_jl=matrix(0,d,L)
+  #   for(j in 1:L){
+  #     d_jl[,j]=sqrt(rowSums((t(X)-matrix(ccnew[j,],d,n,1))^2))
+  #   }
 
 
   # Fixing row column marginal distances as 1
@@ -279,6 +279,7 @@ BPDQ <- function(X,
   # d_ik[d_ik < 0] = 0
   # d_jl[d_jl < 0] = 0
 
+
   if (assign == "classify") {
     p_ik_hat <- p.tilde(p_ik)
     p_jl_hat <- p.tilde(p_jl)
@@ -287,29 +288,32 @@ BPDQ <- function(X,
     p_jl_hat <- p_jl
   }
 
+  p_ijkl = update_p_ijkl(p_ik_hat,p_jl_hat,K,L,n,d)
+
+  mu_kl <- matrix(nrow = K, ncol = L)
+  for (k in 1:K) {
+    for (l in 1:L) {
+      mu_kl[k, l] <- sum((p_ijkl[k, l, , ]^2) * X) / sum(p_ijkl[k, l, , ]^2)
+    }
+  }
+  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
+
+  # Calculate the Euclidean distance
+  for (i in seq_len(nrow(X))) {
+    for (j in seq_len(ncol(X))) {
+      d_ijkl[, , i, j] <- abs(X[i, j] - mu_kl)
+    }
+  }
+
   # Update theta_kl_b -------------------------------------------------------
 
   blockdist.params <- paste0(blockdist, ".params")
 
-  params <- do.call(
-    blockdist.params,
-    list(
-      X,
-      K,
-      L,
-      n,
-      d,
-      p_ik_hat,
-      p_jl_hat,
-      d_ik,
-      d_jl,
-      q_k,
-      q_l,
-      assign,
-      itr.step = "block"
-    )
-  )
-
+  params <- do.call(blockdist.params,list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l))
+#
+#   distance_blockdist <- paste0(blockdist, ".blockdist")
+#
+#   d_ijkl <- do.call(distance_blockdist, list(X, K, L, n, d, params))
   # Calculate Initail OBJ ---------------------------------------------------
   #!!!!!!!!!!!!!!!!!
   # Algorithm Method --------------------------------------------------------
@@ -323,10 +327,8 @@ BPDQ <- function(X,
       n,
       d,
       p_ik_hat,
-      d_ik,
       q_k,
       p_jl_hat,
-      d_jl,
       q_l,
       blockdist,
       params,
