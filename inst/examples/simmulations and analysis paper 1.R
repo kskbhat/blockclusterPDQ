@@ -118,15 +118,15 @@ sim1 <- function(u,sigma) {
     X = (data$data)
     # resultes <- BPDQ(X, K = 3, L = 3)
     # cari.pdqes[d] = bikm1::CARI(resultes$row_mem,resultes$col_mem,data$rowclass,data$colclass)[[1]]
-    resulte <- BPDQ(X, K = 3, L = 3,threshold = 0.5)
+    resulte <- BPDQ(X, K = 3, L = 3,threshold = 0.5, std = FALSE)
     cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
     # resultms <- BPDQ(X, K = 3, L = 3,blockdist = "mahalanobis")
     # cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
-    resultm <- BPDQ(X, K = 3, L = 3,blockdist = "mahalanobis", threshold = 0.5)
+    resultm <- BPDQ(X, K = 3, L = 3,blockdist = "mahalanobis", threshold = 0.5, std = FALSE)
     cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
     # resultns <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd")
     # cari.pdqns[d] = bikm1::CARI(resultns$row_mem,resultns$col_mem,data$rowclass,data$colclass)[[1]]
-    resultn <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd", threshold = 0.5)
+    resultn <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd", threshold = 0.5, std = FALSE)
     cari.pdqn[d] = bikm1::CARI(resultn$row_mem,resultn$col_mem,data$rowclass,data$colclass)[[1]]
     out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,3),model = "pik_rhol_sigma2kl" )
     cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]

@@ -296,11 +296,11 @@ BPDQ <- function(X,
       mu_kl[k, l] <- sum((p_ijkl[k, l, , ]^2) * X) / sum(p_ijkl[k, l, , ]^2)
     }
   }
-  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
+  d_ijkl <- array(1,dim = c(K, L, n, d))
 
   # Calculate the Euclidean distance
-  for (i in seq_len(nrow(X))) {
-    for (j in seq_len(ncol(X))) {
+  for (i in seq_len(n)) {
+    for (j in seq_len(d)) {
       d_ijkl[, , i, j] <- abs(X[i, j] - mu_kl)
     }
   }

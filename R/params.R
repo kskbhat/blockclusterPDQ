@@ -1,6 +1,5 @@
 # For euclidean distance mu_kl --------------------------------------------
 euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
-  # Add Check for X: Pending
 
   # Empty params matrix
   mu_kl <- matrix(nrow = K, ncol = L)
@@ -24,7 +23,6 @@ euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
 
 # For mahalanobis distance mu_kl --------------------------------------------
 mahalanobis.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
-  # Add Check for X: Pending
 
   # Empty params matrix
   mu_kl <- matrix(nrow = K, ncol = L)
@@ -65,7 +63,6 @@ mahalanobis.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
 
 # For chisquare distance mu_kl --------------------------------------------
 chisquare.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
-  # Add Check for X: Pending
 
   # Empty parms matrix
   mu_kl <- matrix(nrow = K, ncol = L)
@@ -89,7 +86,6 @@ chisquare.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
 
 # For gaussianpd distance mu_kl --------------------------------------------
 gaussianpd.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
-  # Add Check for X: Pending
 
   # Empty params matrix
   mu_kl <- matrix(nrow = K, ncol = L)
@@ -101,13 +97,6 @@ gaussianpd.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l) {
   # update u_ijkl
   u_ijkl <- p_ijkl^2
 
-  # update u_ijkl
-  u_ijkl <- array(dim = c(K, L, n, d))
-  for (i in 1:n) {
-    for (j in 1:d) {
-      u_ijkl[, , i, j] <- as.matrix(u_ik[i, ]) %*% t(as.matrix(u_jl[j, ]))
-    }
-  }
 
   # update mu_kl
   for (k in 1:K) {
