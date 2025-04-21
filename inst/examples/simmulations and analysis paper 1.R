@@ -2,7 +2,7 @@
 
 ##rblocknorm##########################################################
 u=4
-sigma = 1
+sigma = 3
 
 row.size <- c(0.4,0.4,0.2)
 col.size <- c(0.3, 0.3, 0.4)
@@ -25,7 +25,7 @@ for (d in 1:50) {
   X = (data$data)
   # resultes <- BPDQ(X, K = 3, L = 3)
   # cari.pdqes[d] = bikm1::CARI(resultes$row_mem,resultes$col_mem,data$rowclass,data$colclass)[[1]]
-  resulte <- BPDQ(X, K = 3, L = 3,std = FALSE)
+  resulte <- BPDQ(X, K = 3, L = 3,std = F)
   cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
   resultep <- BPDQ(X, K = 3, L = 3,std = FALSE,pdtype = "pd")
   cari.pdqep[d] = bikm1::CARI(resultep$row_mem,resultep$col_mem,data$rowclass,data$colclass)[[1]]
