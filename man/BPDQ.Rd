@@ -9,7 +9,7 @@ BPDQ(
   X,
   K,
   L,
-  method = c("PDBQ", "DPDQ", "PDQ"),
+  method = c("PDBQ", "PDBQJ"),
   blockdist = c("euclidean", "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal",
     "nominal"),
   pdtype = c("pdq", "pd"),
@@ -38,7 +38,7 @@ BPDQ(
 
 \item{L}{Integer value specifying the number of column clusters.}
 
-\item{method}{Character string specifying the algorithm used for clustering. Options are "PDBQ" (default), "DPDQ", "PDQ".}
+\item{method}{Character string specifying the algorithm stopping criteria used for clustering. Options are "PDBQ" (default,Loss), "PDBQJ" (JDF).}
 
 \item{blockdist}{Character string specifying the distance metric to be used for calculating block cluster distance.
 Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".}

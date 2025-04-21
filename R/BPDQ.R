@@ -5,7 +5,7 @@
 #' @param X Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.
 #' @param K Integer value specifying the number of row clusters.
 #' @param L Integer value specifying the number of column clusters.
-#' @param method Character string specifying the algorithm used for clustering. Options are "PDBQ" (default), "DPDQ", "PDQ".
+#' @param method Character string specifying the algorithm stopping criteria used for clustering. Options are "PDBQ" (default,Loss), "PDBQJ" (JDF).
 #' @param blockdist Character string specifying the distance metric to be used for calculating block cluster distance.
 #'                 Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".
 #' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".
@@ -54,7 +54,7 @@
 BPDQ <- function(X,
                   K,
                   L,
-                  method = c("PDBQ","DPDQ","PDQ"),
+                  method = c("PDBQ","PDBQJ"), #,"DPDQ","PDQ"
                   blockdist = c("euclidean",
                                 "mahalanobis",
                                 "chisquare",
@@ -478,13 +478,13 @@ plot.BPDQ <- function(x,
   } else if (type == "distribution") {
     # Adjust margins to create space for the title and axis labels
     par(
-      mfrow = c(x$K, x$L),
+      mfrow = c(length(unique(x$row_mem)), length(unique(x$col_mem))),
       mar = c(4, 4, 2, 1),
       oma = c(0, 0, 2, 0)
     )
 
-    for (i in 1:x$K) {
-      for (j in 1:x$L) {
+    for (i in sort(unique(x$row_mem))) {
+      for (j in sort(unique(x$col_mem))) {
         # Extract the block of data corresponding to the current row and column cluster
         rows_in_cluster <- which(row_mem == i)
         cols_in_cluster <- which(col_mem == j)
