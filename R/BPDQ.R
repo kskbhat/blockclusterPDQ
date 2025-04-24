@@ -306,10 +306,18 @@ BPDQ <- function(X,
   }
 
   # Update theta_kl_b -------------------------------------------------------
+  if (blockdist == "tpd") {
+    mu_kl <- mu_kl
+    sigma2_kl <- matrix(1,nrow = K, ncol = L)
+    v_kl <- matrix(20,nrow = K, ncol = L)
+    params <- list(mu_kl = mu_kl, sigma2_kl = sigma2_kl,v_kl=v_kl)
+  } else {
+    params <- NULL
+  }
 
   blockdist.params <- paste0(blockdist, ".params")
 
-  params <- do.call(blockdist.params,list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l))
+  params <- do.call(blockdist.params,list(X, K, L, n, d, p_ik_hat, p_jl_hat, d_ijkl, q_k, q_l,params))
 #
 #   distance_blockdist <- paste0(blockdist, ".blockdist")
 #
@@ -357,6 +365,7 @@ BPDQ <- function(X,
 #'
 #' @param x An object of class 'BPDQ'.
 #' @param type A character string specifying the type of plot. Options are `"blockcluster"` (default) and `"distribution"`.
+#' @param dec Number of Decimals in block center in Distribution Plot
 #' @param asp Logical value indicating whether to maintain the aspect ratio of the plot. Default is `FALSE`.
 #' @param ... Additional arguments passed to the `plot` function.
 #'
@@ -376,6 +385,7 @@ BPDQ <- function(X,
 #' plot(result, type = "distribution")
 plot.BPDQ <- function(x,
                        type = c("blockcluster", "distribution"),
+                       dec = 4,
                        asp = FALSE,
                        grayscale = TRUE,
                        ...) {
@@ -497,7 +507,7 @@ plot.BPDQ <- function(x,
           xlab = paste("Data values of block (", i, ",", j, ")"),
           col = "lightblue",
           ylab = "Probability",
-          main = paste("Block (", i, ",", j, ")"),
+          main = paste("Block center: ", round(x$params$mu_kl[i,j],decimal)),
           prob = TRUE,
           xaxt = "s"
         )
