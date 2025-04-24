@@ -6,7 +6,8 @@ euclidean.blockdist <- function(X, K, L, n, d, params) {
   # Calculate the Euclidean distance
   for (i in seq_len(nrow(X))) {
     for (j in seq_len(ncol(X))) {
-      d_ijkl[, , i, j] <- abs(X[i, j] - params$mu_kl)
+      # d_ijkl[, , i, j] <- abs(X[i, j] - params$mu_kl)
+      d_ijkl[, , i, j] <- (X[i, j] - params$mu_kl)^2
     }
   }
   d_ijkl
@@ -20,7 +21,8 @@ mahalanobis.blockdist <- function(X, K, L, n, d, params) {
   # Calculate the Euclidean distance
   for (i in seq_len(nrow(X))) {
     for (j in seq_len(ncol(X))) {
-      d_ijkl[, , i, j] <- sqrt((X[i, j] - params$mu_kl)^2/params$sigma2_kl)
+      # d_ijkl[, , i, j] <- sqrt((X[i, j] - params$mu_kl)^2/params$sigma2_kl)
+      d_ijkl[, , i, j] <- ((X[i, j] - params$mu_kl)^2/params$sigma2_kl)
     }
   }
   d_ijkl
