@@ -26,6 +26,7 @@ BPDQ(
 \method{plot}{BPDQ}(
   x,
   type = c("blockcluster", "distribution"),
+  dec = 4,
   asp = FALSE,
   grayscale = TRUE,
   ...
@@ -65,6 +66,8 @@ Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclusterin
 \item{x}{An object of class 'BPDQ'.}
 
 \item{type}{A character string specifying the type of plot. Options are \code{"blockcluster"} (default) and \code{"distribution"}.}
+
+\item{dec}{Number of Decimals in block center in Distribution Plot}
 
 \item{asp}{Logical value indicating whether to maintain the aspect ratio of the plot. Default is \code{FALSE}.}
 
