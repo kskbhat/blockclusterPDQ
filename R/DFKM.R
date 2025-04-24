@@ -236,13 +236,13 @@ DFKM_lbm <- function(X, k, c, m, l, stand, conv, maxit) {
     # Loss function value
     f <- fobj(X, H, U, V, m, l)
     fold <- f + 2 * conv
-
+    f_itr = c()
     # Iterative loop
     iter <- 0
     while (abs(f - fold) > conv && iter < maxit) {
       iter <- iter + 1
       fold <- f
-
+      f_itr[iter] <- f
       # Update U
       for (i in 1:n) {
         uD <- numeric(k)
@@ -291,7 +291,5 @@ DFKM_lbm <- function(X, k, c, m, l, stand, conv, maxit) {
     }
     row_class = apply(Uopt,MARGIN = 1,FUN = which.max)
     col_class = apply(Vopt,MARGIN = 1,FUN = which.max)
-  return(list(Uopt = Uopt, Vopt = Vopt, Hopt = Hopt, LFV = fopt, row_class = row_class, col_class = col_class))
-
-  return(list(Uopt = Uopt, Vopt = Vopt, Hopt = Hopt, LFV = LFV))
+  return(list(Uopt = Uopt, Vopt = Vopt, Hopt = Hopt, LFV = fopt, row_class = row_class, col_class = col_class, f_itr = f_itr))
 }
