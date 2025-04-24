@@ -104,37 +104,35 @@ sim1 <- function(u,sigma) {
   diff(range(meanmat))
 
   sigmamat <- matrix(sigma, nrow = 3, ncol = 3)
+  cari.pde =c()
   cari.pdqe =c()
-  # cari.pdqes = c()
+  cari.pdm =c()
   cari.pdqm =c()
-  # cari.pdqms =c()
+  cari.pdn =c()
   cari.pdqn =c()
-  # cari.pdqns =c()
   cari.lbm1 =c()
   cari.dfkm =c()
   for (d in 1:50) {
     data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
-    #X = std.cont(data$data)
     X = (data$data)
-    # resultes <- BPDQ(X, K = 3, L = 3)
-    # cari.pdqes[d] = bikm1::CARI(resultes$row_mem,resultes$col_mem,data$rowclass,data$colclass)[[1]]
-    resulte <- BPDQ(X, K = 3, L = 3,threshold = 0.5, std = FALSE)
+    resultep <- BPDQ(X, K = 3, L = 3,std = F,pdtype = "pd",threshold = 0.5)
+    cari.pde[d] = bikm1::CARI(resultep$row_mem,resultep$col_mem,data$rowclass,data$colclass)[[1]]
+    resulte <- BPDQ(X, K = 3, L = 3,std = F,threshold = 0.5)
     cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
-    # resultms <- BPDQ(X, K = 3, L = 3,blockdist = "mahalanobis")
-    # cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
-    resultm <- BPDQ(X, K = 3, L = 3,blockdist = "mahalanobis", threshold = 0.5, std = FALSE)
+    resultmp <- BPDQ(X, K = 3, L = 3, std = F,blockdist = "mah",threshold = 0.5,pdtype = "pd")
+    cari.pdm[d] = bikm1::CARI(resultmp$row_mem,resultmp$col_mem,data$rowclass,data$colclass)[[1]]
+    resultm <- BPDQ(X, K = 3, L = 3,blockdist = "mahalanobis",threshold = 0.5)
     cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
-    # resultns <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd")
-    # cari.pdqns[d] = bikm1::CARI(resultns$row_mem,resultns$col_mem,data$rowclass,data$colclass)[[1]]
-    resultn <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd", threshold = 0.5, std = FALSE)
+    resultnp <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd",std = FALSE,pdtype = "pd",threshold = 0.5)
+    cari.pdn[d] = bikm1::CARI(resultnp$row_mem,resultnp$col_mem,data$rowclass,data$colclass)[[1]]
+    resultn <- BPDQ(X, K = 3, L = 3,blockdist = "gaussianpd",std = FALSE,threshold = 0.5)
     cari.pdqn[d] = bikm1::CARI(resultn$row_mem,resultn$col_mem,data$rowclass,data$colclass)[[1]]
     out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,3),model = "pik_rhol_sigma2kl" )
     cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]
     out2 = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 0.01, maxit = 100)
     cari.dfkm[d] = bikm1::CARI(out2$row_class,out2$col_class,data$rowclass,data$colclass)[[1]]
   }
-  #out = list(pdqe= meansd(cari.pdqe),pdqes= meansd(cari.pdqes),  pdqms = meansd(cari.pdqms) ,  pdqm = meansd(cari.pdqm),  pdqns = meansd(cari.pdqns) ,  pdqn = meansd(cari.pdqn) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
-  out = list(pdqe= meansd(cari.pdqe),  pdqm = meansd(cari.pdqm),  pdqn = meansd(cari.pdqn) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
+  out = list(pde= meansd(cari.pde), pdqe= meansd(cari.pdqe),pdm= meansd(cari.pdm), pdqm= meansd(cari.pdqm),pdn= meansd(cari.pdn), pdqn= meansd(cari.pdqn), lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
   out
 }
 
@@ -148,37 +146,35 @@ sim2 <- function(u,sigma) {
   diff(range(meanmat))
 
   sigmamat <- matrix(sigma, nrow = 3, ncol = 2)
+  cari.pde =c()
   cari.pdqe =c()
-  # cari.pdqes = c()
+  cari.pdm =c()
   cari.pdqm =c()
-  # cari.pdqms =c()
+  cari.pdn =c()
   cari.pdqn =c()
-  # cari.pdqns =c()
   cari.lbm1 =c()
   cari.dfkm =c()
   for (d in 1:50) {
     data <- rblocknorm(100, 100, row.size, col.size, meanmat, sigmamat)
-    #X = std.cont(data$data)
     X = (data$data)
-    # resultes <- BPDQ(X, K = 3, L = 2)
-    # cari.pdqes[d] = bikm1::CARI(resultes$row_mem,resultes$col_mem,data$rowclass,data$colclass)[[1]]
-    resulte <- BPDQ(X, K = 3, L = 2,threshold = 0.5)
+    resultep <- BPDQ(X, K = 3, L = 2,std = F,pdtype = "pd",threshold = 0.5)
+    cari.pde[d] = bikm1::CARI(resultep$row_mem,resultep$col_mem,data$rowclass,data$colclass)[[1]]
+    resulte <- BPDQ(X, K = 3, L = 2,std = F,threshold = 0.5)
     cari.pdqe[d] = bikm1::CARI(resulte$row_mem,resulte$col_mem,data$rowclass,data$colclass)[[1]]
-    # resultms <- BPDQ(X, K = 3, L = 2,blockdist = "mahalanobis")
-    # cari.pdqms[d] = bikm1::CARI(resultms$row_mem,resultms$col_mem,data$rowclass,data$colclass)[[1]]
-    resultm <- BPDQ(X, K = 3, L = 2,blockdist = "mahalanobis", threshold = 1.5)
+    resultmp <- BPDQ(X, K = 3, L = 2, std = F,blockdist = "mah",threshold = 0.5,pdtype = "pd")
+    cari.pdm[d] = bikm1::CARI(resultmp$row_mem,resultmp$col_mem,data$rowclass,data$colclass)[[1]]
+    resultm <- BPDQ(X, K = 3, L = 2,blockdist = "mahalanobis",threshold = 0.5)
     cari.pdqm[d] = bikm1::CARI(resultm$row_mem,resultm$col_mem,data$rowclass,data$colclass)[[1]]
-    # resultns <- BPDQ(X, K = 3, L = 2,blockdist = "gaussianpd")
-    # cari.pdqns[d] = bikm1::CARI(resultns$row_mem,resultns$col_mem,data$rowclass,data$colclass)[[1]]
-    resultn <- BPDQ(X, K = 3, L = 2,blockdist = "gaussianpd", threshold = 0.5)
+    resultnp <- BPDQ(X, K = 3, L = 2,blockdist = "gaussianpd",std = FALSE,pdtype = "pd",threshold = 0.5)
+    cari.pdn[d] = bikm1::CARI(resultnp$row_mem,resultnp$col_mem,data$rowclass,data$colclass)[[1]]
+    resultn <- BPDQ(X, K = 3, L = 2,blockdist = "gaussianpd",std = FALSE,threshold = 0.5)
     cari.pdqn[d] = bikm1::CARI(resultn$row_mem,resultn$col_mem,data$rowclass,data$colclass)[[1]]
-    out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,3),model = "pik_rhol_sigma2kl" )
+    out1 = blockcluster::coclusterContinuous(as.matrix(X),nbcocluster = c(3,2),model = "pik_rhol_sigma2kl" )
     cari.lbm1[d] = bikm1::CARI(out1@rowclass,out1@colclass,data$rowclass,data$colclass)[[1]]
-    out2 = DFKM_lbm(X = X, k = 3, c = 3, m = 2, l = 2, stand = 1, conv = 0.01, maxit = 100)
+    out2 = DFKM_lbm(X = X, k = 3, c = 2, m = 2, l = 2, stand = 1, conv = 0.01, maxit = 100)
     cari.dfkm[d] = bikm1::CARI(out2$row_class,out2$col_class,data$rowclass,data$colclass)[[1]]
   }
-  #out = list(pdqe= meansd(cari.pdqe),pdqes= meansd(cari.pdqes),  pdqms = meansd(cari.pdqms) ,  pdqm = meansd(cari.pdqm),  pdqns = meansd(cari.pdqns) ,  pdqn = meansd(cari.pdqn) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
-  out = list(pdqe= meansd(cari.pdqe),  pdqm = meansd(cari.pdqm),  pdqn = meansd(cari.pdqn) , lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
+  out = list(pde= meansd(cari.pde), pdqe= meansd(cari.pdqe),pdm= meansd(cari.pdm), pdqm= meansd(cari.pdqm),pdn= meansd(cari.pdn), pdqn= meansd(cari.pdqn), lbm = meansd(cari.lbm1), dfkm = meansd(cari.dfkm))
   out
 }
 
