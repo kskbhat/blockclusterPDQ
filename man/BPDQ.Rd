@@ -11,7 +11,7 @@ BPDQ(
   L,
   method = c("PDBQ", "PDBQJ"),
   blockdist = c("euclidean", "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal",
-    "nominal"),
+    "nominal", "sqeuclidean", "sqmahalanobis"),
   pdtype = c("pdq", "pd"),
   assign = c("cluster", "classify"),
   threshold = 0.01,
@@ -42,7 +42,7 @@ BPDQ(
 \item{method}{Character string specifying the algorithm stopping criteria used for clustering. Options are "PDBQ" (default,Loss), "PDBQJ" (JDF).}
 
 \item{blockdist}{Character string specifying the distance metric to be used for calculating block cluster distance.
-Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".}
+Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal", "sqeuclidean", "sqmahalanobis".}
 
 \item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".}
 

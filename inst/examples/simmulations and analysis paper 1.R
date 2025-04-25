@@ -136,8 +136,6 @@ sim1 <- function(u,sigma) {
   out
 }
 
-sigma = 1
-u = 3
 sim2 <- function(u,sigma) {
   row.size <- c(0.4,0.2,0.4)
   col.size <- c(0.4, 0.6)

@@ -6,6 +6,21 @@ euclidean.blockdist <- function(X, K, L, n, d, params) {
   # Calculate the Euclidean distance
   for (i in seq_len(nrow(X))) {
     for (j in seq_len(ncol(X))) {
+      d_ijkl[, , i, j] <- abs(X[i, j] - params$mu_kl)
+      # d_ijkl[, , i, j] <- (X[i, j] - params$mu_kl)^2
+    }
+  }
+  d_ijkl
+}
+
+# For sqeuclidean distance
+sqeuclidean.blockdist <- function(X, K, L, n, d, params) {
+  # Initialize the array within the function
+  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
+
+  # Calculate the sqEuclidean distance
+  for (i in seq_len(nrow(X))) {
+    for (j in seq_len(ncol(X))) {
       # d_ijkl[, , i, j] <- abs(X[i, j] - params$mu_kl)
       d_ijkl[, , i, j] <- (X[i, j] - params$mu_kl)^2
     }
@@ -18,7 +33,22 @@ mahalanobis.blockdist <- function(X, K, L, n, d, params) {
   # Initialize the array within the function
   d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
 
-  # Calculate the Euclidean distance
+  # Calculate the mahalanobis distance
+  for (i in seq_len(nrow(X))) {
+    for (j in seq_len(ncol(X))) {
+      d_ijkl[, , i, j] <- sqrt((X[i, j] - params$mu_kl)^2/params$sigma2_kl)
+      # d_ijkl[, , i, j] <- ((X[i, j] - params$mu_kl)^2/params$sigma2_kl)
+    }
+  }
+  d_ijkl
+}
+
+# For sqmahalanobis distance
+sqmahalanobis.blockdist <- function(X, K, L, n, d, params) {
+  # Initialize the array within the function
+  d_ijkl <- array(dim = c(K, L, nrow(X), ncol(X)))
+
+  # Calculate the sqmahalanobis distance
   for (i in seq_len(nrow(X))) {
     for (j in seq_len(ncol(X))) {
       # d_ijkl[, , i, j] <- sqrt((X[i, j] - params$mu_kl)^2/params$sigma2_kl)

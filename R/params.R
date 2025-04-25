@@ -8,6 +8,29 @@ euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l,params)
   p_ijkl = update_p_ijkl(p_ik,p_jl,K,L,n,d)
 
   # update u_ijkl
+  u_ijkl <- p_ijkl^2/d_ijkl
+  # u_ijkl <- p_ijkl^2
+  # update mu_kl
+  for (k in 1:K) {
+    for (l in 1:L) {
+      mu_kl[k, l] <- sum((u_ijkl[k, l, , ]) * X) / sum(u_ijkl[k, l, , ])
+    }
+  }
+
+  list(mu_kl = mu_kl)
+}
+
+
+# For sqeuclidean distance mu_kl --------------------------------------------
+sqeuclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l,params) {
+
+  # Empty params matrix
+  mu_kl <- matrix(nrow = K, ncol = L)
+
+  # update p_ijkl
+  p_ijkl = update_p_ijkl(p_ik,p_jl,K,L,n,d)
+
+  # update u_ijkl
   # u_ijkl <- p_ijkl^2/d_ijkl
   u_ijkl <- p_ijkl^2
   # update mu_kl
@@ -20,9 +43,44 @@ euclidean.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l,params)
   list(mu_kl = mu_kl)
 }
 
-
 # For mahalanobis distance mu_kl --------------------------------------------
 mahalanobis.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l,params) {
+
+  # Empty params matrix
+  mu_kl <- matrix(nrow = K, ncol = L)
+  sigma2_kl <- matrix(nrow = K, ncol = L)
+
+  # update p_ijkl
+  p_ijkl = update_p_ijkl(p_ik,p_jl,K,L,n,d)
+
+  # update u_ijkl
+  u_ijkl <- p_ijkl^2/d_ijkl
+  # u_ijkl <- p_ijkl^2
+
+  # update mu_kl
+  for (k in 1:K) {
+    for (l in 1:L) {
+      mu_kl[k, l] <- sum((u_ijkl[k, l, , ]) * X) / sum(u_ijkl[k, l, , ])
+    }
+  }
+
+  x_ij_mukl2 <- array(dim = c(K, L, n, d))
+  for (i in 1:n) {
+    for (j in 1:d) {
+      x_ij_mukl2[, , i, j] <- (X[i, j] - mu_kl)^2
+    }
+  }
+  # update sigma2_kl
+  for (k in 1:K) {
+    for (l in 1:L) {
+      sigma2_kl[k, l] <- sum((u_ijkl[k, l, , ]) * x_ij_mukl2[k, l, , ]) / sum(u_ijkl[k, l, , ])
+    }
+  }
+  list(mu_kl = mu_kl, sigma2_kl = sigma2_kl)
+}
+
+# For sqmahalanobis distance mu_kl --------------------------------------------
+sqmahalanobis.params <- function(X, K, L, n, d, p_ik, p_jl, d_ijkl, q_k, q_l,params) {
 
   # Empty params matrix
   mu_kl <- matrix(nrow = K, ncol = L)

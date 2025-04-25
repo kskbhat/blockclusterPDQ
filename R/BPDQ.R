@@ -7,7 +7,7 @@
 #' @param L Integer value specifying the number of column clusters.
 #' @param method Character string specifying the algorithm stopping criteria used for clustering. Options are "PDBQ" (default,Loss), "PDBQJ" (JDF).
 #' @param blockdist Character string specifying the distance metric to be used for calculating block cluster distance.
-#'                 Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal".
+#'                 Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal", "sqeuclidean", "sqmahalanobis".
 #' @param pdtype Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".
 #' @param assign Character string specifying assignment type. Options are "cluster" (default) and "classify".
 #' @param threshold Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.
@@ -61,7 +61,9 @@ BPDQ <- function(X,
                                 "gaussianpd",
                                 "tpd",
                                 "ordinal",
-                                "nominal"),
+                                "nominal",
+                                "sqeuclidean",
+                                "sqmahalanobis"),
                   pdtype = c("pdq", "pd"),
                   assign = c("cluster", "classify"),
                   threshold = 0.01,
