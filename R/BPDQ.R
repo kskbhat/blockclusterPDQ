@@ -509,7 +509,7 @@ plot.BPDQ <- function(x,
           xlab = paste("Data values of block (", i, ",", j, ")"),
           col = "lightblue",
           ylab = "Probability",
-          main = paste("Block center: ", round(x$params$mu_kl[i,j],decimal)),
+          main = paste("Block center: ", round(x$params$mu_kl[i,j],dec)),
           prob = TRUE,
           xaxt = "s"
         )
