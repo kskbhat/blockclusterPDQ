@@ -18,10 +18,6 @@ BPDQ(
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
-  threshold = NULL,
-  iter.max = NULL,
-  convergeby = NULL,
-  initialize = NULL,
   gamma = 1,
   verbose = FALSE
 )
@@ -67,10 +63,6 @@ standardization would remove the column-cluster mean differences.}
 \item{row_mem, col_mem}{Starting row (n x K) and column (d x L) membership
 matrices, used when the initialization is \code{"input"}. Supplying them
 without changing the strategy switches the initialization to \code{"input"}.}
-
-\item{threshold, iter.max, convergeby, initialize}{Deprecated shortcuts for
-\code{strategy$eps_XEM}, \code{strategy$nbiter_XEM}, \code{strategy$stopcriteria}
-(\code{"diff"} = \code{"objective"}, \code{"aitken"} = \code{"aitken"}) and \code{strategy$init}.}
 
 \item{gamma}{Membership sharpening exponent: memberships are
 proportional to \eqn{(q/d)^\gamma}. \code{gamma = 1} (default) is the PD

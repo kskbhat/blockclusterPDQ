@@ -39,9 +39,6 @@
 #' @param row_mem,col_mem Starting row (n x K) and column (d x L) membership
 #'   matrices, used when the initialization is `"input"`. Supplying them
 #'   without changing the strategy switches the initialization to `"input"`.
-#' @param threshold,iter.max,convergeby,initialize Deprecated shortcuts for
-#'   `strategy$eps_XEM`, `strategy$nbiter_XEM`, `strategy$stopcriteria`
-#'   (`"diff"` = `"objective"`, `"aitken"` = `"aitken"`) and `strategy$init`.
 #' @param gamma Membership sharpening exponent: memberships are
 #'   proportional to \eqn{(q/d)^\gamma}. `gamma = 1` (default) is the PD
 #'   principle of the paper; values above 1 make memberships crisper (an
@@ -115,8 +112,6 @@ BPDQ <- function(X, K, L,
                  bayes = bayes_control(),
                  std = TRUE,
                  row_mem = NULL, col_mem = NULL,
-                 threshold = NULL, iter.max = NULL, convergeby = NULL,
-                 initialize = NULL,
                  gamma = 1,
                  verbose = FALSE) {
   cl <- match.call()
@@ -155,25 +150,7 @@ BPDQ <- function(X, K, L,
   if (blockdist == "chisquare" && (any(X < 0) || any(X != round(X))))
     stop("blockdist = 'chisquare' needs non-negative integer counts.")
 
-  # Deprecated arguments -> strategy
-  if (!is.null(initialize)) {
-    strategy$init <- match.arg(initialize, c("pdq", "input", "random",
-                                             "emInit", "cemInit", "kmeans"))
-  } else if (!is.null(row_mem) && !is.null(col_mem)) {
-    strategy$init <- "input"
-  }
-  if (!is.null(threshold)) {
-    if (!is.numeric(threshold) || threshold <= 0) stop("threshold must be positive.")
-    strategy$eps_XEM <- threshold
-  }
-  if (!is.null(iter.max)) {
-    if (iter.max < 1 || iter.max != round(iter.max)) stop("iter.max must be a positive integer.")
-    strategy$nbiter_XEM <- iter.max
-  }
-  if (!is.null(convergeby)) {
-    strategy$stopcriteria <- switch(match.arg(convergeby, c("diff", "aitken")),
-                                    diff = NULL, aitken = "aitken")
-  }
+  if (!is.null(row_mem) && !is.null(col_mem)) strategy$init <- "input"
   if (strategy$init == "input") {
     bad_input <- is.null(row_mem) || is.null(col_mem) ||
       !all(dim(row_mem) == c(n, K)) || !all(dim(col_mem) == c(d, L))
@@ -270,8 +247,6 @@ BPDQ <- function(X, K, L,
                     assign = assign, gamma = gamma, stopcriteria = stopcriteria, select = select,
                     strategy = strategy)
   )
-  # backwards-compatible names
-  out$params$mu_kl <- out$params$mu
   structure(out, class = "BPDQ")
 }
 

@@ -13,9 +13,9 @@ test_that("conjugate update matches the paper (eq. 31-33, 38)", {
 
 test_that("BBPDQ runs, gives diagnostics and recovers easy blocks", {
   sim <- sim_easy()
-  for (mh in c(TRUE, FALSE)) {
+  for (smp in c("mh", "alternating")) {
     fit <- BPDQ(sim$data, 2, 3, method = "BBPDQ", assign = "classify", strategy = fast(),
-                bayes = bayes_control(n_iter = 150, burnin = 50, nchains = 2, mh = mh))
+                bayes = bayes_control(n_iter = 150, burnin = 50, nchains = 2, sampler = smp))
     expect_gt(cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem), 0.9)
     post <- fit$bayes$posterior
     expect_true(all(c("mean", "sd", "q2.5", "q97.5", "ess", "rhat") %in% names(post)))

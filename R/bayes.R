@@ -54,7 +54,6 @@
 #'     well-defined distribution, but acceptance can be very low when
 #'     \eqn{\lambda W} is large; the acceptance rate is reported.}
 #'   }
-#' @param mh Deprecated; `mh = TRUE` is `sampler = "mh"`.
 #' @param inner Number of membership sweeps used to re-solve \eqn{(p, q)}
 #'   at a new \eqn{\theta} (samplers `"cut"` and `"mh"`).
 #' @param keep_memberships Store thinned membership draws (for credible
@@ -70,17 +69,16 @@ bayes_control <- function(n_iter = 4000, burnin = 1000, thin = 1, nchains = 1,
                           loss = c("likelihood", "distance"),
                           alpha = 2, beta = NULL, tau = 0.05, xi = "global",
                           sampler = c("cut", "alternating", "mh"),
-                          inner = 5, keep_memberships = TRUE, mh = NULL) {
+                          inner = 5, keep_memberships = TRUE) {
   loss <- match.arg(loss)
   sampler <- match.arg(sampler)
-  if (!is.null(mh)) sampler <- if (isTRUE(mh)) "mh" else "alternating"
   if (burnin >= n_iter) stop("burnin must be smaller than n_iter.")
   if (!(identical(lambda, "auto") || (is.numeric(lambda) && all(lambda > 0))))
     stop("lambda must be 'auto' or positive.")
   if (any(alpha <= 1)) stop("alpha must exceed 1 so that the prior variance mean is finite.")
   structure(list(n_iter = n_iter, burnin = burnin, thin = thin, nchains = nchains,
                  lambda = lambda, loss = loss, alpha = alpha, beta = beta,
-                 tau = tau, xi = xi, sampler = sampler, mh = sampler == "mh",
+                 tau = tau, xi = xi, sampler = sampler,
                  inner = inner,
                  keep_memberships = keep_memberships),
             class = "bbpdq_control")

@@ -9,12 +9,6 @@
 ^docs$
 ^pkgdown$
 ^\.github$
-^Documentation-Ex\.R$
-^Data_to_check-Ex\.R$
-^inst/extra$
-^inst/examples$
-^inst/BlockclusterPDQ_hex\.R$
 ^inst/paper$
-^inst/BlockclusterPDQ_hexsticker\.png$
 ^tools$
 ^vignettes/articles$
