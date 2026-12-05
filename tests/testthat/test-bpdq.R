@@ -13,7 +13,7 @@ test_that("inputs are validated", {
   expect_error(BPDQ(sim$data, 1, 2), "K must")
   expect_error(BPDQ(sim$data, 2, 40), "L must")
   expect_error(BPDQ(sim$data, 2, 2, blockdist = "chisquare"), "counts")
-  expect_error(BPDQ(sim$data, 2, 2, initialize = "input"), "row_mem")
+  expect_error(BPDQ(sim$data, 2, 2, strategy = bpdq_strategy(init = "input")), "row_mem")
 })
 
 test_that("chisquare runs on counts and deprecated arguments still work", {
@@ -23,8 +23,8 @@ test_that("chisquare runs on counts and deprecated arguments still work", {
               strategy = fast())
   expect_gt(cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem), 0.9)
   fit2 <- BPDQ(sim$data, 2, 2, blockdist = "chisquare", assign = "classify",
-               threshold = 1e-6, iter.max = 30, convergeby = "aitken",
-               strategy = fast())
+               strategy = bpdq_strategy(nbtry = 1, nbxem = 2, nbiter_XEM = 30,
+                                        eps_XEM = 1e-6, stopcriteria = "aitken"))
   expect_equal(fit2$settings$stopcriteria, "aitken")
   expect_lte(fit2$iterations, 30 + 50)
 })
