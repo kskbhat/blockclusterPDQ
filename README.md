@@ -20,7 +20,7 @@ Clusters the **rows and the columns** of a data matrix at the same time, so that
 
 ## ✅ Why This Package?
 
--   **No collapse**: A classification step with multi-start selection fixes the Block Cluster Collapse of the fuzzy algorithm, in which all blocks converge to one.
+-   **Stable estimation**: Hard classification steps inside the iterations and multi-start selection by the classification log-likelihood give reproducible partitions, with fuzzy membership probabilities returned at the solution.
 -   **Flexible distances**: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square block distances, for continuous, heavy-tailed and count data.
 -   **Uncertainty**: The Bayesian version (BBPDQ) gives posterior means, credible intervals, effective sample sizes and split R-hat for every block mean and variance, from exact independent draws.
 -   **Familiar strategies**: Initializations (`emInit`, `cemInit`, `kmeans`, `random`), short and long runs, and stopping rules in the style of the `blockcluster` package.
