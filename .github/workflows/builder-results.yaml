@@ -17,8 +17,8 @@ jobs:
       - name: Print logs
         run: |
           M=https://mac.R-project.org/macbuilder/results/1796472783-96e84ef15a9548b7/
-          W=https://win-builder.r-project.org/6LvUh6YXxONG/
-          curl -sL --max-time 30 "$M" -o mac.html
+          W=https://win-builder.r-project.org/KcoDeM7GH8gG/
+          M=""
           echo "################ mac hrefs"
           grep -oiE "href=[\"'][^\"']+[\"']" mac.html | sort -u
           echo "################ mac page"
