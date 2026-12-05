@@ -31,8 +31,7 @@ bayes_control(
   xi = "global",
   sampler = c("cut", "alternating", "mh"),
   inner = 5,
-  keep_memberships = TRUE,
-  mh = NULL
+  keep_memberships = TRUE
 )
 ```
 
@@ -135,10 +134,6 @@ bayes_control(
   Store thinned membership draws (for credible intervals of
   memberships). Requires memory `n*K + d*L` per kept draw.
 
-- mh:
-
-  Deprecated; `mh = TRUE` is `sampler = "mh"`.
-
 ## Value
 
 An object of class `bbpdq_control`.
@@ -159,7 +154,6 @@ bayes_control()
 #>   tau               0.05
 #>   xi                global
 #>   sampler           cut
-#>   mh                FALSE
 #>   inner             5
 #>   keep_memberships  TRUE
 bayes_control(lambda = 1, loss = "distance", sampler = "alternating") # as in the paper
@@ -175,7 +169,6 @@ bayes_control(lambda = 1, loss = "distance", sampler = "alternating") # as in th
 #>   tau               0.05
 #>   xi                global
 #>   sampler           alternating
-#>   mh                FALSE
 #>   inner             5
 #>   keep_memberships  TRUE
 ```

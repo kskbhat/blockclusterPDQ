@@ -36,11 +36,6 @@ Summaries, plots and the co-clustering adjusted Rand index.
 - [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
   : Generate random Poisson block data
 
-## Data
-
-- [`AmiardFishes`](https://kskbhat.github.io/blockclusterPDQ/reference/AmiardFishes.md)
-  : Standardized Amiard fishes data
-
 ## Package
 
 - [`blockclusterPDQ`](https://kskbhat.github.io/blockclusterPDQ/reference/blockclusterPDQ-package.md)

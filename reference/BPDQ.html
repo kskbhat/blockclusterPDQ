@@ -82,10 +82,6 @@ Probabilistic Distance (BPD) and Block PDQ clustering (Kapu and Kiruthika,
 <span>  std <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  row_mem <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  col_mem <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  threshold <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  iter.max <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  convergeby <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  initialize <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  gamma <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -156,12 +152,6 @@ standardization would remove the column-cluster mean differences.</p></dd>
 <dd><p>Starting row (n x K) and column (d x L) membership
 matrices, used when the initialization is <code>"input"</code>. Supplying them
 without changing the strategy switches the initialization to <code>"input"</code>.</p></dd>
-
-
-<dt id="arg-threshold-iter-max-convergeby-initialize">threshold, iter.max, convergeby, initialize<a class="anchor" aria-label="anchor" href="#arg-threshold-iter-max-convergeby-initialize"></a></dt>
-<dd><p>Deprecated shortcuts for
-<code>strategy$eps_XEM</code>, <code>strategy$nbiter_XEM</code>, <code>strategy$stopcriteria</code>
-(<code>"diff"</code> = <code>"objective"</code>, <code>"aitken"</code> = <code>"aitken"</code>) and <code>strategy$init</code>.</p></dd>
 
 
 <dt id="arg-gamma">gamma<a class="anchor" aria-label="anchor" href="#arg-gamma"></a></dt>

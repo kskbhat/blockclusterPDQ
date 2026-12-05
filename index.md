@@ -26,9 +26,10 @@ al. (2017)](https://doi.org/10.18637/jss.v076.i09).
 
 ## ✅ Why This Package?
 
-- **No collapse**: A classification step with multi-start selection
-  fixes the Block Cluster Collapse of the fuzzy algorithm, in which all
-  blocks converge to one.
+- **Stable estimation**: Hard classification steps inside the iterations
+  and multi-start selection by the classification log-likelihood give
+  reproducible partitions, with fuzzy membership probabilities returned
+  at the solution.
 - **Flexible distances**: Squared Euclidean, Euclidean, Mahalanobis,
   Gaussian, Student-t and chi-square block distances, for continuous,
   heavy-tailed and count data.

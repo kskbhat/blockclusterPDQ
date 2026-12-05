@@ -176,12 +176,12 @@ overlap BPD is more reliable, because the size update of BPDQ favors
 larger clusters.</p>
 </div>
 <div class="section level2">
-<h2 id="classification-step-and-block-cluster-collapse">Classification step and block cluster collapse<a class="anchor" aria-label="anchor" href="#classification-step-and-block-cluster-collapse"></a>
+<h2 id="fuzzy-and-classification-memberships">Fuzzy and classification memberships<a class="anchor" aria-label="anchor" href="#fuzzy-and-classification-memberships"></a>
 </h2>
-<p>With fuzzy memberships throughout (<code>assign = "cluster"</code>,
-the original algorithm), the configuration in which every block has the
-same center is a fixed point of the updates, and on wide matrices with
-overlapping blocks the algorithm drifts towards it. The default
+<p>With fuzzy memberships throughout (<code>assign = "cluster"</code>),
+the configuration in which every block has the same center is a fixed
+point of the updates, and on wide matrices with overlapping blocks the
+algorithm drifts towards it. The default
 <code>assign = "classify"</code> hardens the memberships inside the
 iterations, in the spirit of the classification EM algorithm, and
 compares random starts by the classification log-likelihood.</p>

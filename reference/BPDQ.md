@@ -21,10 +21,6 @@ BPDQ(
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
-  threshold = NULL,
-  iter.max = NULL,
-  convergeby = NULL,
-  initialize = NULL,
   gamma = 1,
   verbose = FALSE
 )
@@ -98,12 +94,6 @@ BPDQ(
   Starting row (n x K) and column (d x L) membership matrices, used when
   the initialization is `"input"`. Supplying them without changing the
   strategy switches the initialization to `"input"`.
-
-- threshold, iter.max, convergeby, initialize:
-
-  Deprecated shortcuts for `strategy$eps_XEM`, `strategy$nbiter_XEM`,
-  `strategy$stopcriteria` (`"diff"` = `"objective"`, `"aitken"` =
-  `"aitken"`) and `strategy$init`.
 
 - gamma:
 

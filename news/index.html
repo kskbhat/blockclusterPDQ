@@ -57,39 +57,32 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.1.0" id="blockclusterpdq-010">blockclusterPDQ 0.1.0<a class="anchor" aria-label="anchor" href="#blockclusterpdq-010"></a></h2>
-<div class="section level3">
-<h3 id="bug-fixes-0-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-0-1-0"></a></h3>
-<ul><li>Gaussian probabilistic distance now follows the paper (eq. 17): d_kl(x_ij) = (x_ij - mu_kl)^2 / (2 sigma2_kl), per block. The old code subtracted the largest log-density over all blocks, which made the distance relative across blocks.</li>
-<li>Student-t distance is now ((v+1)/2) log(1 + delta/v), per block, with the same fix as above.</li>
-<li>
-<code>tpd</code>: the degrees of freedom were returned as <code>NA</code> after the first update and never estimated; they are now estimated from the t-EM digamma equation (block weights p^2). The variance update used (v+1)/delta instead of (v+1)/(v+delta).</li>
-<li>
-<code>std = TRUE</code> standardized each column, which removes the column-cluster mean differences that define the column blocks. Standardization is now one global center and scale for the whole matrix; parameters are also reported on the original scale (<code>params_original</code>).</li>
-<li>Removed the O(n^2) centering matrix used for standardization.</li>
-<li>Removed unused helper files (<code>helpers.R</code>, <code>Rough.R</code>, <code>DFKM.R</code>); one helper had an inverted dimension test.</li>
-<li>The <code>"aitken"</code> convergence option was accepted but never used; it now works.</li>
-<li>
-<code>ordinal</code> and <code>nominal</code> were listed but not implemented; they now give a clear error.</li>
-<li>The package help page was copied from another package; rewritten.</li>
+<ul><li>Initial CRAN submission.</li>
+</ul><div class="section level3">
+<h3 id="block-clustering-0-1-0">Block clustering<a class="anchor" aria-label="anchor" href="#block-clustering-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/BPDQ.html">BPDQ()</a></code> fits block probabilistic distance clustering (<code>pdtype = "pd"</code>) and its cluster-size adjusted version (<code>pdtype = "pdq"</code>) with squared Euclidean, Euclidean, squared Mahalanobis, Mahalanobis, Gaussian, Student-t and chi-square block distances.</li>
+<li>Memberships are hardened inside the iterations by default (<code>assign = "classify"</code>); membership probabilities are returned at the solution. <code>assign = "cluster"</code> keeps fuzzy memberships throughout.</li>
+<li>Block parameters are reported on the scale of the data (<code>params_original</code>).</li>
 </ul></div>
 <div class="section level3">
-<h3 id="algorithm-and-strategy-0-1-0">Algorithm and strategy<a class="anchor" aria-label="anchor" href="#algorithm-and-strategy-0-1-0"></a></h3>
-<ul><li>The engine is vectorized (matrix products instead of four nested loops).</li>
-<li>New <code><a href="../reference/bpdq_strategy.html">bpdq_strategy()</a></code> following blockcluster’s xem/XEM strategy: <code>nbxem</code> short runs, a long run from the best, <code>nbtry</code> repetitions, redraws of initializations that give empty clusters (<code>nbinitmax</code>), and selection of the best run by classification log-likelihood or by the extremal function.</li>
-<li>Initializations <code>"emInit"</code> and <code>"cemInit"</code> (random seeding followed by soft or hard BPDQ sweeps), <code>"random"</code>, <code>"kmeans"</code>, <code>"pdq"</code>, <code>"input"</code>. <code>FPDclustering</code> is optional. The dependency on <code>blockcluster</code>, which is archived on CRAN, has been removed; memberships from a <code>blockcluster</code> fit can be supplied with <code>init = "input"</code>.</li>
-<li>Stopping rules <code>"objective"</code> and <code>"jdf"</code> (relative change), <code>"parameter"</code> (relative change of block centers), <code>"membership"</code>, <code>"aitken"</code>.</li>
-<li>Default <code>assign</code> is now <code>"classify"</code> (hard memberships inside the iterations, CEM-type); PD membership probabilities are still returned. Run to convergence, the fuzzy version (<code>assign = "cluster"</code>) is pulled towards a collapsed partition on wide matrices. New <code>gamma</code> argument (memberships proportional to (q/d)^gamma) and <code>min_size</code> floor for PDQ sizes, against block collapse with <code>assign = "cluster"</code>.</li>
+<h3 id="estimation-strategy-0-1-0">Estimation strategy<a class="anchor" aria-label="anchor" href="#estimation-strategy-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/bpdq_strategy.html">bpdq_strategy()</a></code> sets the initialization (<code>"emInit"</code>, <code>"cemInit"</code>, <code>"random"</code>, <code>"kmeans"</code>, <code>"pdq"</code>, <code>"input"</code>), the multi-start scheme (short runs, a long run from the best, repetitions) and the stopping rule (<code>"objective"</code>, <code>"jdf"</code>, <code>"parameter"</code>, <code>"membership"</code>, <code>"aitken"</code>).</li>
 </ul></div>
 <div class="section level3">
 <h3 id="bayesian-block-pdq-0-1-0">Bayesian block PDQ<a class="anchor" aria-label="anchor" href="#bayesian-block-pdq-0-1-0"></a></h3>
-<ul><li>New <code>method = "BBPDQ"</code> with <code><a href="../reference/bayes_control.html">bayes_control()</a></code>: conjugate normal-inverse-gamma updates (paper eq. 31-38), learning rate fixed or calibrated per block (<code>lambda = "auto"</code>), loss <code>"likelihood"</code> or <code>"distance"</code>, samplers <code>"cut"</code>, <code>"alternating"</code> (Algorithm 1) and <code>"mh"</code>, multiple chains, effective sample size, split R-hat, credible intervals for parameters and memberships, and trace plots.</li>
+<ul><li>
+<code>method = "BBPDQ"</code> with <code><a href="../reference/bayes_control.html">bayes_control()</a></code> draws block means and variances from a Gibbs posterior with conjugate normal-inverse-gamma priors, a calibrated learning rate (<code>lambda = "auto"</code>) and a choice of samplers (<code>"cut"</code>, <code>"alternating"</code>, <code>"mh"</code>), with multiple chains, effective sample sizes, split R-hat and credible intervals.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-0-1-0">Other<a class="anchor" aria-label="anchor" href="#other-0-1-0"></a></h3>
-<ul><li>New <code><a href="../reference/cari.html">cari()</a></code> (co-clustering adjusted Rand index), <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and new plot types <code>"convergence"</code>, <code>"trace"</code>, <code>"uncertainty"</code>.</li>
+<h3 id="tools-0-1-0">Tools<a class="anchor" aria-label="anchor" href="#tools-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/cari.html">cari()</a></code> computes the co-clustering adjusted Rand index.</li>
 <li>
-<code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> and <code><a href="../reference/rblockpois.html">rblockpois()</a></code> are vectorized.</li>
-<li>Unit tests (testthat).</li>
+<code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> and <code><a href="../reference/rblockpois.html">rblockpois()</a></code> simulate Gaussian and Poisson block data.</li>
+<li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, with plot types <code>"blockcluster"</code>, <code>"distribution"</code>, <code>"convergence"</code>, <code>"uncertainty"</code> and <code>"trace"</code>.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

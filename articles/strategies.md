@@ -48,15 +48,15 @@ sapply(dists, function(b) {
 `pdtype = "pdq"` estimates them (BPDQ). Under heavy overlap BPD is more
 reliable, because the size update of BPDQ favors larger clusters.
 
-## Classification step and block cluster collapse
+## Fuzzy and classification memberships
 
-With fuzzy memberships throughout (`assign = "cluster"`, the original
-algorithm), the configuration in which every block has the same center
-is a fixed point of the updates, and on wide matrices with overlapping
-blocks the algorithm drifts towards it. The default
-`assign = "classify"` hardens the memberships inside the iterations, in
-the spirit of the classification EM algorithm, and compares random
-starts by the classification log-likelihood.
+With fuzzy memberships throughout (`assign = "cluster"`), the
+configuration in which every block has the same center is a fixed point
+of the updates, and on wide matrices with overlapping blocks the
+algorithm drifts towards it. The default `assign = "classify"` hardens
+the memberships inside the iterations, in the spirit of the
+classification EM algorithm, and compares random starts by the
+classification log-likelihood.
 
 ``` r
 
