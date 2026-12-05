@@ -57,9 +57,6 @@ reference:
     contents:
       - rblocknorm
       - rblockpois
-  - title: Data
-    contents:
-      - AmiardFishes
   - title: Package
     contents:
       - blockclusterPDQ-package
