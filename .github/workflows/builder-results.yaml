@@ -1,4 +1,4 @@
-# Print the mac-builder check results for a submission URL.
+# Print win-builder and mac-builder check logs for given result URLs.
 on:
   workflow_dispatch:
   push:
@@ -12,18 +12,20 @@ permissions: read-all
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    env:
-      MAC_URL: https://mac.R-project.org/macbuilder/results/1796472783-96e84ef15a9548b7/
+    timeout-minutes: 10
     steps:
-      - name: Wait for and print mac-builder results
+      - name: Print logs
         run: |
-          for i in $(seq 1 40); do
-            curl -sL "$MAC_URL" -o index.html
-            if grep -q "00check.log" index.html; then break; fi
-            sleep 30
-          done
-          sed -e 's/<[^>]*>//g' index.html | grep -v '^\s*$' | head -60
-          for f in blockclusterPDQ.Rcheck/00check.log blockclusterPDQ.Rcheck/00install.out; do
-            echo "===== $f"
-            curl -sL "$MAC_URL$f" | tail -80
-          done
+          show() {
+            base="$1"
+            echo "################ $base"
+            curl -sL --max-time 30 "$base" -o index.html
+            sed -e 's/<[^>]*>/ /g' index.html | grep -v '^\s*$' | head -20
+            grep -oE 'href="[^"]+\.(log|out|txt)"' index.html | sed 's/href="//; s/"$//' | sort -u | while read f; do
+              case "$f" in http*) u="$f";; /*) u="$(echo "$base" | grep -oE '^https?://[^/]+')$f";; *) u="$base$f";; esac
+              echo "===== $u"
+              curl -sL --max-time 30 "$u" | grep -v "^\s*$" | tail -60
+            done
+          }
+          show https://mac.R-project.org/macbuilder/results/1796472783-96e84ef15a9548b7/
+          show https://win-builder.r-project.org/6LvUh6YXxONG/
