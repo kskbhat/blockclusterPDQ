@@ -1,0 +1,13 @@
+pandoc: 3.8.3
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  bayesian: bayesian.html
+  blockclusterPDQ: blockclusterPDQ.html
+  articles/gdp-case-study: gdp-case-study.html
+  articles/plotting: plotting.html
+  strategies: strategies.html
+last_built: 2026-12-05T13:25Z
+urls:
+  reference: https://kskbhat.github.io/blockclusterPDQ/reference
+  article: https://kskbhat.github.io/blockclusterPDQ/articles
