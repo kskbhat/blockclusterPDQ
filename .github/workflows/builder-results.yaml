@@ -16,16 +16,14 @@ jobs:
     steps:
       - name: Print logs
         run: |
-          show() {
-            base="$1"
-            echo "################ $base"
-            curl -sL --max-time 30 "$base" -o index.html
-            sed -e 's/<[^>]*>/ /g' index.html | grep -v '^\s*$' | head -20
-            grep -oE 'href="[^"]+\.(log|out|txt)"' index.html | sed 's/href="//; s/"$//' | sort -u | while read f; do
-              case "$f" in http*) u="$f";; /*) u="$(echo "$base" | grep -oE '^https?://[^/]+')$f";; *) u="$base$f";; esac
-              echo "===== $u"
-              curl -sL --max-time 30 "$u" | grep -v "^\s*$" | tail -60
-            done
-          }
-          show https://mac.R-project.org/macbuilder/results/1796472783-96e84ef15a9548b7/
-          show https://win-builder.r-project.org/6LvUh6YXxONG/
+          M=https://mac.R-project.org/macbuilder/results/1796472783-96e84ef15a9548b7/
+          W=https://win-builder.r-project.org/6LvUh6YXxONG/
+          curl -sL --max-time 30 "$M" -o mac.html
+          echo "################ mac hrefs"
+          grep -oiE "href=[\"'][^\"']+[\"']" mac.html | sort -u
+          echo "################ mac page"
+          sed -e 's/<[^>]*>/ /g' mac.html | grep -v '^\s*$' | grep -iE "status|NOTE|WARN|ERROR|checking|\* DONE|OK$" | tail -150
+          for f in 00check.log 00install.out; do
+            echo "################ win $f"
+            curl -sL --max-time 30 "$W$f"
+          done
