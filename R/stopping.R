@@ -13,12 +13,6 @@
 
 .stop_choices <- c("objective", "jdf", "parameter", "membership", "aitken")
 
-.criterion_value <- function(st, ctrl) {
-  switch(ctrl$stopcriteria,
-         jdf = .jdf(st$D, st$qr, st$qc),
-         .objective(st$D, st$pr, st$pc, st$qr, st$qc))
-}
-
 .rel <- function(a, b) abs(a - b) / max(abs(b), .Machine$double.eps)
 
 .stop_rule <- function(rule, crit, st, prev, eps) {
