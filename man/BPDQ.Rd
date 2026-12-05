@@ -2,121 +2,149 @@
 % Please edit documentation in R/BPDQ.R
 \name{BPDQ}
 \alias{BPDQ}
-\alias{plot.BPDQ}
 \title{Block Probabilistic Distance Clustering}
 \usage{
 BPDQ(
   X,
   K,
   L,
-  method = c("PDBQ", "PDBQJ"),
-  blockdist = c("euclidean", "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal",
-    "nominal", "sqeuclidean", "sqmahalanobis"),
+  method = c("PDBQ", "PDBQJ", "BBPDQ"),
+  blockdist = c("sqeuclidean", "euclidean", "sqmahalanobis", "mahalanobis", "gaussianpd",
+    "tpd", "chisquare"),
   pdtype = c("pdq", "pd"),
-  assign = c("cluster", "classify"),
-  threshold = 0.01,
-  iter.max = 100,
-  convergeby = c("diff", "aitken"),
-  initialize = c("lbm", "pdq", "input", "random"),
+  assign = c("classify", "cluster"),
+  strategy = bpdq_strategy(),
+  bayes = bayes_control(),
+  std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
-  std = TRUE
-)
-
-\method{plot}{BPDQ}(
-  x,
-  type = c("blockcluster", "distribution"),
-  dec = 4,
-  asp = FALSE,
-  grayscale = TRUE,
-  ...
+  threshold = NULL,
+  iter.max = NULL,
+  convergeby = NULL,
+  initialize = NULL,
+  gamma = 1,
+  verbose = FALSE
 )
 }
 \arguments{
-\item{X}{Input numeric data as a matrix or any classed \strong{R} objects that can be coerced to a matrix using \link[base]{as.matrix}.}
+\item{X}{Numeric data matrix, or an object coercible with \code{\link[=as.matrix]{as.matrix()}}.}
 
-\item{K}{Integer value specifying the number of row clusters.}
+\item{K}{Number of row clusters (at least 2).}
 
-\item{L}{Integer value specifying the number of column clusters.}
+\item{L}{Number of column clusters (at least 2).}
 
-\item{method}{Character string specifying the algorithm stopping criteria used for clustering. Options are "PDBQ" (default,Loss), "PDBQJ" (JDF).}
+\item{method}{\code{"PDBQ"} (default; stops on the extremal function),
+\code{"PDBQJ"} (stops on the joint distance function) or \code{"BBPDQ"} (Bayesian
+block PDQ with Gaussian probabilistic distance; see \code{\link[=bayes_control]{bayes_control()}}).}
 
-\item{blockdist}{Character string specifying the distance metric to be used for calculating block cluster distance.
-Options are "euclidean" (default), "mahalanobis", "chisquare", "gaussianpd", "tpd", "ordinal", and "nominal", "sqeuclidean", "sqmahalanobis".}
+\item{blockdist}{Block distance: \code{"sqeuclidean"} (default),
+\code{"euclidean"}, \code{"sqmahalanobis"}, \code{"mahalanobis"}, \code{"gaussianpd"}
+(Gaussian probabilistic distance), \code{"tpd"} (Student-t probabilistic
+distance, with block-specific degrees of freedom) or \code{"chisquare"}
+(non-negative count data). \code{method = "BBPDQ"} always uses \code{"gaussianpd"}.}
 
-\item{pdtype}{Character string specifying the pd principle assumption. Options are "pdq" (default) and "pd".}
+\item{pdtype}{\code{"pdq"} (default, cluster sizes estimated) or \code{"pd"} (all
+sizes equal to 1).}
 
-\item{assign}{Character string specifying assignment type. Options are "cluster" (default) and "classify".}
+\item{assign}{\code{"classify"} (default: hard memberships inside the
+iterations, a classification/CEM-type version of the algorithm) or
+\code{"cluster"} (fuzzy memberships throughout, as in the paper). With fuzzy
+memberships the extremal function tends to be minimized by a collapsed
+partition on wide matrices (see \link{blockclusterPDQ-package}); use \code{gamma > 1}
+with \code{"cluster"}. In both cases the returned \code{row_mem_prob} and
+\code{col_mem_prob} are PD membership probabilities.}
 
-\item{threshold}{Numeric value specifying the threshold to stop iterations in all row, column, and block cluster levels.}
+\item{strategy}{Initialization, multi-start and stopping settings; see
+\code{\link[=bpdq_strategy]{bpdq_strategy()}}.}
 
-\item{iter.max}{Integer value specifying the maximum number of iterations in all row, column, and block cluster levels.}
+\item{bayes}{Settings for \code{method = "BBPDQ"}; see \code{\link[=bayes_control]{bayes_control()}}.}
 
-\item{convergeby}{How convergence is evaluated. Options are "diff" (squared difference, default) and "aitken" (Aitken acceleration). Aitken acceleration only works when  \code{convergeusing = "JDF"}}
+\item{std}{Logical. If \code{TRUE} (default) continuous data are standardized by
+the overall mean and standard deviation of the matrix. A single global
+transformation keeps the block structure intact; column-wise
+standardization would remove the column-cluster mean differences.}
 
-\item{initialize}{Character string specifying the algorithm used to initialize row and column membership probability matrices.
-Options are "pdq" (using \link[FPDclustering]{PDQ} from the \strong{FPDclustering} package), "lbm" (using \link[blockcluster]{blockcluster} package), "random", and "input".}
+\item{row_mem, col_mem}{Starting row (n x K) and column (d x L) membership
+matrices, used when the initialization is \code{"input"}. Supplying them
+without changing the strategy switches the initialization to \code{"input"}.}
 
-\item{row_mem}{Initial row membership probability matrix when \code{initialize = "input"}.}
+\item{threshold, iter.max, convergeby, initialize}{Deprecated shortcuts for
+\code{strategy$eps_XEM}, \code{strategy$nbiter_XEM}, \code{strategy$stopcriteria}
+(\code{"diff"} = \code{"objective"}, \code{"aitken"} = \code{"aitken"}) and \code{strategy$init}.}
 
-\item{col_mem}{Initial column membership probability matrix when \code{initialize = "input"}.}
+\item{gamma}{Membership sharpening exponent: memberships are
+proportional to \eqn{(q/d)^\gamma}. \code{gamma = 1} (default) is the PD
+principle of the paper; values above 1 make memberships crisper (an
+anti-collapse device for \code{assign = "cluster"}, comparable to lowering the
+fuzzifier of fuzzy c-means).}
 
-\item{std}{Logical indicating if the data should be standardised before analysis by default it is \code{TRUE}.}
-
-\item{x}{An object of class 'BPDQ'.}
-
-\item{type}{A character string specifying the type of plot. Options are \code{"blockcluster"} (default) and \code{"distribution"}.}
-
-\item{dec}{Number of Decimals in block center in Distribution Plot}
-
-\item{asp}{Logical value indicating whether to maintain the aspect ratio of the plot. Default is \code{FALSE}.}
-
-\item{...}{Additional arguments passed to the \code{plot} function.}
+\item{verbose}{Print progress.}
 }
 \value{
-A list containing:
-\item{data}{Input data matrix.}
-\item{K}{Number of row clusters.}
-\item{L}{Number of column clusters.}
-\item{row_mem}{Row membership probability matrix.}
-\item{col_mem}{Column membership probability matrix.}
-\item{row_mem_prob}{Row membership probability matrix.}
-\item{col_mem_prob}{Column membership probability matrix.}
-\item{row_dist}{Row distances.}
-\item{col_dist}{Column distances.}
-\item{rowclust_size}{Row cluster sizes.}
-\item{colclust_size}{Column cluster sizes.}
-\item{params}{Blockdist estimated parameters.}
-\item{center.jdf_list}{List of JDFs and centers.}
-\item{iterations}{Number of iterations performed.}
-\item{converged}{Logical indicating if the algorithm converged.}
-
-The function does not return a value but generates one or more plots as a side effect.
+An object of class \code{"BPDQ"}, a list with
+\item{data}{The (standardized) data matrix used.}
+\item{K, L}{Numbers of row and column clusters.}
+\item{row_mem, col_mem}{Hard row and column labels.}
+\item{row_mem_prob, col_mem_prob}{Row and column membership probabilities
+(posterior means for BBPDQ).}
+\item{row_dist, col_dist}{Marginal row and column distances.}
+\item{rowclust_size, colclust_size}{Row and column cluster sizes.}
+\item{params}{Block parameters on the scale of \code{data} (\code{mu}, and \code{sigma2}
+/ \code{v} where relevant).}
+\item{params_original}{Block parameters on the original data scale.}
+\item{objective, jdf}{Final extremal function and summed JDF.}
+\item{objective_trace}{Extremal function at each iteration of the
+selected run.}
+\item{iterations, converged}{Iterations used and convergence flag.}
+\item{score}{Selection score of the chosen run.}
+\item{history}{Objective and score of every short (xem) and long (XEM) run.}
+\item{bayes}{For BBPDQ: draws (standardized scale), posterior summary
+with ESS and R-hat (\code{posterior}, standardized; \code{posterior_original},
+data scale), membership credible intervals, learning rates and the
+acceptance rate.}
+\item{scaling}{Center and scale used by \code{std}.}
+\item{call, settings}{The call and the settings used.}
 }
 \description{
-This function performs Latent Block Probabilistic Distance Clustering on the input data matrix \code{X}.
+Simultaneous clustering of the rows and columns of a data matrix by Block
+Probabilistic Distance (BPD) and Block PDQ clustering (Kapu and Kiruthika,
+2025), and its Gibbs-posterior Bayesian extension (BBPDQ).
 }
 \details{
-The \code{plot.BPDQ} function offers two types of visualizations:
-\describe{
-\item{\code{"blockcluster"}}{This plot displays the original data matrix alongside the block-clustered data. It includes a color scale for reference. Optionally, row and column labels can be displayed.}
-\item{\code{"distribution"}}{This plot shows histograms of data values within each block and a final mixture density histogram.}
-}
+The algorithm alternates between the row step (marginal row distances, row
+sizes and row memberships; paper eq. 11a, 12b, 12a), the column step
+(eq. 11b, 12d, 12c) and the block parameter step. It is run inside the
+multi-start \code{xem}/\code{XEM} strategy of \code{\link[=bpdq_strategy]{bpdq_strategy()}}.
 }
 \examples{
-# Example usage:
-row.size <- c(0.4, 0.6)
-col.size <- c(0.3, 0.3, 0.4)
-meanmat <- matrix(c(-0, 0, 10, -10, -10, 10), nrow = 2)
-sigmamat <- matrix(c(20, 10, 10, 20, 10, 20), nrow = 2)
-data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)
-X <- data$data
-result <- BPDQ(X, K = 2, L = 3, blockdist = "euclidean", pdtype = "pdq", assign = "cluster")
-print(result)
-# 'result' is an object of class 'BPDQ'
-plot(result, type = "blockcluster")
-plot(result, type = "distribution")
+set.seed(1)
+sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
+                  meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2),
+                  sigmamat = matrix(1, 2, 3))
+fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussianpd",
+            strategy = bpdq_strategy(nbtry = 1, nbxem = 3))
+fit
+cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
+\donttest{
+bfit <- BPDQ(sim$data, K = 2, L = 3, method = "BBPDQ",
+             strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
+             bayes = bayes_control(n_iter = 600, burnin = 200))
+summary(bfit)
+}
 }
 \references{
-Author, A. A., Author, B. B., & Author, C. C. (Year). Title of the paper. \emph{Journal Name}, \bold{Volume(Issue)}, pages. \url{https://doi.org/xx.xxx/yyyy}
+Kapu, S. B. and Kiruthika, C. (2025). Block probabilistic distance
+clustering. Preprint.
+
+Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
+adjusted for cluster size. \emph{Probability in the Engineering and
+Informational Sciences}, 22(4), 603--621.
+
+Tortora, C., McNicholas, P. D. and Palumbo, F. (2020). A probabilistic
+distance clustering algorithm using Gaussian and Student-t multivariate
+density distributions. \emph{SN Computer Science}, 1, 65.
+
+Bhatia, P. S., Iovleff, S. and Govaert, G. (2017). blockcluster: An R
+package for model-based co-clustering. \emph{Journal of Statistical
+Software}, 76(9), 1--24.
 }

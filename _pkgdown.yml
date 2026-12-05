@@ -1,0 +1,41 @@
+url: https://kskbhat.github.io/blockclusterpdq/
+
+template:
+  bootstrap: 5
+
+home:
+  title: Block Probabilistic Distance Clustering with a Bayesian Extension
+
+authors:
+  Shrikrishna Bhat Kapu:
+    href: https://orcid.org/0009-0000-6180-5783
+
+reference:
+  - title: Fitting
+    contents:
+      - BPDQ
+      - bpdq_strategy
+      - bayes_control
+  - title: Results
+    contents:
+      - summary.BPDQ
+      - plot.BPDQ
+      - cari
+  - title: Simulating block data
+    contents:
+      - rblocknorm
+      - rblockpois
+  - title: Data
+    contents:
+      - AmiardFishes
+  - title: Package
+    contents:
+      - blockclusterPDQ-package
+
+articles:
+  - title: Getting started
+    contents:
+      - intro
+
+news:
+  one_page: true

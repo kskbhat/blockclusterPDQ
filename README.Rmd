@@ -2,39 +2,82 @@
 output: github_document
 ---
 
-# Installation and Help for the `blockclusterPDQ` Package
+<!-- README.md is generated from README.Rmd. Please edit that file. -->
 
-## Installing the `blockclusterPDQ` Package from GitHub
-
-To install the development version of the `blockclusterPDQ` package from GitHub, you will need the `devtools` package. Follow the steps below to ensure you have `devtools` installed and then use it to install `blockclusterPDQ`.
-
-### Step 1: Install `devtools` (if not already installed)
-
-If you do not have the `devtools` package installed, you can install it using the following R code:
-
-```r
-if (!requireNamespace("devtools", quietly = TRUE)) {
-  install.packages("devtools")
-}
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.path = "man/figures/README-",
+  out.width = "100%"
+)
 ```
 
-### Step 2: Install `blockclusterPDQ` from GitHub
+# blockclusterPDQ <img src="man/figures/logo.png" align="right" height="139" alt="blockclusterPDQ logo" />
 
-Once `devtools` is installed, you can install the `blockclusterPDQ` package from GitHub with the following command:
+<!-- badges: start -->
+[![R-CMD-check](https://github.com/kskbhat/blockclusterpdq/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kskbhat/blockclusterpdq/actions/workflows/R-CMD-check.yaml)
+<!-- badges: end -->
+
+`blockclusterPDQ` clusters the rows and the columns of a data matrix at the
+same time. It implements block probabilistic distance (BPD) clustering and
+its cluster-size adjusted version (BPDQ), with squared Euclidean, Euclidean,
+Mahalanobis, Gaussian, Student-t and chi-square block distances, and a
+Bayesian version (BBPDQ) for Gaussian blocks based on a calibrated Gibbs
+posterior.
+
+The main features are:
+
+- a classification step with multi-start selection that avoids the block
+  cluster collapse of the fuzzy algorithm;
+- initialization and stopping rules in the style of the `blockcluster`
+  package (`bpdq_strategy()`);
+- a Gibbs posterior with an information-matched learning rate and a cut
+  posterior that gives exact independent draws (`bayes_control()`);
+- posterior summaries, credible intervals, effective sample sizes and
+  split R-hat for every block parameter;
+- the co-clustering adjusted Rand index (`cari()`) and data generators for
+  Gaussian and Poisson block data (`rblocknorm()`, `rblockpois()`).
+
+## Installation
+
+Install the development version from GitHub with:
 
 ```r
-devtools::install_github("kskbhat/blockclusterPDQ", quiet = TRUE, build_vignettes = TRUE)
+# install.packages("remotes")
+remotes::install_github("kskbhat/blockclusterpdq")
 ```
 
-### Step 3: Access Package Documentation
+## Example
 
-After installation, you can access detailed help and function documentation for the `blockclusterPDQ` package by running:
+```{r example}
+library(blockclusterPDQ)
+set.seed(1)
+sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
+  meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2)
+)
 
-```r
-help(package = "blockclusterPDQ")
+# Block PD clustering with the Gaussian probabilistic distance
+fit <- BPDQ(sim$data, K = 2, L = 3, pdtype = "pd", blockdist = "gaussianpd")
+fit
+cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 ```
 
-This command will open the comprehensive help files and function documentation, providing you with all the necessary information to use the `blockclusterPDQ` package effectively.
+```{r plot, fig.height = 4}
+plot(fit, type = "blockcluster")
+```
 
-By following these steps, you can easily install and start using the `blockclusterPDQ` package for your block clustering needs.
+The Bayesian version returns posterior summaries of the block means and
+variances:
 
+```{r bayes}
+bfit <- BPDQ(sim$data, K = 2, L = 3, method = "BBPDQ",
+  bayes = bayes_control(n_iter = 1000, burnin = 200, nchains = 2)
+)
+head(summary(bfit)$posterior)
+```
+
+## Learn more
+
+See `vignette("intro", package = "blockclusterPDQ")` and the reference pages
+on the [package website](https://kskbhat.github.io/blockclusterpdq/).

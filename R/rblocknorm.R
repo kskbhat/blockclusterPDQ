@@ -1,43 +1,71 @@
-#' Generate Random Gaussian Block Data
+#' Generate random Gaussian block data
 #'
-#' This function generates a random matrix with Gaussian-distributed block structure.
+#' Simulates a matrix whose entries are independent Gaussian with mean and
+#' standard deviation given by their (row cluster, column cluster) block.
 #'
-#' @param row Integer. Number of rows in the simulated data.
-#' @param col Integer. Number of columns in the simulated data.
-#' @param row.size Numeric vector. Row cluster sizes or mixing proportions.
-#' @param col.size Numeric vector. Column cluster sizes or mixing proportions.
-#' @param meanmat Matrix. Mean matrix for the block clusters.
-#' @param sigmamat Matrix. Standard deviation matrix for the block clusters. If not provided, defaults to a matrix of ones.
+#' @param row Number of rows.
+#' @param col Number of columns.
+#' @param row.size Row cluster proportions.
+#' @param col.size Column cluster proportions.
+#' @param meanmat K x L matrix of block means.
+#' @param sigmamat K x L matrix of block \strong{standard deviations}
+#'   (default all 1). For block variances `s`, pass `sqrt(s)`.
 #'
-#' @return A list with the following components:
-#' \describe{
-#'   \item{data}{A matrix of simulated data.}
-#'   \item{rowclass}{A vector indicating the row cluster assignment for each row.}
-#'   \item{colclass}{A vector indicating the column cluster assignment for each column.}
-#' }
-#' The returned object is of class \code{rblocknorm}.
-#'
+#' @return An object of class `rblocknorm`: a list with `data`, `rowclass`
+#'   and `colclass`.
 #' @export
-#'
 #' @examples
-#' row.size <- c(0.4, 0.6)
-#' col.size <- c(0.3, 0.3, 0.4)
-#' meanmat <- matrix(c(-0, 0, 10, -10, -10, 10), nrow = 2)
-#' sigmamat <- matrix(c(20, 10, 10, 20, 10, 20), nrow = 2)
-#' data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)
-#' print(data)
+#' sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
+#'                   meanmat = matrix(c(0, 0, 10, -10, -10, 10), nrow = 2))
+#' table(sim$rowclass)
 rblocknorm <- function(row, col, row.size, col.size, meanmat, sigmamat = NULL) {
-  rowclass <- apply(rmultinom(row, size = 1, prob = row.size), 2, which.max)
-  colclass <- apply(rmultinom(col, size = 1, prob = col.size), 2, which.max)
-  if (is.null(sigmamat)) {
-    sigmamat <- matrix(1, nrow = nrow(meanmat), ncol = ncol(meanmat))
-  }
-  data <- matrix(nrow = row, ncol = col)
+  meanmat <- as.matrix(meanmat)
+  if (is.null(sigmamat)) sigmamat <- matrix(1, nrow(meanmat), ncol(meanmat))
+  .check_block_dims(row.size, col.size, meanmat, sigmamat)
+  rowclass <- sample.int(length(row.size), row, replace = TRUE, prob = row.size)
+  colclass <- sample.int(length(col.size), col, replace = TRUE, prob = col.size)
+  M <- meanmat[rowclass, colclass, drop = FALSE]
+  S <- sigmamat[rowclass, colclass, drop = FALSE]
+  data <- matrix(stats::rnorm(row * col, M, S), row, col)
+  structure(list(data = data, rowclass = rowclass, colclass = colclass),
+            class = "rblocknorm")
+}
 
-  for (i in 1:row) {
-    for (j in 1:col) {
-      data[i, j] <- rnorm(1, mean = meanmat[rowclass[i], colclass[j]], sd = sigmamat[rowclass[i], colclass[j]])
-    }
+#' Generate random Poisson block data
+#'
+#' @inheritParams rblocknorm
+#' @param lambdamat K x L matrix of block Poisson rates.
+#' @return An object of class `rblockpois`: a list with `data`, `rowclass`
+#'   and `colclass`.
+#' @export
+#' @examples
+#' sim <- rblockpois(100, 100, c(0.4, 0.6), c(0.5, 0.5), matrix(c(1, 3, 2, 4), 2))
+#' dim(sim$data)
+rblockpois <- function(row, col, row.size, col.size, lambdamat) {
+  lambdamat <- as.matrix(lambdamat)
+  .check_block_dims(row.size, col.size, lambdamat, lambdamat)
+  rowclass <- sample.int(length(row.size), row, replace = TRUE, prob = row.size)
+  colclass <- sample.int(length(col.size), col, replace = TRUE, prob = col.size)
+  data <- matrix(stats::rpois(row * col, lambdamat[rowclass, colclass, drop = FALSE]), row, col)
+  structure(list(data = data, rowclass = rowclass, colclass = colclass),
+            class = "rblockpois")
+}
+
+#' @export
+print.rblocknorm <- function(x, ...) {
+  cat(sprintf("%s: %d x %d matrix\n", class(x)[1], nrow(x$data), ncol(x$data)))
+  cat("Row cluster counts:    ", tabulate(x$rowclass), "\n")
+  cat("Column cluster counts: ", tabulate(x$colclass), "\n")
+  invisible(x)
+}
+
+#' @export
+print.rblockpois <- print.rblocknorm
+
+.check_block_dims <- function(row.size, col.size, m1, m2) {
+  bad_dims <- nrow(m1) != length(row.size) || ncol(m1) != length(col.size) ||
+    !all(dim(m1) == dim(m2))
+  if (bad_dims) {
+    stop("Block parameter matrices must be length(row.size) x length(col.size).")
   }
-  data <- structure(list(data = data, rowclass = rowclass, colclass = colclass), class = "rblocknorm")
 }

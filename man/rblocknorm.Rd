@@ -2,40 +2,34 @@
 % Please edit documentation in R/rblocknorm.R
 \name{rblocknorm}
 \alias{rblocknorm}
-\title{Generate Random Gaussian Block Data}
+\title{Generate random Gaussian block data}
 \usage{
 rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
 }
 \arguments{
-\item{row}{Integer. Number of rows in the simulated data.}
+\item{row}{Number of rows.}
 
-\item{col}{Integer. Number of columns in the simulated data.}
+\item{col}{Number of columns.}
 
-\item{row.size}{Numeric vector. Row cluster sizes or mixing proportions.}
+\item{row.size}{Row cluster proportions.}
 
-\item{col.size}{Numeric vector. Column cluster sizes or mixing proportions.}
+\item{col.size}{Column cluster proportions.}
 
-\item{meanmat}{Matrix. Mean matrix for the block clusters.}
+\item{meanmat}{K x L matrix of block means.}
 
-\item{sigmamat}{Matrix. Standard deviation matrix for the block clusters. If not provided, defaults to a matrix of ones.}
+\item{sigmamat}{K x L matrix of block \strong{standard deviations}
+(default all 1). For block variances \code{s}, pass \code{sqrt(s)}.}
 }
 \value{
-A list with the following components:
-\describe{
-\item{data}{A matrix of simulated data.}
-\item{rowclass}{A vector indicating the row cluster assignment for each row.}
-\item{colclass}{A vector indicating the column cluster assignment for each column.}
-}
-The returned object is of class \code{rblocknorm}.
+An object of class \code{rblocknorm}: a list with \code{data}, \code{rowclass}
+and \code{colclass}.
 }
 \description{
-This function generates a random matrix with Gaussian-distributed block structure.
+Simulates a matrix whose entries are independent Gaussian with mean and
+standard deviation given by their (row cluster, column cluster) block.
 }
 \examples{
-row.size <- c(0.4, 0.6)
-col.size <- c(0.3, 0.3, 0.4)
-meanmat <- matrix(c(-0, 0, 10, -10, -10, 10), nrow = 2)
-sigmamat <- matrix(c(20, 10, 10, 20, 10, 20), nrow = 2)
-data <- rblocknorm(1000, 100, row.size, col.size, meanmat, sigmamat)
-print(data)
+sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
+                  meanmat = matrix(c(0, 0, 10, -10, -10, 10), nrow = 2))
+table(sim$rowclass)
 }
