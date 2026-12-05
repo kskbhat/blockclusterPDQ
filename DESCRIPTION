@@ -1,22 +1,46 @@
 Package: blockclusterPDQ
-Title: PROBABILISTIC DISTANCE BLOCK CLUSTERING
-Version: 0.0.0.9000
+Title: Block Probabilistic Distance Clustering with a Bayesian Extension
+Version: 0.1.0
 Authors@R: 
-    person("Shrikrishna", "Bhat Kapu", , "skbhat.in@gmail.com", role = c("aut", "cre"),
+    person("Shrikrishna", "Bhat Kapu", , "skbhat.in@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0009-0000-6180-5783"))
-Description: What the package does (one paragraph).
+Description: Simultaneous clustering of the rows and columns of a data matrix
+    by block probabilistic distance clustering and its cluster-size adjusted
+    version, extending the probabilistic distance clustering of Ben-Israel
+    and Iyigun (2008) <doi:10.1007/s00357-008-9002-z> and Iyigun and
+    Ben-Israel (2008) <doi:10.1017/S0269964808000351> to two-way data.
+    Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and
+    chi-square block distances are available. A generalized Bayesian
+    (Gibbs posterior) extension for Gaussian blocks, following Bissiri,
+    Holmes and Walker (2016) <doi:10.1111/rssb.12158>, uses conjugate
+    priors, a calibrated learning rate and a cut posterior (Plummer, 2015)
+    <doi:10.1007/s11222-014-9503-z>, and reports Markov chain Monte Carlo
+    diagnostics. Estimation uses classification steps, multi-start
+    strategies (short exploratory runs followed by a long run) and relative
+    stopping rules in the style of the 'blockcluster' package and the block
+    expectation-maximization algorithms of Govaert and Nadif (2008)
+    <doi:10.1016/j.csda.2007.09.007>. The co-clustering adjusted Rand index
+    is provided for evaluation.
+URL: https://github.com/kskbhat/blockclusterPDQ,
+    https://kskbhat.github.io/blockclusterPDQ/
+BugReports: https://github.com/kskbhat/blockclusterPDQ/issues
 License: GPL (>= 3)
 Encoding: UTF-8
+Language: en-US
 Roxygen: list(markdown = TRUE)
-RoxygenNote: 7.3.2
-Imports: 
-    blockcluster,
-    dplyr,
-    FPDclustering
+RoxygenNote: 7.3.1
 Depends: 
-    R (>= 2.10)
-LazyData: true
-Suggests: 
+    R (>= 3.5.0)
+Imports:
+    graphics,
+    grDevices,
+    stats
+Suggests:
+    FPDclustering,
     knitr,
-    rmarkdown
+    rmarkdown,
+    spelling,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+LazyData: true
 VignetteBuilder: knitr

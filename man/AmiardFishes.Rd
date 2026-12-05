@@ -3,22 +3,22 @@
 \docType{data}
 \name{AmiardFishes}
 \alias{AmiardFishes}
-\title{Standardised Amiard Fishes Dataset}
+\title{Standardized Amiard fishes data}
 \format{
-A data frame with X rows and Y variables:
-\describe{
-\item{var1}{Description of var1}
-\item{var2}{Description of var2}
-...
-}
-}
-\source{
-\url{http://example.com}
+A data frame with 23 rows and 17 columns: \code{Ind.} (fish index) and
+16 standardized numeric variables (\code{rey}, \code{rgi}, \code{rca}, \code{rfi}, \code{rle},
+\code{rgt}, \code{rki}, \code{rsc}, \code{rmu}, \code{wgt}, \code{l}, \code{sl}, \code{whe}, \code{w}, \code{wsn}, \code{dey}).
+Drop \code{Ind.} before clustering, e.g. \code{as.matrix(AmiardFishes[-1])}.
 }
 \usage{
 AmiardFishes
 }
 \description{
-Description of my data.
+A standardized data matrix of 23 fishes (rows) measured on 16 variables,
+used to illustrate block clustering.
+}
+\examples{
+X <- as.matrix(AmiardFishes[-1])
+dim(X)
 }
 \keyword{datasets}
