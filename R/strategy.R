@@ -21,11 +21,11 @@
 #'     `randomInit`). Rarely useful for PD-type updates, which cannot move away
 #'     from the nearly equal block centers such memberships produce.}
 #'   \item{`"kmeans"`}{k-means on the rows and on the columns.}
-#'   \item{`"lbm"`}{posterior memberships of a Gaussian (or Poisson) latent
-#'     block model fitted with \pkg{blockcluster}, if installed.}
 #'   \item{`"pdq"`}{one-way PDQ clustering of rows and of columns with
 #'     \pkg{FPDclustering}, if installed.}
-#'   \item{`"input"`}{user-supplied `row_mem` and `col_mem` in [BPDQ()].}
+#'   \item{`"input"`}{user-supplied `row_mem` and `col_mem` in [BPDQ()], for
+#'     example the posterior memberships of a latent block model fitted with
+#'     another package.}
 #'   }
 #' @param nbtry Number of tries of the whole xem/XEM strategy.
 #' @param nbxem Number of short runs (initializations) per try.
@@ -62,7 +62,7 @@
 #' bpdq_strategy()
 #' bpdq_strategy(init = "kmeans", nbxem = 10, stopcriteria = "aitken")
 bpdq_strategy <- function(init = c("emInit", "cemInit", "random", "kmeans",
-                                   "lbm", "pdq", "input"),
+                                   "pdq", "input"),
                           nbtry = 2, nbxem = 5,
                           nbinit_iter = 10, eps_init = 1e-2,
                           nbiter_xem = 50, eps_xem = 1e-4,
@@ -128,16 +128,6 @@ print.bpdq_strategy <- function(x, ...) {
       zr <- stats::kmeans(X, K, nstart = 1, iter.max = 50)$cluster
       zc <- stats::kmeans(t(X), L, nstart = 1, iter.max = 50)$cluster
       list(pr = .onehot(zr, K, 0.1), pc = .onehot(zc, L, 0.1))
-    },
-    lbm = {
-      if (!requireNamespace("blockcluster", quietly = TRUE))
-        stop("init = 'lbm' needs the 'blockcluster' package; use init = 'emInit' instead.")
-      fit <- if (ctrl$blockdist == "chisquare") {
-        blockcluster::coclusterContingency(X, nbcocluster = c(K, L))
-      } else {
-        blockcluster::coclusterContinuous(X, nbcocluster = c(K, L))
-      }
-      list(pr = fit@rowposteriorprob, pc = fit@colposteriorprob)
     },
     pdq = {
       if (!requireNamespace("FPDclustering", quietly = TRUE))

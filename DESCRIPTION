@@ -36,7 +36,6 @@ Imports:
     grDevices,
     stats
 Suggests:
-    blockcluster,
     FPDclustering,
     knitr,
     rmarkdown,

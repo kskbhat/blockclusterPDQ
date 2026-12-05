@@ -31,9 +31,10 @@
   initializations that give empty clusters (`nbinitmax`), and selection of the
   best run by classification log-likelihood or by the extremal function.
 * Initializations `"emInit"` and `"cemInit"` (random seeding followed by
-  soft or hard BPDQ sweeps), `"random"`, `"kmeans"`, `"lbm"`, `"pdq"`,
-  `"input"`. `blockcluster` (archived on CRAN) and `FPDclustering` are now
-  optional.
+  soft or hard BPDQ sweeps), `"random"`, `"kmeans"`, `"pdq"`,
+  `"input"`. `FPDclustering` is optional. The dependency on `blockcluster`,
+  which is archived on CRAN, has been removed; memberships from a
+  `blockcluster` fit can be supplied with `init = "input"`.
 * Stopping rules `"objective"` and `"jdf"` (relative change), `"parameter"`
   (relative change of block centers), `"membership"`, `"aitken"`.
 * Default `assign` is now `"classify"` (hard memberships inside the

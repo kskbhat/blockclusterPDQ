@@ -5,7 +5,7 @@
 \title{Estimation strategy for BPDQ}
 \usage{
 bpdq_strategy(
-  init = c("emInit", "cemInit", "random", "kmeans", "lbm", "pdq", "input"),
+  init = c("emInit", "cemInit", "random", "kmeans", "pdq", "input"),
   nbtry = 2,
   nbxem = 5,
   nbinit_iter = 10,
@@ -34,11 +34,11 @@ memberships during the initial sweeps (blockcluster's \code{cemInitStep}).}
 \code{randomInit}). Rarely useful for PD-type updates, which cannot move away
 from the nearly equal block centers such memberships produce.}
 \item{\code{"kmeans"}}{k-means on the rows and on the columns.}
-\item{\code{"lbm"}}{posterior memberships of a Gaussian (or Poisson) latent
-block model fitted with \pkg{blockcluster}, if installed.}
 \item{\code{"pdq"}}{one-way PDQ clustering of rows and of columns with
 \pkg{FPDclustering}, if installed.}
-\item{\code{"input"}}{user-supplied \code{row_mem} and \code{col_mem} in \code{\link[=BPDQ]{BPDQ()}}.}
+\item{\code{"input"}}{user-supplied \code{row_mem} and \code{col_mem} in \code{\link[=BPDQ]{BPDQ()}}, for
+example the posterior memberships of a latent block model fitted with
+another package.}
 }}
 
 \item{nbtry}{Number of tries of the whole xem/XEM strategy.}

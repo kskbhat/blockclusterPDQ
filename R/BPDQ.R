@@ -157,7 +157,7 @@ BPDQ <- function(X, K, L,
 
   # Deprecated arguments -> strategy
   if (!is.null(initialize)) {
-    strategy$init <- match.arg(initialize, c("lbm", "pdq", "input", "random",
+    strategy$init <- match.arg(initialize, c("pdq", "input", "random",
                                              "emInit", "cemInit", "kmeans"))
   } else if (!is.null(row_mem) && !is.null(col_mem)) {
     strategy$init <- "input"
