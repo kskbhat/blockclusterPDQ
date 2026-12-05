@@ -3,6 +3,9 @@
 # mac-builder prints the result URL in the log.
 on:
   workflow_dispatch:
+  push:
+    branches: [fix/engine-bayes-strategy]
+    paths: ['.github/workflows/builders.yaml']
 
 name: builders
 
