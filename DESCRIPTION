@@ -21,9 +21,9 @@ Description: Simultaneous clustering of the rows and columns of a data matrix
     'blockcluster' package and the block expectation-maximization algorithms
     of Govaert and Nadif (2008) <doi:10.1016/j.csda.2007.09.007>. The
     co-clustering adjusted Rand index is provided for evaluation.
-URL: https://github.com/kskbhat/blockclusterpdq,
-    https://kskbhat.github.io/blockclusterpdq/
-BugReports: https://github.com/kskbhat/blockclusterpdq/issues
+URL: https://github.com/kskbhat/blockclusterPDQ,
+    https://kskbhat.github.io/blockclusterPDQ/
+BugReports: https://github.com/kskbhat/blockclusterPDQ/issues
 License: GPL (>= 3)
 Encoding: UTF-8
 Language: en-US

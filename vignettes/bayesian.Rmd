@@ -1,0 +1,108 @@
+---
+title: "Bayesian block PDQ clustering"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+vignette: >
+  %\VignetteIndexEntry{Bayesian block PDQ clustering}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+bibliography: references.bib
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4, dpi = 96, out.width = "100%"
+)
+```
+
+```{r setup}
+library(blockclusterPDQ)
+set.seed(3)
+mu <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3), c(-3.5, 3.5, 0))
+sim <- rblocknorm(100, 60, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4),
+  meanmat = mu, sigmamat = matrix(sqrt(2), 3, 3)
+)
+```
+
+## The Gibbs posterior
+
+`method = "BBPDQ"` replaces the likelihood with the exponential of a loss
+[@Bissiri2016]. For block $(k, l)$ the loss is the weighted Gaussian negative
+log-likelihood
+$$
+\ell_{kl} = \sum_{ij} w^{(kl)}_{ij}
+\left\{\tfrac12\log\sigma^2_{kl} + \tfrac12 (x_{ij}-\mu_{kl})^2/\sigma^2_{kl}\right\},
+\qquad
+w^{(kl)}_{ij} = \frac{p_{ik}^2\,p_{jl}^2}{q_k q_l},
+$$
+and the posterior is proportional to the prior times
+$\exp(-\lambda_{kl}\ell_{kl})$. With normal--inverse-gamma priors the block
+posteriors are conjugate.
+
+Three settings make the posterior useful:
+
+- **Learning rate.** The block weights of size-adjusted memberships sum to
+  about one, so $\lambda_{kl} = 1$ returns the prior. The default
+  `lambda = "auto"` sets $\lambda_{kl} = N_{kl}/W_{kl}$, where $N_{kl}$ is the
+  number of entries in the block and $W_{kl}$ the sum of its weights. With hard
+  memberships the Gibbs posterior then equals the conjugate posterior of the
+  Gaussian latent block model given the partition.
+- **Loss.** `loss = "likelihood"` keeps the log-variance term, without which
+  the posterior of the block variances does not concentrate.
+- **Sampler.** Memberships are functions of the block parameters, so they are
+  not sampled. The default `sampler = "cut"` holds them at the BPDQ estimate
+  [a cut posterior, @Plummer2015] and gives exact independent draws.
+
+## Fitting
+
+```{r}
+bfit <- BPDQ(sim$data, K = 3, L = 3, method = "BBPDQ",
+  strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
+  bayes = bayes_control(n_iter = 1000, burnin = 200, nchains = 2)
+)
+bfit
+round(bfit$bayes$lambda, 1)
+```
+
+## Posterior summaries
+
+`summary()` reports, for every block mean and variance, the posterior mean,
+standard deviation, 95% credible interval, effective sample size and split
+$\widehat R$, on the original data scale.
+
+```{r}
+post <- summary(bfit)$posterior
+post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
+```
+
+## Diagnostics
+
+```{r, fig.height = 5}
+plot(bfit, type = "trace")
+```
+
+With the default classification step every row and column here is assigned
+with probability one. Under heavier overlap, `plot(bfit, type = "uncertainty")`
+shows which rows and columns have a maximum membership probability below one.
+
+## The uncalibrated construction
+
+For comparison, a unit learning rate without the log-variance term gives a
+posterior that is essentially the prior. The chains still pass the usual
+convergence checks, which only confirm that the sampler has reached its
+target.
+
+```{r}
+raw <- BPDQ(sim$data, K = 3, L = 3, method = "BBPDQ",
+  strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
+  bayes = bayes_control(n_iter = 1000, burnin = 200, lambda = 1,
+    loss = "distance"
+  )
+)
+rp <- summary(raw)$posterior
+head(rp[, c("parameter", "mean", "q2.5", "q97.5")])
+```
+
+## References

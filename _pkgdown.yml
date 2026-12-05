@@ -1,22 +1,54 @@
-url: https://kskbhat.github.io/blockclusterpdq/
-
 template:
   bootstrap: 5
+  math-rendering: mathjax
+  light-switch: true
+  bslib:
+    primary: "#0054AD"
+    border-radius: 0.5rem
+    btn-border-radius: 0.25rem
+    danger: "#A6081A"
+
+development:
+  mode: auto
+
+url: https://kskbhat.github.io/blockclusterPDQ/
+
+repo:
+  url:
+    home: https://github.com/kskbhat/blockclusterPDQ/
+    source: https://github.com/kskbhat/blockclusterPDQ/blob/main/
+    issue: https://github.com/kskbhat/blockclusterPDQ/issues/
+    user: https://github.com/
+
+search:
+  exclude: ['news/index.html']
 
 home:
-  title: Block Probabilistic Distance Clustering with a Bayesian Extension
+  title: blockclusterPDQ Package
+  sidebar:
+    structure: [links, license, community, citation, authors, dev]
 
 authors:
   Shrikrishna Bhat Kapu:
-    href: https://orcid.org/0009-0000-6180-5783
+    href: "https://github.com/kskbhat"
 
 reference:
-  - title: Fitting
+  - title: Block clustering
+    desc: >
+      Block probabilistic distance clustering (BPD, BPDQ) and its Bayesian
+      extension (BBPDQ) for the rows and columns of a data matrix.
     contents:
       - BPDQ
+  - title: Estimation strategy and Bayesian settings
+    desc: >
+      Initialization, multi-start runs and stopping rules; priors, learning
+      rate and sampler of the Gibbs posterior.
+    contents:
       - bpdq_strategy
       - bayes_control
-  - title: Results
+  - title: Results and evaluation
+    desc: >
+      Summaries, plots and the co-clustering adjusted Rand index.
     contents:
       - summary.BPDQ
       - plot.BPDQ
@@ -33,9 +65,20 @@ reference:
       - blockclusterPDQ-package
 
 articles:
-  - title: Getting started
+  - title: Using blockclusterPDQ
+    navbar: Using blockclusterPDQ
     contents:
-      - intro
+      - strategies
+      - bayesian
+  - title: More
+    navbar: More
+    contents:
+      - articles/plotting
+      - articles/gdp-case-study
+
+navbar:
+  structure:
+    right: [search, github, lightswitch]
 
 news:
   one_page: true

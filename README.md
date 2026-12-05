@@ -1,43 +1,51 @@
-
-<!-- README.md is generated from README.Rmd. Please edit that file. -->
-
-# blockclusterPDQ <img src="man/figures/logo.png" align="right" height="139" alt="blockclusterPDQ logo" />
+# blockclusterPDQ <a href="https://kskbhat.github.io/blockclusterPDQ/"><img src="man/figures/logo.png" alt="blockclusterPDQ website" align="right" height="139"/></a>
 
 <!-- badges: start -->
-
-[![R-CMD-check](https://github.com/kskbhat/blockclusterpdq/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kskbhat/blockclusterpdq/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/pkgdown.yaml)
+[![codecov](https://codecov.io/gh/kskbhat/blockclusterPDQ/branch/main/graph/badge.svg)](https://app.codecov.io/gh/kskbhat/blockclusterPDQ)
+[![GitHub](https://img.shields.io/github/v/release/kskbhat/blockclusterPDQ?include_prereleases&label=GitHub%20Release)](https://github.com/kskbhat/blockclusterPDQ/releases)
+<!--
+[![CRAN Status](https://www.r-pkg.org/badges/version/blockclusterPDQ)](https://CRAN.R-project.org/package=blockclusterPDQ)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/blockclusterPDQ?color=blue)](https://r-pkg.org/pkg/blockclusterPDQ)
+[![R-hub](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/rhub.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/rhub.yaml)
+-->
 <!-- badges: end -->
 
-`blockclusterPDQ` clusters the rows and the columns of a data matrix at
-the same time. It implements block probabilistic distance (BPD)
-clustering and its cluster-size adjusted version (BPDQ), with squared
-Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square
-block distances, and a Bayesian version (BBPDQ) for Gaussian blocks
-based on a calibrated Gibbs posterior.
+An [R](https://www.r-project.org/) package for block probabilistic distance clustering and its Bayesian extension.
 
-The main features are:
+Clusters the **rows and the columns** of a data matrix at the same time, so that the matrix is divided into homogeneous blocks. Implements block probabilistic distance (BPD) clustering and its cluster-size adjusted version (BPDQ) by [Bhat Kapu & Kiruthika (2025)](https://doi.org/10.21203/rs.3.rs-6973596/v1), which extend the probabilistic distance clustering of [Ben-Israel & Iyigun (2008)](https://doi.org/10.1007/s00357-008-9002-z) and [Iyigun & Ben-Israel (2008)](https://doi.org/10.1017/S0269964808000351) to two-way data, with the Gaussian and Student-t distances of [Tortora et al. (2020)](https://doi.org/10.1007/s42979-020-0067-z). A Bayesian version for Gaussian blocks uses a calibrated Gibbs posterior following [Bissiri, Holmes & Walker (2016)](https://doi.org/10.1111/rssb.12158) and a cut posterior ([Plummer, 2015](https://doi.org/10.1007/s11222-014-9503-z)). Estimation strategies and stopping rules follow the block EM algorithms of [Govaert & Nadif (2008)](https://doi.org/10.1016/j.csda.2007.09.007) and the `blockcluster` package by [Bhatia et al. (2017)](https://doi.org/10.18637/jss.v076.i09).
 
-- a classification step with multi-start selection that avoids the block
-  cluster collapse of the fuzzy algorithm;
-- initialization and stopping rules in the style of the `blockcluster`
-  package (`bpdq_strategy()`);
-- a Gibbs posterior with an information-matched learning rate and a cut
-  posterior that gives exact independent draws (`bayes_control()`);
-- posterior summaries, credible intervals, effective sample sizes and
-  split R-hat for every block parameter;
-- the co-clustering adjusted Rand index (`cari()`) and data generators
-  for Gaussian and Poisson block data (`rblocknorm()`, `rblockpois()`).
+------------------------------------------------------------------------
+
+## ✅ Why This Package?
+
+-   **No collapse**: A classification step with multi-start selection fixes the Block Cluster Collapse of the fuzzy algorithm, in which all blocks converge to one.
+-   **Flexible distances**: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square block distances, for continuous, heavy-tailed and count data.
+-   **Uncertainty**: The Bayesian version (BBPDQ) gives posterior means, credible intervals, effective sample sizes and split R-hat for every block mean and variance, from exact independent draws.
+-   **Familiar strategies**: Initializations (`emInit`, `cemInit`, `kmeans`, `random`), short and long runs, and stopping rules in the style of the `blockcluster` package.
+-   **Evaluation**: The co-clustering adjusted Rand index (`cari()`) and data generators for Gaussian and Poisson block data (`rblocknorm()`, `rblockpois()`).
+-   **Visualization**: Plots of the reordered data, block distributions, convergence, membership uncertainty and posterior traces.
+
+------------------------------------------------------------------------
 
 ## Installation
 
-Install the development version from GitHub with:
+You can install the development version of `blockclusterPDQ` from GitHub using:
 
 ``` r
-# install.packages("remotes")
-remotes::install_github("kskbhat/blockclusterpdq")
+# Install devtools if needed
+if (!requireNamespace("devtools", quietly = TRUE)) {
+  install.packages("devtools")
+}
+
+# Install from GitHub
+devtools::install_github("kskbhat/blockclusterPDQ", build_vignettes = TRUE)
 ```
 
-## Example
+------------------------------------------------------------------------
+
+## Usage
 
 ``` r
 library(blockclusterPDQ)
@@ -46,46 +54,37 @@ sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
   meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2)
 )
 
-# Block PD clustering with the Gaussian probabilistic distance
-fit <- BPDQ(sim$data, K = 2, L = 3, pdtype = "pd", blockdist = "gaussianpd")
-fit
-#> Block PD clustering (PDBQ, gaussianpd distance, classify): 100 x 60 data, K = 2, L = 3
-#> Objective = 3000   JDF = 867.166   iterations = 4   converged = TRUE
-#> Row cluster counts:     57 43 
-#> Column cluster counts:  12 22 26 
-#> Block centers (data scale):
-#>         [,1]    [,2]    [,3]
-#> [1,]  2.9818 -2.9739  0.0110
-#> [2,] -0.0644  3.0001 -3.0348
+# Block PDQ clustering with the Gaussian distance
+fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussianpd")
 cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
-#> [1] 1
-```
+plot(fit)
 
-``` r
-plot(fit, type = "blockcluster")
-```
-
-<img src="man/figures/README-plot-1.png" width="100%" />
-
-The Bayesian version returns posterior summaries of the block means and
-variances:
-
-``` r
+# Bayesian block PDQ clustering
 bfit <- BPDQ(sim$data, K = 2, L = 3, method = "BBPDQ",
-  bayes = bayes_control(n_iter = 1000, burnin = 200, nchains = 2)
+  bayes = bayes_control(n_iter = 2000, burnin = 500, nchains = 2)
 )
-head(summary(bfit)$posterior)
-#>     parameter        mean         sd        q2.5       q97.5      ess      rhat
-#> 1     mu[1,1]  2.98390315 0.04014909  2.90324862  3.06284564 1490.097 0.9993024
-#> 2 sigma2[1,1]  1.02166884 0.05536596  0.91603207  1.13270939 1582.553 0.9997330
-#> 3     mu[1,2] -2.97355994 0.02756450 -3.02825197 -2.92180204 1498.139 1.0003216
-#> 4 sigma2[1,2]  0.98333378 0.03935965  0.90962412  1.06791082 1467.059 1.0000616
-#> 5     mu[1,3]  0.01039553 0.02694546 -0.04017584  0.06445344 1462.381 0.9992901
-#> 6 sigma2[1,3]  1.06662933 0.03923326  0.99121325  1.14487272 1556.311 0.9994654
+summary(bfit)
+plot(bfit, type = "trace")
 ```
 
-## Learn more
+The package has three vignettes:
 
-See `vignette("intro", package = "blockclusterPDQ")` and the reference
-pages on the [package
-website](https://kskbhat.github.io/blockclusterpdq/).
+- [Getting started](https://kskbhat.github.io/blockclusterPDQ/articles/blockclusterPDQ.html): `vignette("blockclusterPDQ")`
+- [Distances, initialization and stopping rules](https://kskbhat.github.io/blockclusterPDQ/articles/strategies.html): `vignette("strategies", package = "blockclusterPDQ")`
+- [Bayesian block PDQ clustering](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html): `vignette("bayesian", package = "blockclusterPDQ")`
+
+The [package website](https://kskbhat.github.io/blockclusterPDQ/) has two further articles:
+a guide to [plotting BPDQ fits](https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html),
+and a [case study](https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html) clustering fifteen economies and 24 years by GDP growth.
+
+------------------------------------------------------------------------
+
+## Report a Bug or Request a Feature
+
+If you encounter a bug or have an idea for a new feature in the **blockclusterPDQ** package, please let us know by opening an issue on GitHub:
+
+- [Create an issue on GitHub](https://github.com/kskbhat/blockclusterPDQ/issues)
+- For bugs: include a minimal reproducible example, describe the expected vs. actual behavior, and mention your R and package versions
+- For feature requests: clearly describe the proposed feature, its purpose, and how it would benefit users
+
+Your feedback and suggestions are valuable and help improve the package.

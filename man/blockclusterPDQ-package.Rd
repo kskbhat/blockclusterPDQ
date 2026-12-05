@@ -43,9 +43,9 @@ Applications}, 1(1), 1--16.
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://github.com/kskbhat/blockclusterpdq}
-  \item \url{https://kskbhat.github.io/blockclusterpdq/}
-  \item Report bugs at \url{https://github.com/kskbhat/blockclusterpdq/issues}
+  \item \url{https://github.com/kskbhat/blockclusterPDQ}
+  \item \url{https://kskbhat.github.io/blockclusterPDQ/}
+  \item Report bugs at \url{https://github.com/kskbhat/blockclusterPDQ/issues}
 }
 
 }

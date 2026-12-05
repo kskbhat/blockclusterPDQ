@@ -1,0 +1,33 @@
+citHeader("To cite the blockclusterPDQ package in publications use:")
+
+year <- if (!is.null(meta$`Date/Publication`)) {
+  substr(meta$`Date/Publication`, 1, 4)
+} else {
+  format(Sys.Date(), "%Y")
+}
+
+bibentry(
+  bibtype = "Manual",
+  title = paste0("blockclusterPDQ: ", meta$Title),
+  author = person(
+    given = "Shrikrishna", family = "Bhat Kapu",
+    email = "skbhat.in@gmail.com",
+    role = c("aut", "cre", "cph"),
+    comment = c(ORCID = "0009-0000-6180-5783")
+  ),
+  year = year,
+  note = paste("R package version", meta$Version),
+  url = "https://kskbhat.github.io/blockclusterPDQ/"
+)
+
+bibentry(
+  bibtype = "Article",
+  title = "Block probabilistic distance clustering: A unified framework and evaluation",
+  author = c(
+    person(given = "Shrikrishna", family = "Bhat Kapu"),
+    person(given = "C", family = "Kiruthika")
+  ),
+  journal = "Research Square (preprint)",
+  year = "2025",
+  doi = "10.21203/rs.3.rs-6973596/v1"
+)

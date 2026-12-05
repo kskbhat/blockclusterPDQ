@@ -1,0 +1,81 @@
+---
+title: "Case study: GDP growth of fifteen economies"
+output:
+  rmarkdown::html_vignette:
+    toc: true
+bibliography: ../references.bib
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE, comment = "#>",
+  fig.width = 7, fig.height = 4.5, dpi = 96, out.width = "100%"
+)
+```
+
+This article clusters fifteen economies and the years 2000--2023 by their
+annual growth rate of real GDP [World Development Indicators, indicator
+NY.GDP.MKTP.KD.ZG, @WDI; licensed CC BY 4.0]. Row clusters group economies with
+similar growth paths; column clusters group years in which the economies
+moved together.
+
+```{r}
+library(blockclusterPDQ)
+gdp <- read.csv("data/gdp_growth.csv", check.names = FALSE)
+X <- as.matrix(gdp[, as.character(2000:2023)])
+rownames(X) <- gdp$Country
+dim(X)
+range(X)
+```
+
+## Block PDQ with the Gaussian distance
+
+```{r}
+set.seed(1)
+fit <- BPDQ(X, K = 2, L = 3, blockdist = "gaussianpd")
+split(rownames(X), fit$row_mem)
+split(colnames(X), fit$col_mem)
+```
+
+```{r, fig.height = 5}
+plot(fit, type = "blockcluster")
+```
+
+The first row cluster holds the advanced and the other emerging economies;
+the second holds four fast-growing Asian economies and Türkiye. The column
+clusters are ordinary years, expansion and rebound years, and the two global
+crisis years 2009 and 2020.
+
+## Bayesian block PDQ
+
+The Bayesian fit gives credible intervals for the mean growth and its
+variance in each block.
+
+```{r}
+set.seed(1)
+bfit <- BPDQ(X, K = 2, L = 3, method = "BBPDQ",
+  bayes = bayes_control(n_iter = 5000, burnin = 1000, nchains = 2)
+)
+post <- summary(bfit)$posterior
+post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
+```
+
+In the crisis years the first cluster contracted, while the mean growth of
+the fast-growing cluster has a wide interval that includes zero and the
+largest variance of all blocks: these economies reacted to the crises very
+differently.
+
+```{r, fig.height = 5}
+plot(bfit, type = "trace")
+```
+
+The posterior membership probabilities show which assignments are firm.
+
+```{r}
+row_p <- setNames(apply(bfit$row_mem_prob, 1, max), rownames(X))
+col_p <- setNames(apply(bfit$col_mem_prob, 1, max), colnames(X))
+round(head(sort(row_p), 4), 3)
+round(head(sort(col_p), 4), 3)
+```
+
+## References
