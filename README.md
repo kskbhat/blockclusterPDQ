@@ -12,7 +12,7 @@
 -->
 <!-- badges: end -->
 
-An [R](https://www.r-project.org/) package for block probabilistic distance clustering and its Bayesian extension.
+An R package for block probabilistic distance clustering and its Bayesian extension.
 
 Clusters the **rows and the columns** of a data matrix at the same time, so that the matrix is divided into homogeneous blocks. Implements block probabilistic distance (BPD) clustering and its cluster-size adjusted version (BPDQ) by [Bhat Kapu & Kiruthika (2025)](https://doi.org/10.21203/rs.3.rs-6973596/v1), which extend the probabilistic distance clustering of [Ben-Israel & Iyigun (2008)](https://doi.org/10.1007/s00357-008-9002-z) and [Iyigun & Ben-Israel (2008)](https://doi.org/10.1017/S0269964808000351) to two-way data, with the Gaussian and Student-t distances of [Tortora et al. (2020)](https://doi.org/10.1007/s42979-020-0067-z). A Bayesian version for Gaussian blocks uses a calibrated Gibbs posterior following [Bissiri, Holmes & Walker (2016)](https://doi.org/10.1111/rssb.12158) and a cut posterior ([Plummer, 2015](https://doi.org/10.1007/s11222-014-9503-z)). Estimation strategies and stopping rules follow the block EM algorithms of [Govaert & Nadif (2008)](https://doi.org/10.1016/j.csda.2007.09.007) and the `blockcluster` package by [Bhatia et al. (2017)](https://doi.org/10.18637/jss.v076.i09).
 

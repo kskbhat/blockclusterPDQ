@@ -1,9 +1,12 @@
-# Print win-builder and mac-builder check logs for given result URLs.
+# Print win-builder and mac-builder check logs.
+# Run manually from the Actions tab and paste the result URLs from the
+# win-builder emails and the builders workflow log.
 on:
   workflow_dispatch:
-  push:
-    branches: [fix/engine-bayes-strategy]
-    paths: ['.github/workflows/builder-results.yaml']
+    inputs:
+      urls:
+        description: "Space-separated result URLs (win-builder or mac-builder)"
+        required: true
 
 name: builder-results
 
@@ -15,15 +18,20 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Print logs
+        env:
+          URLS: ${{ inputs.urls }}
         run: |
-          M=https://mac.R-project.org/macbuilder/results/1796472783-96e84ef15a9548b7/
-          W=https://win-builder.r-project.org/KcoDeM7GH8gG/
-          M=""
-          echo "################ mac hrefs"
-          grep -oiE "href=[\"'][^\"']+[\"']" mac.html | sort -u
-          echo "################ mac page"
-          sed -e 's/<[^>]*>/ /g' mac.html | grep -v '^\s*$' | grep -iE "status|NOTE|WARN|ERROR|checking|\* DONE|OK$" | tail -150
-          for f in 00check.log 00install.out; do
-            echo "################ win $f"
-            curl -sL --max-time 30 "$W$f"
+          for u in $URLS; do
+            u="${u%/}/"
+            echo "################ $u"
+            case "$u" in
+              *win-builder*)
+                for f in 00check.log 00install.out; do
+                  echo "===== $f"
+                  curl -sL --max-time 30 "$u$f"
+                done ;;
+              *)
+                curl -sL --max-time 30 "$u" | sed -e 's/<[^>]*>/ /g' | grep -v '^\s*$' |
+                  grep -iE "status|NOTE|WARN|ERROR|checking|DONE" | tail -150 ;;
+            esac
           done
