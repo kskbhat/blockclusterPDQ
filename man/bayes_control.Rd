@@ -17,8 +17,7 @@ bayes_control(
   xi = "global",
   sampler = c("cut", "alternating", "mh"),
   inner = 5,
-  keep_memberships = TRUE,
-  mh = NULL
+  keep_memberships = TRUE
 )
 }
 \arguments{
@@ -81,8 +80,6 @@ at a new \eqn{\theta} (samplers \code{"cut"} and \code{"mh"}).}
 
 \item{keep_memberships}{Store thinned membership draws (for credible
 intervals of memberships). Requires memory \code{n*K + d*L} per kept draw.}
-
-\item{mh}{Deprecated; \code{mh = TRUE} is \code{sampler = "mh"}.}
 }
 \value{
 An object of class \code{bbpdq_control}.

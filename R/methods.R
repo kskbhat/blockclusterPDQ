@@ -43,7 +43,6 @@ summary.BPDQ <- function(object, ...) {
   blocks$n_rows <- tabulate(object$row_mem, K)[blocks$row_cluster]
   blocks$n_cols <- tabulate(object$col_mem, L)[blocks$col_cluster]
   for (nm in names(object$params_original)) {
-    if (nm == "mu_kl") next
     blocks[[nm]] <- as.vector(object$params_original[[nm]])
   }
   out <- list(settings = object$settings, blocks = blocks,
