@@ -2,23 +2,21 @@
 % Please edit documentation in R/BPDQ.R
 \name{BPDQ}
 \alias{BPDQ}
-\title{Block Probabilistic Distance Clustering}
+\title{Block probabilistic distance clustering}
 \usage{
 BPDQ(
   X,
   K,
   L,
-  method = c("PDBQ", "PDBQJ", "BBPDQ"),
-  blockdist = c("sqeuclidean", "euclidean", "sqmahalanobis", "mahalanobis", "gaussianpd",
-    "tpd", "chisquare"),
-  pdtype = c("pdq", "pd"),
-  assign = c("classify", "cluster"),
-  strategy = bpdq_strategy(),
-  bayes = bayes_control(),
+  blockdist = c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t", "chisquare"),
+  size_adjust = TRUE,
+  init = c("kmeanspp", "kmeans"),
+  nstart = 10,
+  maxit = 200,
+  tol = 1e-06,
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
-  gamma = 1,
   verbose = FALSE
 )
 }
@@ -29,104 +27,105 @@ BPDQ(
 
 \item{L}{Number of column clusters (at least 2).}
 
-\item{method}{\code{"PDBQ"} (default; stops on the extremal function),
-\code{"PDBQJ"} (stops on the joint distance function) or \code{"BBPDQ"} (Bayesian
-block PDQ with Gaussian probabilistic distance; see \code{\link[=bayes_control]{bayes_control()}}).}
+\item{blockdist}{Block distance between an entry \eqn{x} and a block with
+center \eqn{\mu} (and scale \eqn{\sigma}, degrees of freedom \eqn{\nu}):
+\describe{
+\item{\code{"sqeuclidean"}}{\eqn{(x-\mu)^2} (default).}
+\item{\code{"euclidean"}}{\eqn{|x-\mu|}; the center is the block median.}
+\item{\code{"mahalanobis"}}{\eqn{|x-\mu|/\sigma}.}
+\item{\code{"gaussian"}}{\eqn{(x-\mu)^2/(2\sigma^2)}, the Gaussian
+probabilistic distance of Tortora et al. (2020).}
+\item{\code{"t"}}{\eqn{\frac{\nu+1}{2}\log\{1+(x-\mu)^2/(\nu\sigma^2)\}},
+the Student-t probabilistic distance, with block-specific
+\eqn{\nu}; for heavy-tailed data.}
+\item{\code{"chisquare"}}{\eqn{|x-\mu|/\sqrt{\mu}}, for non-negative
+counts.}
+}}
 
-\item{blockdist}{Block distance: \code{"sqeuclidean"} (default),
-\code{"euclidean"}, \code{"sqmahalanobis"}, \code{"mahalanobis"}, \code{"gaussianpd"}
-(Gaussian probabilistic distance), \code{"tpd"} (Student-t probabilistic
-distance, with block-specific degrees of freedom) or \code{"chisquare"}
-(non-negative count data). \code{method = "BBPDQ"} always uses \code{"gaussianpd"}.}
+\item{size_adjust}{Logical. \code{TRUE} (default) estimates the row and column
+cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD), which is more
+reliable when the blocks overlap heavily.}
 
-\item{pdtype}{\code{"pdq"} (default, cluster sizes estimated) or \code{"pd"} (all
-sizes equal to 1).}
+\item{init}{Starting partitions: \code{"kmeanspp"} (default; k-means++ seeding of
+the rows and of the columns) or \code{"kmeans"} (k-means on the rows and on the
+columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
 
-\item{assign}{\code{"classify"} (default: hard memberships inside the
-iterations, a classification/CEM-type version of the algorithm) or
-\code{"cluster"} (fuzzy memberships throughout, as in the paper). With fuzzy
-memberships the extremal function tends to be minimized by a collapsed
-partition on wide matrices (see \link{blockclusterPDQ-package}); use \code{gamma > 1}
-with \code{"cluster"}. In both cases the returned \code{row_mem_prob} and
-\code{col_mem_prob} are PD membership probabilities.}
+\item{nstart}{Number of starts.}
 
-\item{strategy}{Initialization, multi-start and stopping settings; see
-\code{\link[=bpdq_strategy]{bpdq_strategy()}}.}
+\item{maxit}{Maximum number of iterations of each start.}
 
-\item{bayes}{Settings for \code{method = "BBPDQ"}; see \code{\link[=bayes_control]{bayes_control()}}.}
+\item{tol}{Relative tolerance on the change of the block centers.}
 
-\item{std}{Logical. If \code{TRUE} (default) continuous data are standardized by
-the overall mean and standard deviation of the matrix. A single global
-transformation keeps the block structure intact; column-wise
-standardization would remove the column-cluster mean differences.}
+\item{std}{Logical. If \code{TRUE} (default), continuous data are centered and
+scaled by the overall mean and standard deviation of the matrix before
+fitting; the block parameters are reported on the original scale. One
+global transformation keeps the block structure intact. Not used with
+\code{"chisquare"}.}
 
-\item{row_mem, col_mem}{Starting row (n x K) and column (d x L) membership
-matrices, used when the initialization is \code{"input"}. Supplying them
-without changing the strategy switches the initialization to \code{"input"}.}
+\item{row_mem, col_mem}{Optional starting row and column partitions, as label
+vectors or as membership matrices (one row per object). Both must be given
+together; a single start is then run from them.}
 
-\item{gamma}{Membership sharpening exponent: memberships are
-proportional to \eqn{(q/d)^\gamma}. \code{gamma = 1} (default) is the PD
-principle of the paper; values above 1 make memberships crisper (an
-anti-collapse device for \code{assign = "cluster"}, comparable to lowering the
-fuzzifier of fuzzy c-means).}
-
-\item{verbose}{Print progress.}
+\item{verbose}{Logical; report the progress of each start.}
 }
 \value{
 An object of class \code{"BPDQ"}, a list with
-\item{data}{The (standardized) data matrix used.}
+\item{data}{The data matrix.}
 \item{K, L}{Numbers of row and column clusters.}
-\item{row_mem, col_mem}{Hard row and column labels.}
-\item{row_mem_prob, col_mem_prob}{Row and column membership probabilities
-(posterior means for BBPDQ).}
-\item{row_dist, col_dist}{Marginal row and column distances.}
-\item{rowclust_size, colclust_size}{Row and column cluster sizes.}
-\item{params}{Block parameters on the scale of \code{data} (\code{mu}, and \code{sigma2}
-/ \code{v} where relevant).}
-\item{params_original}{Block parameters on the original data scale.}
-\item{objective, jdf}{Final extremal function and summed JDF.}
-\item{objective_trace}{Extremal function at each iteration of the
-selected run.}
-\item{iterations, converged}{Iterations used and convergence flag.}
-\item{score}{Selection score of the chosen run.}
-\item{history}{Objective and score of every short (xem) and long (XEM) run.}
-\item{bayes}{For BBPDQ: draws (standardized scale), posterior summary
-with ESS and R-hat (\code{posterior}, standardized; \code{posterior_original},
-data scale), membership credible intervals, learning rates and the
-acceptance rate.}
+\item{blockdist, size_adjust}{The settings used.}
+\item{row_mem, col_mem}{Row and column cluster labels.}
+\item{row_prob, col_prob}{Row (n x K) and column (d x L) membership
+probabilities.}
+\item{row_size, col_size}{Row and column cluster sizes.}
+\item{params}{Block parameters on the data scale: \code{mu}, and \code{sigma2} and
+\code{df} where the distance has them (K x L matrices).}
+\item{objective, objective_trace}{Extremal function at the solution and at
+every iteration of the selected start.}
+\item{iterations, converged}{Iterations of the selected start and whether
+it converged.}
+\item{scores}{Selection score of every start.}
 \item{scaling}{Center and scale used by \code{std}.}
-\item{call, settings}{The call and the settings used.}
+\item{call}{The call.}
 }
 \description{
-Simultaneous clustering of the rows and columns of a data matrix by Block
-Probabilistic Distance (BPD) and Block PDQ clustering (Kapu and Kiruthika,
-2025), and its Gibbs-posterior Bayesian extension (BBPDQ).
+Clusters the rows and the columns of a data matrix at the same time by
+block probabilistic distance (BPD) clustering or its cluster-size adjusted
+version (BPDQ).
 }
 \details{
-The algorithm alternates between the row step (marginal row distances, row
-sizes and row memberships; paper eq. 11a, 12b, 12a), the column step
-(eq. 11b, 12d, 12c) and the block parameter step. It is run inside the
-multi-start \code{xem}/\code{XEM} strategy of \code{\link[=bpdq_strategy]{bpdq_strategy()}}.
+In probabilistic distance clustering the probability that an object belongs
+to a cluster is inversely proportional to its distance from the cluster
+(Ben-Israel and Iyigun, 2008), scaled by the cluster size in the PDQ version
+(Iyigun and Ben-Israel, 2008). The block version measures the distance of a
+row to a row cluster through all the blocks of that row cluster, and likewise
+for columns. The algorithm alternates three steps until the partition no
+longer changes:
+\enumerate{
+\item row step: marginal row distances, row cluster sizes and row
+assignments;
+\item column step: the same for the columns;
+\item block step: the block parameters that minimize the within-block
+distances.
+}
+Rows and columns are assigned to their most probable cluster inside the
+iterations. The membership probabilities of every row and column are
+returned at the solution. Several starts are run and the best one is kept:
+by the smallest extremal function for the \code{"sqeuclidean"}, \code{"euclidean"}
+and \code{"chisquare"} distances, and by the classification log-likelihood of a
+Gaussian block model otherwise.
 }
 \examples{
 set.seed(1)
 sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
-                  meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2),
-                  sigmamat = matrix(1, 2, 3))
-fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussianpd",
-            strategy = bpdq_strategy(nbtry = 1, nbxem = 3))
+  meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2)
+)
+fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian")
 fit
 cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
-\donttest{
-bfit <- BPDQ(sim$data, K = 2, L = 3, method = "BBPDQ",
-             strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
-             bayes = bayes_control(n_iter = 600, burnin = 200))
-summary(bfit)
-}
 }
 \references{
-Kapu, S. B. and Kiruthika, C. (2025). Block probabilistic distance
-clustering. Preprint.
+Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
+\emph{Journal of Classification}, 25(1), 5--26.
 
 Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 adjusted for cluster size. \emph{Probability in the Engineering and
@@ -135,8 +134,8 @@ Informational Sciences}, 22(4), 603--621.
 Tortora, C., McNicholas, P. D. and Palumbo, F. (2020). A probabilistic
 distance clustering algorithm using Gaussian and Student-t multivariate
 density distributions. \emph{SN Computer Science}, 1, 65.
-
-Bhatia, P. S., Iovleff, S. and Govaert, G. (2017). blockcluster: An R
-package for model-based co-clustering. \emph{Journal of Statistical
-Software}, 76(9), 1--24.
+}
+\seealso{
+\code{\link[=BBPDQ]{BBPDQ()}} for the Bayesian version, \code{\link[=cari]{cari()}} to compare
+partitions.
 }

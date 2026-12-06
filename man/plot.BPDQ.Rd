@@ -2,39 +2,38 @@
 % Please edit documentation in R/methods.R
 \name{plot.BPDQ}
 \alias{plot.BPDQ}
-\title{Plot a BPDQ fit}
+\title{Plot a block clustering}
 \usage{
 \method{plot}{BPDQ}(
   x,
-  type = c("blockcluster", "distribution", "convergence", "trace", "uncertainty"),
-  dec = 4,
-  asp = FALSE,
+  type = c("blocks", "distribution", "convergence", "uncertainty", "trace"),
   grayscale = TRUE,
+  digits = 2,
   ...
 )
 }
 \arguments{
-\item{x}{An object of class \code{"BPDQ"}.}
+\item{x}{An object of class \code{"BPDQ"} or \code{"BBPDQ"}.}
 
-\item{type}{\code{"blockcluster"} (original and reordered data),
-\code{"distribution"} (histograms of every block), \code{"convergence"}
-(extremal function by iteration), \code{"trace"} (MCMC traces of block means
-and variances, BBPDQ only) or \code{"uncertainty"} (histograms of
-1 - max membership probability for rows and columns).}
+\item{type}{\code{"blocks"} (the data before and after reordering by cluster),
+\code{"distribution"} (a histogram of every block), \code{"convergence"} (extremal
+function by iteration), \code{"uncertainty"} (histograms of one minus the
+largest membership probability of the rows and columns) or \code{"trace"}
+(posterior draws of the block means and variances, \code{\link[=BBPDQ]{BBPDQ()}} only).}
 
-\item{dec}{Number of decimals of the block center in the distribution plot.}
+\item{grayscale}{Logical; gray (default) or color scale in the \code{"blocks"}
+plot.}
 
-\item{asp}{Logical; keep the aspect ratio of the data in the image plot.}
+\item{digits}{Number of decimals of the block center in the
+\code{"distribution"} plot.}
 
-\item{grayscale}{Logical; gray (default) or color scale for the image plot.}
-
-\item{...}{Further graphical arguments.}
+\item{...}{Further graphical arguments for the \code{"convergence"} plot.}
 }
 \value{
 Called for its side effect; returns \code{x} invisibly.
 }
 \description{
-Plot a BPDQ fit
+Plot a block clustering
 }
 \examples{
 set.seed(1)
@@ -42,6 +41,6 @@ sim <- rblocknorm(60, 30, c(0.5, 0.5), c(0.3, 0.3, 0.4),
   meanmat = matrix(c(-2, 2, 0, 0, 2, -2), nrow = 2)
 )
 fit <- BPDQ(sim$data, K = 2, L = 3)
-plot(fit, type = "blockcluster")
+plot(fit)
 plot(fit, type = "distribution")
 }

@@ -2,23 +2,24 @@
 % Please edit documentation in R/methods.R
 \name{summary.BPDQ}
 \alias{summary.BPDQ}
-\title{Summarize a BPDQ fit}
+\title{Summarize a block clustering}
 \usage{
 \method{summary}{BPDQ}(object, ...)
 }
 \arguments{
-\item{object}{An object of class \code{"BPDQ"}.}
+\item{object}{An object of class \code{"BPDQ"} or \code{"BBPDQ"}.}
 
 \item{...}{Unused.}
 }
 \value{
-An object of class \code{summary.BPDQ} with cluster sizes, block
-parameters, run history and, for BBPDQ, the posterior summary (mean, sd,
-95\% credible interval, effective sample size and R-hat for every block
-mean and variance).
+An object of class \code{"summary.BPDQ"}: a list with the settings, a
+table of the blocks (numbers of rows and columns and the block
+parameters), the membership uncertainty of every row and column
+(one minus the largest membership probability) and, for \code{\link[=BBPDQ]{BBPDQ()}}, the
+posterior summary.
 }
 \description{
-Summarize a BPDQ fit
+Summarize a block clustering
 }
 \examples{
 set.seed(1)

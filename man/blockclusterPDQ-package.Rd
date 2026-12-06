@@ -6,39 +6,18 @@
 \alias{blockclusterPDQ-package}
 \title{blockclusterPDQ: Block Probabilistic Distance Clustering}
 \description{
-Simultaneous row and column clustering by block probabilistic distance
-(PD) and PDQ clustering, and a Gibbs-posterior Bayesian extension.
+Simultaneous clustering of the rows and columns of a data matrix by block
+probabilistic distance clustering, with a Bayesian version for Gaussian
+blocks.
 }
 \details{
-Main functions:
 \itemize{
-\item \code{\link[=BPDQ]{BPDQ()}} fits BPD/BPDQ (\code{method = "PDBQ"} or \code{"PDBQJ"}) and
-Bayesian BPDQ (\code{method = "BBPDQ"}).
-\item \code{\link[=bpdq_strategy]{bpdq_strategy()}} sets initialization, multi-start (xem/XEM) and
-stopping rules.
-\item \code{\link[=bayes_control]{bayes_control()}} sets priors, learning rate and sampler for BBPDQ.
-\item \code{\link[=cari]{cari()}} computes the co-clustering adjusted Rand index.
-\item \code{\link[=rblocknorm]{rblocknorm()}}, \code{\link[=rblockpois]{rblockpois()}} simulate Gaussian and Poisson block
-data.
+\item \code{\link[=BPDQ]{BPDQ()}} fits block PD and PDQ clustering with six block distances.
+\item \code{\link[=BBPDQ]{BBPDQ()}} fits the Bayesian version for Gaussian blocks.
+\item \code{\link[=cari]{cari()}} compares two block partitions.
+\item \code{\link[=rblocknorm]{rblocknorm()}} and \code{\link[=rblockpois]{rblockpois()}} simulate Gaussian and Poisson
+block data.
 }
-}
-\section{Block collapse}{
-
-With fuzzy memberships following the PD principle exactly (\code{gamma = 1},
-\code{assign = "cluster"}), the extremal function is minimized by a partition in
-which all block centers coincide once the algorithm runs to convergence on
-matrices with many columns (the high-dimensional fuzzy c-means effect of
-Winkler, Klawonn and Kruse, 2011). The default therefore uses hard
-memberships inside the iterations (\code{assign = "classify"}, a CEM-type
-version) and returns PD membership probabilities at the solution.
-\code{assign = "cluster"} reproduces the original fuzzy algorithm; with it,
-\code{gamma > 1} sharpens memberships and reduces the collapse.
-}
-
-\references{
-Winkler, R., Klawonn, F. and Kruse, R. (2011). Fuzzy c-means in high
-dimensional spaces. \emph{International Journal of Fuzzy System
-Applications}, 1(1), 1--16.
 }
 \seealso{
 Useful links:
