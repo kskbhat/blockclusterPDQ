@@ -135,7 +135,7 @@ plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence",
   graphics::layout(matrix(1:3, nrow = 1), widths = c(6, 6, 1))
   img <- function(m, main) {
     graphics::par(mar = c(1, 1, 2, 1))
-    graphics::image(t(m[nrow(m):1, , drop = FALSE]), col = cols, zlim = zlim, axes = FALSE)
+    graphics::image(t(m[rev(seq_len(nrow(m))), , drop = FALSE]), col = cols, zlim = zlim, axes = FALSE)
     graphics::title(main)
   }
   img(data, "Original data")
