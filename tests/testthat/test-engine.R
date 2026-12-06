@@ -52,10 +52,3 @@ test_that("membership probabilities follow q / d", {
   expect_equal(rowSums(p), c(1, 1))
   expect_equal(p[1, 1] / p[1, 2], (q[1] / dist[1, 1]) / (q[2] / dist[1, 2]))
 })
-
-test_that("block parameters minimize the within-block distance", {
-  x <- c(1, 2, 3, 10)
-  m <- blockclusterPDQ:::.chisq_center(x)
-  f <- function(m) sum(abs(x - m)) / sqrt(m)
-  expect_lte(f(m), min(vapply(seq(0.1, 10, by = 0.01), f, 1)) + 1e-6)
-})

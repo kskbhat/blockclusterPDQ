@@ -107,14 +107,7 @@
   sample(rep_len(seq_len(G), m))
 }
 
-.start_labels <- function(X, K, L, init, blockdist = "sqeuclidean") {
-  if (blockdist == "nominal") {
-    # category labels have no order: seed on one-hot indicators
-    m <- max(X)
-    R <- do.call(cbind, lapply(seq_len(m), function(cc) (X == cc) * 1))
-    C <- do.call(cbind, lapply(seq_len(m), function(cc) t(X == cc) * 1))
-    return(list(z = .seed_labels(R, K), w = .seed_labels(C, L)))
-  }
+.start_labels <- function(X, K, L, init) {
   if (init == "kmeans") {
     z <- stats::kmeans(X, K, iter.max = 50)$cluster
     w <- stats::kmeans(t(X), L, iter.max = 50)$cluster
@@ -162,7 +155,7 @@
 
 .score <- function(X, fit, K, L, blockdist, vfl) {
   if (.has_empty(fit, K, L)) return(-Inf)
-  if (blockdist %in% c("sqeuclidean", "euclidean", "chisquare", "nominal", "ordinal")) {
+  if (blockdist %in% c("sqeuclidean", "euclidean")) {
     -fit$objective
   } else {
     .class_loglik(X, fit, K, L, blockdist, vfl)
@@ -184,7 +177,7 @@
   best_score <- -Inf
   scores <- numeric(0)
   for (s in seq_len(max_draws)) {
-    lab <- if (is.null(z0)) .start_labels(X, K, L, init, blockdist) else list(z = z0, w = w0)
+    lab <- if (is.null(z0)) .start_labels(X, K, L, init) else list(z = z0, w = w0)
     fit <- .run(X, lab$z, lab$w, K, L, blockdist, FALSE, maxit, tol, vfl)
     if (size_adjust) {
       stage1 <- fit

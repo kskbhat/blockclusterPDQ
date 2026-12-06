@@ -64,8 +64,6 @@ reference:
   - title: Simulating block data
     contents:
       - rblocknorm
-      - rblockpois
-      - rblockcat
       - rblockbinom
   - title: Package
     contents:

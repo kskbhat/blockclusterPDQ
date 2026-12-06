@@ -64,7 +64,7 @@ columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
 scaled by the overall mean and standard deviation of the matrix before
 fitting; the block parameters are reported on the original scale. One
 global transformation keeps the block structure intact. Not used with
-\code{"chisquare"}, \code{"nominal"}, \code{"ordinal"} and \code{"binomial"}.}
+\code{"binomial"}.}
 
 \item{row_mem, col_mem}{Optional starting row and column partitions, as label
 vectors or as membership matrices (one row per object). Both must be given

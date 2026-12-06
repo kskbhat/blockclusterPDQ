@@ -21,10 +21,10 @@ Clusters the **rows and the columns** of a data matrix at the same time, so that
 ## ✅ Why This Package?
 
 -   **Two functions**: `BPDQ()` clusters the rows and columns; `BBPDQ()` adds posterior distributions of the block means and variances.
--   **Six block distances**: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square, for continuous, heavy-tailed and count data.
+-   **Six block distances**: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and binomial, for continuous, heavy-tailed and ordered categorical data.
 -   **Stable and fast**: Rows and columns are assigned to their most probable cluster inside the iterations, several starts are compared, and every computation works block by block, so large matrices fit in seconds.
 -   **Uncertainty**: `BBPDQ()` gives posterior means, credible intervals and assignment probabilities from exact independent draws.
--   **Evaluation**: The co-clustering adjusted Rand index (`cari()`) and simulators for Gaussian and Poisson block data (`rblocknorm()`, `rblockpois()`).
+-   **Evaluation**: The co-clustering adjusted Rand index (`cari()`) and simulators for Gaussian and binomial block data (`rblocknorm()`, `rblockbinom()`).
 -   **Visualization**: Plots of the reordered data, block distributions, convergence, membership uncertainty and posterior draws.
 
 ------------------------------------------------------------------------

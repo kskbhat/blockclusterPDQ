@@ -9,12 +9,12 @@
 .tiny <- 1e-10
 
 .distances <- c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t",
-                "chisquare", "nominal", "ordinal", "binomial")
+                "binomial")
 
 # Distances for category codes 1, ..., m. For these, block (k, l) keeps a
 # table tab[k, l, c] = d_kl(c) of its distance to every category c, and the
 # distance of an entry is a lookup in that table.
-.categorical <- c("nominal", "ordinal", "binomial")
+.categorical <- "binomial"
 
 .var_floor <- function(X) max(1e-6 * stats::var(as.vector(X)), 1e-8)
 
@@ -35,8 +35,7 @@
     # log of the density at its mode over the density at x
     gaussian    = 0.5 * (x - mu)^2 / theta$sigma2[k, l],
     t           = 0.5 * (theta$df[k, l] + 1) *
-      log1p((x - mu)^2 / (theta$df[k, l] * theta$sigma2[k, l])),
-    chisquare   = abs(x - mu) / sqrt(mu)
+      log1p((x - mu)^2 / (theta$df[k, l] * theta$sigma2[k, l]))
   )
   out[out < .tiny] <- .tiny
   out
@@ -101,12 +100,10 @@
   theta <- list(mu = mu)
   if (blockdist %in% c("mahalanobis", "gaussian", "t")) theta$sigma2 <- s2
   if (blockdist == "t") theta$df <- matrix(20, K, L)
-  if (blockdist == "chisquare") theta$mu <- pmax(mu, 1e-6)
   if (blockdist %in% .categorical) {
     m <- max(X)
     theta$ncat <- m
     theta$tab <- array(1, c(K, L, m))
-    if (blockdist == "ordinal") theta$cumprob <- array(0, c(K, L, m - 1))
     if (blockdist == "binomial") theta$prob <- matrix(0.5, K, L)
   }
   theta
@@ -142,21 +139,6 @@
         new$sigma2[k, l] <- p[2]
         new$df[k, l] <- p[3]
       },
-      chisquare = {
-        new$mu[k, l] <- .chisq_center(x)
-      },
-      nominal = {
-        p <- .cat_freq(x, theta$ncat)
-        new$mu[k, l] <- which.max(p)
-        new$tab[k, l, ] <- as.numeric(seq_len(theta$ncat) != which.max(p))
-      },
-      ordinal = {
-        p <- .cat_freq(x, theta$ncat)
-        Fh <- cumsum(p)[-theta$ncat]
-        new$cumprob[k, l, ] <- Fh
-        new$mu[k, l] <- sum(seq_len(theta$ncat) * p)
-        new$tab[k, l, ] <- .rps(Fh, theta$ncat)
-      },
       binomial = {
         pr <- min(max((mean(x) - 1) / (theta$ncat - 1), 1e-6), 1 - 1e-6)
         new$prob[k, l] <- pr
@@ -166,17 +148,6 @@
     )
   }
   new
-}
-
-# Category proportions of the entries x over the codes 1, ..., m.
-.cat_freq <- function(x, m) tabulate(x, m) / length(x)
-
-# Cumulative (ranked probability) distance of every category c to a block with
-# cumulative proportions Fh = P(x <= h), h = 1, ..., m - 1:
-# d(c) = sum_h (1[c <= h] - Fh)^2 / (m - 1).
-.rps <- function(Fh, m) {
-  vapply(seq_len(m), function(cc) sum((as.numeric(cc <= seq_len(m - 1)) - Fh)^2),
-         numeric(1)) / (m - 1)
 }
 
 # Student-t block parameters (Tortora et al., 2020), by an ECME step: EM
@@ -202,11 +173,4 @@
   }
   df <- exp(stats::optimize(loglik, log(c(0.5, 200)), maximum = TRUE, tol = 1e-4)$maximum)
   c(mu, s2, df)
-}
-
-# Center minimizing sum |x - m| / sqrt(m) over m > 0.
-.chisq_center <- function(x) {
-  hi <- max(x)
-  if (hi <= 0) return(1e-6)
-  stats::optimize(function(m) sum(abs(x - m)) / sqrt(m), c(1e-6, hi), tol = 1e-10)$minimum
 }

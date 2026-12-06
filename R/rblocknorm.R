@@ -31,67 +31,6 @@ rblocknorm <- function(row, col, row.size, col.size, meanmat, sigmamat = NULL) {
             class = "rblocknorm")
 }
 
-#' Generate random Poisson block data
-#'
-#' @inheritParams rblocknorm
-#' @param lambdamat K x L matrix of block Poisson rates.
-#' @return An object of class `rblockpois`: a list with `data`, `rowclass`
-#'   and `colclass`.
-#' @export
-#' @examples
-#' sim <- rblockpois(100, 100, c(0.4, 0.6), c(0.5, 0.5), matrix(c(1, 3, 2, 4), 2))
-#' dim(sim$data)
-rblockpois <- function(row, col, row.size, col.size, lambdamat) {
-  lambdamat <- as.matrix(lambdamat)
-  .check_block_dims(row.size, col.size, lambdamat, lambdamat)
-  rowclass <- sample.int(length(row.size), row, replace = TRUE, prob = row.size)
-  colclass <- sample.int(length(col.size), col, replace = TRUE, prob = col.size)
-  data <- matrix(stats::rpois(row * col, lambdamat[rowclass, colclass, drop = FALSE]), row, col)
-  structure(list(data = data, rowclass = rowclass, colclass = colclass),
-            class = "rblockpois")
-}
-
-#' Generate random categorical block data
-#'
-#' Simulates a matrix of category codes \eqn{1, \ldots, m} whose entries are
-#' independent draws from the category distribution of their (row cluster,
-#' column cluster) block. Use it for nominal or ordinal (Likert-type) data.
-#'
-#' @inheritParams rblocknorm
-#' @param probs Array of block category probabilities with dimensions
-#'   K x L x m: `probs[k, l, ]` is the distribution of the categories in
-#'   block (k, l).
-#' @return An object of class `rblockcat`: a list with `data` (codes 1 to m),
-#'   `rowclass` and `colclass`.
-#' @export
-#' @examples
-#' probs <- array(0, c(2, 2, 5))
-#' probs[1, 1, ] <- c(0.6, 0.3, 0.1, 0, 0)
-#' probs[1, 2, ] <- c(0, 0.1, 0.3, 0.6, 0)
-#' probs[2, 1, ] <- c(0, 0, 0.2, 0.3, 0.5)
-#' probs[2, 2, ] <- c(0.2, 0.2, 0.2, 0.2, 0.2)
-#' sim <- rblockcat(100, 40, c(0.5, 0.5), c(0.5, 0.5), probs)
-#' table(sim$data)
-rblockcat <- function(row, col, row.size, col.size, probs) {
-  if (length(dim(probs)) != 3) stop("probs must be a K x L x m array.")
-  K <- dim(probs)[1]
-  L <- dim(probs)[2]
-  m <- dim(probs)[3]
-  .check_block_dims(row.size, col.size, matrix(0, K, L), matrix(0, K, L))
-  if (any(probs < 0)) stop("probs must be non-negative.")
-  rowclass <- sample.int(K, row, replace = TRUE, prob = row.size)
-  colclass <- sample.int(L, col, replace = TRUE, prob = col.size)
-  data <- matrix(0L, row, col)
-  for (k in seq_len(K)) for (l in seq_len(L)) {
-    i <- which(rowclass == k)
-    j <- which(colclass == l)
-    if (!length(i) || !length(j)) next
-    data[i, j] <- sample.int(m, length(i) * length(j), replace = TRUE, prob = probs[k, l, ])
-  }
-  structure(list(data = data, rowclass = rowclass, colclass = colclass),
-            class = "rblockcat")
-}
-
 #' Generate random binomial block data
 #'
 #' Simulates a matrix of ordered category codes \eqn{1, \ldots, m}: the entry
@@ -125,7 +64,7 @@ rblockbinom <- function(row, col, row.size, col.size, probmat, m) {
 }
 
 #' @rdname rblocknorm
-#' @param x An object from `rblocknorm()` or `rblockpois()`.
+#' @param x An object from `rblocknorm()`.
 #' @param ... Unused.
 #' @export
 print.rblocknorm <- function(x, ...) {
@@ -134,16 +73,6 @@ print.rblocknorm <- function(x, ...) {
   cat("Column cluster counts: ", tabulate(x$colclass), "\n")
   invisible(x)
 }
-
-#' @rdname rblockpois
-#' @export
-print.rblockpois <- print.rblocknorm
-
-#' @rdname rblockcat
-#' @param x An object from `rblockcat()`.
-#' @param ... Unused.
-#' @export
-print.rblockcat <- print.rblocknorm
 
 #' @rdname rblockbinom
 #' @param x An object from `rblockbinom()`.

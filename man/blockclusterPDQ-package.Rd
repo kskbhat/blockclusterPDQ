@@ -15,8 +15,8 @@ blocks.
 \item \code{\link[=BPDQ]{BPDQ()}} fits block PD and PDQ clustering with six block distances.
 \item \code{\link[=BBPDQ]{BBPDQ()}} fits the Bayesian version for Gaussian blocks.
 \item \code{\link[=cari]{cari()}} compares two block partitions.
-\item \code{\link[=rblocknorm]{rblocknorm()}} and \code{\link[=rblockpois]{rblockpois()}} simulate Gaussian and Poisson
-block data.
+\item \code{\link[=rblocknorm]{rblocknorm()}} and \code{\link[=rblockbinom]{rblockbinom()}} simulate Gaussian and
+binomial block data.
 }
 }
 \seealso{

@@ -43,9 +43,6 @@ probabilities are returned at the end.
 | `"mahalanobis"` | $\lvert x-\mu\rvert/\sigma$                     | blocks with different spreads |
 | `"gaussian"`    | $(x-\mu)^2/(2\sigma^2)$ [@Tortora2020]          | Gaussian blocks with different variances |
 | `"t"`           | $\tfrac{\nu+1}{2}\log\{1+(x-\mu)^2/(\nu\sigma^2)\}$ [@Tortora2020] | heavy-tailed data |
-| `"chisquare"`   | $\lvert x-\mu\rvert/\sqrt{\mu}$                 | non-negative counts |
-| `"nominal"`     | $1(x \ne c)$ (center = block mode)              | unordered categories |
-| `"ordinal"`     | $\sum_{h=1}^{m-1}\{1(x\le h)-F(h)\}^2/(m-1)$     | ordered categories (Likert scales) |
 | `"binomial"`    | $-\log P(x-1)$, $x-1\sim\mathrm{Bin}(m-1,\pi)$  | ordered categories, one peak per block |
 
 In the next example, column clusters 1 and 3 have the same block means and
@@ -106,61 +103,41 @@ c(
 )
 ```
 
-## Categorical data
+## Ordered categorical data
 
-For nominal and ordinal data, `X` holds category codes $1, \ldots, m$ or
-factors with common levels; `std` is not used. The three distances summarize
-a block differently:
-
-- `"nominal"` keeps the most frequent category $c$ of the block and counts
-  mismatches. The order of the categories plays no part.
-- `"ordinal"` keeps the cumulative proportions $F(h)$ of the block, the share
-  of its entries at or below category $h$. Setting the derivative of
-  $\sum \{1(x\le h)-F(h)\}^2$ to zero gives $F(h)$ as the block
-  proportion at or below $h$, so the update is closed form. When a block
-  holds a single category $c$, the distance is $\lvert x-c\rvert/(m-1)$.
-- `"binomial"` models the codes of a block as $1 + \mathrm{Bin}(m-1, \pi)$.
-  The estimate of $\pi$ is the block mean code minus 1, divided by $m-1$.
-
-`rblockcat()` simulates blocks with any category distribution and
-`rblockbinom()` binomial blocks.
+For ordered categories, such as Likert answers, `X` holds category codes
+$1, \ldots, m$ or factors with common levels; `std` is not used. The
+`"binomial"` distance models the codes of a block as $1 + \mathrm{Bin}(m-1,
+\pi)$, and the distance of an entry is $-\log P(x-1)$. The estimate of
+$\pi$ is the block mean code minus 1, divided by $m-1$. `rblockbinom()`
+simulates such data.
 
 ```{r}
 set.seed(4)
-probs <- array(0, c(2, 2, 5))
-probs[1, 1, ] <- c(0.5, 0.3, 0.15, 0.05, 0)
-probs[1, 2, ] <- c(0, 0.05, 0.15, 0.3, 0.5)
-probs[2, 1, ] <- c(0.05, 0.15, 0.6, 0.15, 0.05)
-probs[2, 2, ] <- c(0.4, 0.1, 0, 0.1, 0.4)
-likert <- rblockcat(120, 40, c(0.5, 0.5), c(0.5, 0.5), probs)
-sapply(c("nominal", "ordinal", "binomial"), function(b) {
-  fit <- BPDQ(likert$data, K = 2, L = 2, blockdist = b)
-  cari(likert$rowclass, likert$colclass, fit$row_mem, fit$col_mem)
-})
+likert <- rblockbinom(120, 40, c(0.5, 0.5), c(0.5, 0.5),
+  probmat = matrix(c(0.2, 0.6, 0.8, 0.4), 2), m = 5
+)
+fit <- BPDQ(likert$data, K = 2, L = 2, blockdist = "binomial")
+cari(likert$rowclass, likert$colclass, fit$row_mem, fit$col_mem)
+round(fit$params$prob, 2)
 ```
 
-Block (2, 2) above is polarized: most answers are at the two ends of the
-scale, with the same mean as block (2, 1). The other blocks separate the
-clusters here, so all three distances recover them, but a binomial block
-cannot have two peaks: it describes block (2, 2) as centered on the middle
-category. The cumulative distance keeps the whole distribution of the
-categories.
-
 ```{r, fig.height = 4}
-fit <- BPDQ(likert$data, K = 2, L = 2, blockdist = "ordinal")
 plot(fit, type = "distribution")
 ```
 
-The categorical distances are bounded, so the size update of BPDQ can let one
-cluster absorb the others. When it empties a cluster, the equal-size (BPD)
-solution of that start is kept, and the fit reports `size_adjust = FALSE`.
+A binomial block has a single peak, so it does not suit polarized blocks in
+which most answers sit at the two ends of the scale. The distance is also
+bounded, so the size update of BPDQ can let one cluster absorb the others.
+When it empties a cluster, the equal-size (BPD) solution of that start is
+kept, and the fit reports `size_adjust = FALSE`.
 
 ## Starts and stopping
 
 Each fit runs `nstart` starts (10 by default) and keeps the best one: the one
-with the smallest extremal function for the `"sqeuclidean"`, `"euclidean"`,
-`"chisquare"`, `"nominal"` and `"ordinal"` distances, and the one with the
-largest classification log-likelihood otherwise. A start that leaves a row or column cluster empty is
+with the smallest extremal function for the `"sqeuclidean"` and
+`"euclidean"` distances, and the one with the largest classification
+log-likelihood otherwise. A start that leaves a row or column cluster empty is
 discarded and drawn again. Every start is first run with equal cluster sizes
 and, under BPDQ, then continued with the size update.
 
