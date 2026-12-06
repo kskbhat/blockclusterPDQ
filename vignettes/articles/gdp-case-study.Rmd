@@ -32,13 +32,13 @@ range(X)
 
 ```{r}
 set.seed(1)
-fit <- BPDQ(X, K = 2, L = 3, blockdist = "gaussianpd")
+fit <- BPDQ(X, K = 2, L = 3, blockdist = "gaussian")
 split(rownames(X), fit$row_mem)
 split(colnames(X), fit$col_mem)
 ```
 
 ```{r, fig.height = 5}
-plot(fit, type = "blockcluster")
+plot(fit)
 ```
 
 The first row cluster holds the advanced and the other emerging economies;
@@ -53,9 +53,7 @@ variance in each block.
 
 ```{r}
 set.seed(1)
-bfit <- BPDQ(X, K = 2, L = 3, method = "BBPDQ",
-  bayes = bayes_control(n_iter = 5000, burnin = 1000, nchains = 2)
-)
+bfit <- BBPDQ(X, K = 2, L = 3, ndraws = 5000)
 post <- summary(bfit)$posterior
 post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
 ```
@@ -72,8 +70,8 @@ plot(bfit, type = "trace")
 The posterior membership probabilities show which assignments are firm.
 
 ```{r}
-row_p <- setNames(apply(bfit$row_mem_prob, 1, max), rownames(X))
-col_p <- setNames(apply(bfit$col_mem_prob, 1, max), colnames(X))
+row_p <- setNames(apply(bfit$row_prob, 1, max), rownames(X))
+col_p <- setNames(apply(bfit$col_prob, 1, max), colnames(X))
 round(head(sort(row_p), 4), 3)
 round(head(sort(col_p), 4), 3)
 ```

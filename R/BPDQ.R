@@ -1,78 +1,87 @@
-#' Block Probabilistic Distance Clustering
+#' Block probabilistic distance clustering
 #'
-#' Simultaneous clustering of the rows and columns of a data matrix by Block
-#' Probabilistic Distance (BPD) and Block PDQ clustering (Kapu and Kiruthika,
-#' 2025), and its Gibbs-posterior Bayesian extension (BBPDQ).
+#' Clusters the rows and the columns of a data matrix at the same time by
+#' block probabilistic distance (BPD) clustering or its cluster-size adjusted
+#' version (BPDQ).
 #'
-#' The algorithm alternates between the row step (marginal row distances, row
-#' sizes and row memberships; paper eq. 11a, 12b, 12a), the column step
-#' (eq. 11b, 12d, 12c) and the block parameter step. It is run inside the
-#' multi-start `xem`/`XEM` strategy of [bpdq_strategy()].
+#' In probabilistic distance clustering the probability that an object belongs
+#' to a cluster is inversely proportional to its distance from the cluster
+#' (Ben-Israel and Iyigun, 2008), scaled by the cluster size in the PDQ version
+#' (Iyigun and Ben-Israel, 2008). The block version measures the distance of a
+#' row to a row cluster through all the blocks of that row cluster, and likewise
+#' for columns. The algorithm alternates three steps until the partition no
+#' longer changes:
+#' \enumerate{
+#'   \item row step: marginal row distances, row cluster sizes and row
+#'     assignments;
+#'   \item column step: the same for the columns;
+#'   \item block step: the block parameters that minimize the within-block
+#'     distances.
+#' }
+#' Rows and columns are assigned to their most probable cluster inside the
+#' iterations. The membership probabilities of every row and column are
+#' returned at the solution. Several starts are run and the best one is kept:
+#' by the smallest extremal function for the `"sqeuclidean"`, `"euclidean"`
+#' and `"chisquare"` distances, and by the classification log-likelihood of a
+#' Gaussian block model otherwise.
 #'
 #' @param X Numeric data matrix, or an object coercible with [as.matrix()].
 #' @param K Number of row clusters (at least 2).
 #' @param L Number of column clusters (at least 2).
-#' @param method `"PDBQ"` (default; stops on the extremal function),
-#'   `"PDBQJ"` (stops on the joint distance function) or `"BBPDQ"` (Bayesian
-#'   block PDQ with Gaussian probabilistic distance; see [bayes_control()]).
-#' @param blockdist Block distance: `"sqeuclidean"` (default),
-#'   `"euclidean"`, `"sqmahalanobis"`, `"mahalanobis"`, `"gaussianpd"`
-#'   (Gaussian probabilistic distance), `"tpd"` (Student-t probabilistic
-#'   distance, with block-specific degrees of freedom) or `"chisquare"`
-#'   (non-negative count data). `method = "BBPDQ"` always uses `"gaussianpd"`.
-#' @param pdtype `"pdq"` (default, cluster sizes estimated) or `"pd"` (all
-#'   sizes equal to 1).
-#' @param assign `"classify"` (default: hard memberships inside the
-#'   iterations, a classification/CEM-type version of the algorithm) or
-#'   `"cluster"` (fuzzy memberships throughout, as in the paper). With fuzzy
-#'   memberships the extremal function tends to be minimized by a collapsed
-#'   partition on wide matrices (see [blockclusterPDQ-package]); use `gamma > 1`
-#'   with `"cluster"`. In both cases the returned `row_mem_prob` and
-#'   `col_mem_prob` are PD membership probabilities.
-#' @param strategy Initialization, multi-start and stopping settings; see
-#'   [bpdq_strategy()].
-#' @param bayes Settings for `method = "BBPDQ"`; see [bayes_control()].
-#' @param std Logical. If `TRUE` (default) continuous data are standardized by
-#'   the overall mean and standard deviation of the matrix. A single global
-#'   transformation keeps the block structure intact; column-wise
-#'   standardization would remove the column-cluster mean differences.
-#' @param row_mem,col_mem Starting row (n x K) and column (d x L) membership
-#'   matrices, used when the initialization is `"input"`. Supplying them
-#'   without changing the strategy switches the initialization to `"input"`.
-#' @param gamma Membership sharpening exponent: memberships are
-#'   proportional to \eqn{(q/d)^\gamma}. `gamma = 1` (default) is the PD
-#'   principle of the paper; values above 1 make memberships crisper (an
-#'   anti-collapse device for `assign = "cluster"`, comparable to lowering the
-#'   fuzzifier of fuzzy c-means).
-#' @param verbose Print progress.
+#' @param blockdist Block distance between an entry \eqn{x} and a block with
+#'   center \eqn{\mu} (and scale \eqn{\sigma}, degrees of freedom \eqn{\nu}):
+#'   \describe{
+#'     \item{`"sqeuclidean"`}{\eqn{(x-\mu)^2} (default).}
+#'     \item{`"euclidean"`}{\eqn{|x-\mu|}; the center is the block median.}
+#'     \item{`"mahalanobis"`}{\eqn{|x-\mu|/\sigma}.}
+#'     \item{`"gaussian"`}{\eqn{(x-\mu)^2/(2\sigma^2)}, the Gaussian
+#'       probabilistic distance of Tortora et al. (2020).}
+#'     \item{`"t"`}{\eqn{\frac{\nu+1}{2}\log\{1+(x-\mu)^2/(\nu\sigma^2)\}},
+#'       the Student-t probabilistic distance, with block-specific
+#'       \eqn{\nu}; for heavy-tailed data.}
+#'     \item{`"chisquare"`}{\eqn{|x-\mu|/\sqrt{\mu}}, for non-negative
+#'       counts.}
+#'   }
+#' @param size_adjust Logical. `TRUE` (default) estimates the row and column
+#'   cluster sizes (BPDQ); `FALSE` keeps them equal (BPD), which is more
+#'   reliable when the blocks overlap heavily.
+#' @param init Starting partitions: `"kmeanspp"` (default; k-means++ seeding of
+#'   the rows and of the columns) or `"kmeans"` (k-means on the rows and on the
+#'   columns). Ignored when `row_mem` and `col_mem` are given.
+#' @param nstart Number of starts.
+#' @param maxit Maximum number of iterations of each start.
+#' @param tol Relative tolerance on the change of the block centers.
+#' @param std Logical. If `TRUE` (default), continuous data are centered and
+#'   scaled by the overall mean and standard deviation of the matrix before
+#'   fitting; the block parameters are reported on the original scale. One
+#'   global transformation keeps the block structure intact. Not used with
+#'   `"chisquare"`.
+#' @param row_mem,col_mem Optional starting row and column partitions, as label
+#'   vectors or as membership matrices (one row per object). Both must be given
+#'   together; a single start is then run from them.
+#' @param verbose Logical; report the progress of each start.
 #'
 #' @return An object of class `"BPDQ"`, a list with
-#' \item{data}{The (standardized) data matrix used.}
+#' \item{data}{The data matrix.}
 #' \item{K, L}{Numbers of row and column clusters.}
-#' \item{row_mem, col_mem}{Hard row and column labels.}
-#' \item{row_mem_prob, col_mem_prob}{Row and column membership probabilities
-#'   (posterior means for BBPDQ).}
-#' \item{row_dist, col_dist}{Marginal row and column distances.}
-#' \item{rowclust_size, colclust_size}{Row and column cluster sizes.}
-#' \item{params}{Block parameters on the scale of `data` (`mu`, and `sigma2`
-#'   / `v` where relevant).}
-#' \item{params_original}{Block parameters on the original data scale.}
-#' \item{objective, jdf}{Final extremal function and summed JDF.}
-#' \item{objective_trace}{Extremal function at each iteration of the
-#'   selected run.}
-#' \item{iterations, converged}{Iterations used and convergence flag.}
-#' \item{score}{Selection score of the chosen run.}
-#' \item{history}{Objective and score of every short (xem) and long (XEM) run.}
-#' \item{bayes}{For BBPDQ: draws (standardized scale), posterior summary
-#'   with ESS and R-hat (`posterior`, standardized; `posterior_original`,
-#'   data scale), membership credible intervals, learning rates and the
-#'   acceptance rate.}
+#' \item{blockdist, size_adjust}{The settings used.}
+#' \item{row_mem, col_mem}{Row and column cluster labels.}
+#' \item{row_prob, col_prob}{Row (n x K) and column (d x L) membership
+#'   probabilities.}
+#' \item{row_size, col_size}{Row and column cluster sizes.}
+#' \item{params}{Block parameters on the data scale: `mu`, and `sigma2` and
+#'   `df` where the distance has them (K x L matrices).}
+#' \item{objective, objective_trace}{Extremal function at the solution and at
+#'   every iteration of the selected start.}
+#' \item{iterations, converged}{Iterations of the selected start and whether
+#'   it converged.}
+#' \item{scores}{Selection score of every start.}
 #' \item{scaling}{Center and scale used by `std`.}
-#' \item{call, settings}{The call and the settings used.}
+#' \item{call}{The call.}
 #'
 #' @references
-#' Kapu, S. B. and Kiruthika, C. (2025). Block probabilistic distance
-#' clustering. Preprint.
+#' Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
+#' \emph{Journal of Classification}, 25(1), 5--26.
 #'
 #' Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 #' adjusted for cluster size. \emph{Probability in the Engineering and
@@ -82,179 +91,119 @@
 #' distance clustering algorithm using Gaussian and Student-t multivariate
 #' density distributions. \emph{SN Computer Science}, 1, 65.
 #'
-#' Bhatia, P. S., Iovleff, S. and Govaert, G. (2017). blockcluster: An R
-#' package for model-based co-clustering. \emph{Journal of Statistical
-#' Software}, 76(9), 1--24.
-#'
+#' @seealso [BBPDQ()] for the Bayesian version, [cari()] to compare
+#'   partitions.
 #' @export
 #' @examples
 #' set.seed(1)
 #' sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
-#'                   meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2),
-#'                   sigmamat = matrix(1, 2, 3))
-#' fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussianpd",
-#'             strategy = bpdq_strategy(nbtry = 1, nbxem = 3))
+#'   meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2)
+#' )
+#' fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian")
 #' fit
 #' cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
-#' \donttest{
-#' bfit <- BPDQ(sim$data, K = 2, L = 3, method = "BBPDQ",
-#'              strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
-#'              bayes = bayes_control(n_iter = 600, burnin = 200))
-#' summary(bfit)
-#' }
 BPDQ <- function(X, K, L,
-                 method = c("PDBQ", "PDBQJ", "BBPDQ"),
-                 blockdist = c("sqeuclidean", "euclidean", "sqmahalanobis",
-                               "mahalanobis", "gaussianpd", "tpd", "chisquare"),
-                 pdtype = c("pdq", "pd"),
-                 assign = c("classify", "cluster"),
-                 strategy = bpdq_strategy(),
-                 bayes = bayes_control(),
-                 std = TRUE,
-                 row_mem = NULL, col_mem = NULL,
-                 gamma = 1,
-                 verbose = FALSE) {
-  cl <- match.call()
-  blockdist_given <- !missing(blockdist)
-  X <- as.matrix(X)
-  storage.mode(X) <- "double"
-  if (anyNA(X)) stop("X contains missing values.")
-  method <- match.arg(method)
-  unimplemented <- blockdist_given && length(blockdist) == 1 &&
-    blockdist %in% c("ordinal", "nominal")
-  if (unimplemented) {
-    stop("blockdist '", blockdist, "' is not implemented yet.")
-  }
+                 blockdist = c("sqeuclidean", "euclidean", "mahalanobis",
+                               "gaussian", "t", "chisquare"),
+                 size_adjust = TRUE, init = c("kmeanspp", "kmeans"),
+                 nstart = 10, maxit = 200, tol = 1e-6, std = TRUE,
+                 row_mem = NULL, col_mem = NULL, verbose = FALSE) {
   blockdist <- match.arg(blockdist)
-  pdtype <- match.arg(pdtype)
-  assign <- match.arg(assign)
-  if (!is.numeric(gamma) || length(gamma) != 1 || gamma <= 0) stop("gamma must be positive.")
-  if (!inherits(strategy, "bpdq_strategy")) stop("strategy must come from bpdq_strategy().")
-  if (!inherits(bayes, "bbpdq_control")) stop("bayes must come from bayes_control().")
-
-  if (method == "BBPDQ" && blockdist != "gaussianpd") {
-    if (blockdist_given)
-      message(
-        "method = 'BBPDQ' uses the Gaussian probabilistic distance; ",
-        "blockdist set to 'gaussianpd'."
-      )
-    blockdist <- "gaussianpd"
-  }
-
-  n <- nrow(X)
-  d <- ncol(X)
-  if (length(K) != 1 || K < 2 || K >= n || K != round(K))
-    stop("K must be an integer with 2 <= K < nrow(X).")
-  if (length(L) != 1 || L < 2 || L >= d || L != round(L))
-    stop("L must be an integer with 2 <= L < ncol(X).")
-  if (blockdist == "chisquare" && (any(X < 0) || any(X != round(X))))
-    stop("blockdist = 'chisquare' needs non-negative integer counts.")
-
-  if (!is.null(row_mem) && !is.null(col_mem)) strategy$init <- "input"
-  if (strategy$init == "input") {
-    bad_input <- is.null(row_mem) || is.null(col_mem) ||
-      !all(dim(row_mem) == c(n, K)) || !all(dim(col_mem) == c(d, L))
-    if (bad_input) {
-      stop("With 'input' initialization, row_mem must be n x K and col_mem d x L.")
-    }
-    if (any(abs(rowSums(row_mem) - 1) > 1e-6) || any(abs(rowSums(col_mem) - 1) > 1e-6))
-      stop("Each row of row_mem and col_mem must sum to 1.")
-  }
-
-  stopcriteria <- strategy$stopcriteria %||%
-    switch(method, PDBQJ = "jdf",
-           if (blockdist == "tpd") "parameter" else "objective")
-  select <- strategy$select %||%
-    if (blockdist %in% c("sqeuclidean", "euclidean", "chisquare")) "objective" else "loglik"
-
-  scaling <- c(center = 0, scale = 1)
-  if (std && blockdist != "chisquare") {
-    s <- stats::sd(as.vector(X))
-    if (s > 0) {
-      scaling <- c(center = mean(X), scale = s)
-      X <- (X - scaling[["center"]]) / scaling[["scale"]]
-    }
-  }
-
-  ctrl <- list(blockdist = blockdist, pdtype = pdtype, assign = assign,
-               stopcriteria = stopcriteria, select = select,
-               min_size = if (pdtype == "pdq") strategy$min_size else 0,
-               gamma = gamma)
-
-  if (verbose) message(sprintf("BPDQ (%s, %s, %s): K = %d, L = %d", method, blockdist,
-                               pdtype, K, L))
-  fit <- .fit_strategy(X, K, L, ctrl, strategy, row_mem, col_mem, verbose)
-
-  bayes_out <- NULL
-  if (method == "BBPDQ") {
-    bayes_out <- .fit_bayes(X, fit, ctrl, bayes, verbose)
-    fit$pr <- bayes_out$pr
-    fit$pc <- bayes_out$pc
-    fit$theta <- list(mu = bayes_out$mu_hat, sigma2 = bayes_out$sigma2_hat)
-    fit$D <- .dist_array(X, fit$theta, blockdist)
-    fit$dr <- .row_dist(fit$D, fit$pc, fit$qc)
-    fit$dc <- .col_dist(fit$D, fit$pr, fit$qr)
-    fit$objective <- .objective(fit$D, fit$pr, fit$pc, fit$qr, fit$qc)
-    fit$jdf <- .jdf(fit$D, fit$qr, fit$qc)
-  }
-
-  if (!is.null(bayes_out)) {
-    po <- bayes_out$posterior
-    is_mu <- grepl("^mu", po$parameter)
-    for (cn in c("mean", "q2.5", "q97.5")) {
-      po[[cn]] <- ifelse(
-        is_mu,
-        po[[cn]] * scaling[["scale"]] + scaling[["center"]],
-        po[[cn]] * scaling[["scale"]]^2
-      )
-    }
-    po$sd <- po$sd * ifelse(is_mu, scaling[["scale"]], scaling[["scale"]]^2)
-    bayes_out$posterior_original <- po
-  }
-
-  row_lab <- max.col(fit$pr, "first")
-  col_lab <- max.col(fit$pc, "first")
-  # PD membership probabilities at the final parameters (eq. 12a, 12c);
-  # their arg-max reproduces the classification step of the last iteration.
-  if (assign == "classify" && method != "BBPDQ") {
-    fit$pr <- .update_p(.row_dist(fit$D, fit$pc, fit$qc), fit$qr, gamma)
-    fit$pc <- .update_p(.col_dist(fit$D, .onehot(row_lab, K), fit$qr), fit$qc, gamma)
-  }
-
-  th <- fit$theta
-  th_orig <- th
-  th_orig$mu <- th$mu * scaling[["scale"]] + scaling[["center"]]
-  if (!is.null(th$sigma2)) th_orig$sigma2 <- th$sigma2 * scaling[["scale"]]^2
-
-  if (length(unique(row_lab)) < K || length(unique(col_lab)) < L)
-    warning("Some row or column clusters are empty (block cluster collapse). ",
-            "Try a larger strategy$min_size, more starts, or another blockdist.")
-
-  out <- list(
-    data = X, K = K, L = L,
-    row_mem = row_lab, col_mem = col_lab,
-    row_mem_prob = fit$pr, col_mem_prob = fit$pc,
-    row_dist = fit$dr, col_dist = fit$dc,
-    rowclust_size = fit$qr, colclust_size = fit$qc,
-    params = .named_params(th), params_original = .named_params(th_orig),
-    objective = fit$objective, jdf = fit$jdf,
-    objective_trace = fit$objective_trace,
-    iterations = fit$iterations, converged = fit$converged,
-    score = fit$score, history = fit$history,
-    bayes = bayes_out, scaling = scaling,
-    call = cl,
-    settings = list(method = method, blockdist = blockdist, pdtype = pdtype,
-                    assign = assign, gamma = gamma, stopcriteria = stopcriteria, select = select,
-                    strategy = strategy)
-  )
-  structure(out, class = "BPDQ")
+  init <- match.arg(init)
+  prep <- .prepare(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem)
+  fit <- .fit(prep$X, K, L, blockdist, isTRUE(size_adjust), init, nstart, maxit, tol,
+              prep$z0, prep$w0, verbose)
+  out <- .result(fit, prep, K, L, blockdist, isTRUE(size_adjust))
+  out$call <- match.call()
+  out
 }
 
-`%||%` <- function(a, b) if (is.null(a)) b else a
+# Shared input checks and preprocessing for BPDQ() and BBPDQ().
+.prepare <- function(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem) {
+  X <- as.matrix(X)
+  if (!is.numeric(X)) stop("X must be numeric.")
+  storage.mode(X) <- "double"
+  if (anyNA(X) || any(!is.finite(X))) stop("X contains missing or infinite values.")
+  n <- nrow(X)
+  d <- ncol(X)
+  .check_count(K, "K", n)
+  .check_count(L, "L", d)
+  .check_positive_int(nstart, "nstart")
+  .check_positive_int(maxit, "maxit")
+  if (!is.numeric(tol) || length(tol) != 1 || tol <= 0) stop("tol must be a positive number.")
+  if (blockdist == "chisquare" && any(X < 0)) {
+    stop("blockdist = 'chisquare' needs non-negative data.")
+  }
+  if (stats::sd(as.vector(X)) == 0) stop("X is constant; there is nothing to cluster.")
+  original <- X
+  scaling <- c(center = 0, scale = 1)
+  if (isTRUE(std) && blockdist != "chisquare") {
+    scaling <- c(center = mean(X), scale = stats::sd(as.vector(X)))
+    X <- (X - scaling[["center"]]) / scaling[["scale"]]
+  }
+  if (is.null(row_mem) != is.null(col_mem)) {
+    stop("Give both row_mem and col_mem, or neither.")
+  }
+  z0 <- w0 <- NULL
+  if (!is.null(row_mem)) {
+    z0 <- .as_labels(row_mem, n, K, "row_mem")
+    w0 <- .as_labels(col_mem, d, L, "col_mem")
+  }
+  list(X = X, original = original, scaling = scaling, z0 = z0, w0 = w0)
+}
 
-.named_params <- function(th) {
-  out <- list(mu = th$mu)
-  if (!is.null(th$sigma2)) out$sigma2 <- th$sigma2
-  if (!is.null(th$v)) out$v <- th$v
+.check_count <- function(G, name, m) {
+  ok <- is.numeric(G) && length(G) == 1 && G == round(G) && G >= 2 && G < m
+  if (!ok) stop(sprintf("%s must be a whole number with 2 <= %s < %d.", name, name, m))
+}
+
+.check_positive_int <- function(x, name) {
+  if (!is.numeric(x) || length(x) != 1 || x < 1 || x != round(x)) {
+    stop(name, " must be a positive whole number.")
+  }
+}
+
+.as_labels <- function(m, size, G, name) {
+  lab <- if (is.matrix(m)) {
+    if (!all(dim(m) == c(size, G))) stop(sprintf("%s must be a %d x %d matrix.", name, size, G))
+    max.col(m, ties.method = "first")
+  } else {
+    as.integer(m)
+  }
+  if (length(lab) != size || anyNA(lab) || any(lab < 1 | lab > G)) {
+    stop(sprintf("%s must hold %d labels between 1 and %d.", name, size, G))
+  }
+  lab
+}
+
+# Assemble the "BPDQ" object from a fit on the (standardized) data.
+.result <- function(fit, prep, K, L, blockdist, size_adjust) {
+  X <- prep$X
+  sc <- prep$scaling
+  rows <- .groups(fit$z, K)
+  cols <- .groups(fit$w, L)
+  dr <- .row_dist(X, cols, fit$qc, fit$theta, blockdist)
+  dc <- .col_dist(X, rows, fit$qr, fit$theta, blockdist)
+  if (any(lengths(rows) == 0) || any(lengths(cols) == 0)) {
+    warning("Some row or column clusters are empty. ",
+            "Try more starts, size_adjust = FALSE, or fewer clusters.")
+  }
+  structure(list(
+    data = prep$original, K = K, L = L,
+    blockdist = blockdist, size_adjust = size_adjust,
+    row_mem = fit$z, col_mem = fit$w,
+    row_prob = .probs(dr, fit$qr), col_prob = .probs(dc, fit$qc),
+    row_size = fit$qr, col_size = fit$qc,
+    params = .to_data_scale(fit$theta, sc),
+    objective = fit$objective, objective_trace = fit$objective_trace,
+    iterations = fit$iterations, converged = fit$converged,
+    scores = fit$scores, scaling = sc
+  ), class = "BPDQ")
+}
+
+.to_data_scale <- function(theta, sc) {
+  out <- list(mu = theta$mu * sc[["scale"]] + sc[["center"]])
+  if (!is.null(theta$sigma2)) out$sigma2 <- theta$sigma2 * sc[["scale"]]^2
+  if (!is.null(theta$df)) out$df <- theta$df
   out
 }

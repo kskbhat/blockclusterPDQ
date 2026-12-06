@@ -2,7 +2,7 @@
 % Please edit documentation in R/methods.R
 \name{cari}
 \alias{cari}
-\title{Co-clustering Adjusted Rand Index}
+\title{Co-clustering adjusted Rand index}
 \usage{
 cari(row1, col1, row2, col2)
 }
@@ -12,12 +12,13 @@ cari(row1, col1, row2, col2)
 \item{row2, col2}{Row and column labels of the second co-clustering.}
 }
 \value{
-The CARI value (1 for identical block partitions).
+The index: 1 for identical block partitions, about 0 for
+unrelated ones.
 }
 \description{
-CARI of Robert, Vasseur and Brault (2021): the adjusted Rand index between
-two block partitions, where the block contingency table is the Kronecker
-product of the row and column contingency tables.
+The adjusted Rand index between two block partitions (Robert, Vasseur and
+Brault, 2021). The block contingency table is the Kronecker product of the
+row and column contingency tables.
 }
 \examples{
 cari(c(1, 1, 2, 2), c(1, 2, 2), c(2, 2, 1, 1), c(1, 2, 2))

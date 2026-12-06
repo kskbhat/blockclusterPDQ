@@ -35,17 +35,11 @@ authors:
 reference:
   - title: Block clustering
     desc: >
-      Block probabilistic distance clustering (BPD, BPDQ) and its Bayesian
-      extension (BBPDQ) for the rows and columns of a data matrix.
+      Block probabilistic distance clustering of the rows and columns of a
+      data matrix, and its Bayesian version for Gaussian blocks.
     contents:
       - BPDQ
-  - title: Estimation strategy and Bayesian settings
-    desc: >
-      Initialization, multi-start runs and stopping rules; priors, learning
-      rate and sampler of the Gibbs posterior.
-    contents:
-      - bpdq_strategy
-      - bayes_control
+      - BBPDQ
   - title: Results and evaluation
     desc: >
       Summaries, plots and the co-clustering adjusted Rand index.
@@ -65,7 +59,7 @@ articles:
   - title: Using blockclusterPDQ
     navbar: Using blockclusterPDQ
     contents:
-      - strategies
+      - distances
       - bayesian
   - title: More
     navbar: More
