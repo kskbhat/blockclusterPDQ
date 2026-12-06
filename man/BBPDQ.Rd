@@ -30,8 +30,7 @@ BBPDQ(
 \item{L}{Number of column clusters (at least 2).}
 
 \item{size_adjust}{Logical. \code{TRUE} (default) estimates the row and column
-cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD), which is more
-reliable when the blocks overlap heavily.}
+cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD).}
 
 \item{ndraws}{Number of posterior draws per chain.}
 

@@ -1,6 +1,7 @@
 .fit_label <- function(x) {
   paste0(if (inherits(x, "BBPDQ")) "Bayesian block " else "Block ",
-         if (x$size_adjust) "PDQ" else "PD", " clustering")
+         if (x$size_adjust) "PDQ" else "PD", " clustering",
+         if (identical(x$rule, "exp")) " (exponential rule)" else "")
 }
 
 #' Print and summarize a block clustering

@@ -132,6 +132,48 @@ bounded, so the size update of BPDQ can let one cluster absorb the others.
 When it empties a cluster, the equal-size (BPD) solution of that start is
 kept, and the fit reports `size_adjust = FALSE`.
 
+## Membership rules
+
+`rule` sets how a membership probability depends on the distance $d_{ik}$ of
+row $i$ to row cluster $k$ and on the cluster size $q_k$ (likewise for
+columns):
+
+- `rule = "pd"` (default): $p_{ik} \propto q_k / d_{ik}^{\gamma}$, the power
+  principle of @Iyigun2008thesis; $\gamma = 1$ is PD clustering, and the
+  sizes are $q_k \propto (\sum_{i\in k} d_{ik}^{\gamma})^{1/2}$.
+- `rule = "exp"`: $p_{ik} \propto q_k \exp(-\gamma d_{ik})$, the exponential
+  principle of @Iyigun2008thesis with cluster sizes. Minimizing
+  $\sum p_{ik} d_{ik} + \sum p_{ik}\log(p_{ik}/q_k)$ subject to
+  $\sum_k q_k = 1$ gives $q_k = \sum_i p_{ik}/n$, the share of rows in
+  cluster $k$.
+
+With hard memberships and the `"pd"` sizes, the extremal function at the
+optimal sizes is $(\sum_k \sqrt{S_k})^2/n$, where $S_k$ is the distance sum
+of cluster $k$. Merging two clusters lowers it when
+$S_{ab} < S_a + S_b + 2\sqrt{S_a S_b}$, that is, when merging less than
+doubles their distance sum. Overlapping clusters therefore tend to merge
+under the `"pd"` size update; the fit then keeps the equal-size solution and
+reports `size_adjust = FALSE`. The `"exp"` rule has no such tendency.
+
+```{r}
+set.seed(4)
+sim <- rblocknorm(150, 40, c(0.2, 0.3, 0.5), c(0.3, 0.7),
+  meanmat = matrix(c(0, 1, 2, 2, 0, 1), 3),
+  sigmamat = matrix(c(0.5, 1, 2, 2, 0.5, 1), 3)
+)
+pd <- BPDQ(sim$data, K = 3, L = 2, blockdist = "gaussian")
+ex <- BPDQ(sim$data, K = 3, L = 2, blockdist = "gaussian", rule = "exp")
+rbind(
+  pd = c(cari = cari(sim$rowclass, sim$colclass, pd$row_mem, pd$col_mem),
+         size_adjust = pd$size_adjust),
+  exp = c(cari = cari(sim$rowclass, sim$colclass, ex$row_mem, ex$col_mem),
+          size_adjust = ex$size_adjust)
+)
+```
+
+`gamma` sharpens (`> 1`) or softens (`< 1`) the memberships. Under `"pd"`
+with equal sizes it changes the probabilities but not the partition.
+
 ## Starts and stopping
 
 Each fit runs `nstart` starts (10 by default) and keeps the best one: the one

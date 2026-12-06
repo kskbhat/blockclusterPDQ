@@ -11,6 +11,10 @@
   `"gaussian"`, `"t"` (with block-specific degrees of freedom) and
   `"binomial"` (binomial probabilistic distance for ordered categories,
   given as codes or as factors).
+* Two membership rules: `rule = "pd"`, probability inversely proportional
+  to a power `gamma` of the distance, and `rule = "exp"`, probability
+  decaying exponentially with the distance, with cluster sizes estimated as
+  proportions.
 * Several starts (k-means++ or k-means), each run to a stable partition; the
   best is kept, by the extremal function or the classification
   log-likelihood depending on the distance. A starting partition can be

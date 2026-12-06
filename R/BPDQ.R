@@ -22,9 +22,36 @@
 #' iterations. The membership probabilities of every row and column are
 #' returned at the solution. Several starts are run and the best one is kept:
 #' by the smallest extremal function for the `"sqeuclidean"` and
-#' `"euclidean"` distances, by the binomial classification log-likelihood for `"binomial"`,
-#' and by the classification log-likelihood of a Gaussian block model
-#' otherwise.
+#' `"euclidean"` distances and for `rule = "exp"`, by the binomial
+#' classification log-likelihood for `"binomial"`, and by the classification
+#' log-likelihood of a Gaussian block model otherwise.
+#'
+#' @section Membership rules:
+#' Two rules link the membership probability \eqn{p_{ik}} of row \eqn{i} in
+#' row cluster \eqn{k} to its marginal distance \eqn{d_{ik}} and the cluster
+#' size \eqn{q_k} (and likewise for columns):
+#' \describe{
+#'   \item{`rule = "pd"`}{\eqn{p_{ik} \propto q_k / d_{ik}^{\gamma}}, the
+#'     power principle \eqn{p\, d^{\gamma}/q = } constant of Iyigun (2008,
+#'     Sec. 3.2.8); \eqn{\gamma = 1} is PD clustering. The sizes are
+#'     \eqn{q_k \propto (\sum_{i \in k} d_{ik}^{\gamma})^{1/2}}.}
+#'   \item{`rule = "exp"`}{\eqn{p_{ik} \propto q_k \exp(-\gamma d_{ik})},
+#'     the exponential principle of Iyigun (2008, Sec. 3.3) with cluster
+#'     sizes. It follows from minimizing \eqn{\sum_{ik} p_{ik} d_{ik} +
+#'     \sum_{ik} p_{ik} \log(p_{ik}/q_k)} subject to \eqn{\sum_k q_k = 1},
+#'     which gives \eqn{q_k = \sum_i p_{ik}/n}, the proportion of rows in
+#'     cluster \eqn{k}. The distances of `"gaussian"`, `"t"` and
+#'     `"mahalanobis"` then include the normalizing term of their density
+#'     (Gaussian, Student-t and Laplace), so that \eqn{d} is a negative
+#'     log-density.}
+#' }
+#' With hard memberships and the `"pd"` size update, the extremal function at
+#' the optimal sizes is \eqn{(\sum_k S_k^{1/2})^2/n}, where \eqn{S_k} is the
+#' distance sum of cluster \eqn{k}; merging two clusters lowers it whenever it
+#' less than doubles their distance sum, so overlapping clusters tend to
+#' merge. A larger \eqn{\gamma} sharpens the distance ratios and resists
+#' this. The `"exp"` rule has no such tendency, and is the safer choice for
+#' overlapping blocks, blocks with different spreads, and categorical data.
 #'
 #' @param X Numeric data matrix, or an object coercible with [as.matrix()].
 #' @param K Number of row clusters (at least 2).
@@ -53,8 +80,13 @@
 #'   empties a cluster, the equal-size (BPD) solution of that start is kept,
 #'   and the result reports `size_adjust = FALSE`.
 #' @param size_adjust Logical. `TRUE` (default) estimates the row and column
-#'   cluster sizes (BPDQ); `FALSE` keeps them equal (BPD), which is more
-#'   reliable when the blocks overlap heavily.
+#'   cluster sizes (BPDQ); `FALSE` keeps them equal (BPD).
+#' @param rule Membership rule: `"pd"` (default; probability inversely
+#'   proportional to a power of the distance) or `"exp"` (probability
+#'   decaying exponentially with the distance). See *Membership rules*.
+#' @param gamma Positive exponent (`"pd"`) or rate (`"exp"`) of the
+#'   membership rule. Default 1. Under `"pd"` with equal sizes it changes the
+#'   probabilities but not the partition.
 #' @param init Starting partitions: `"kmeanspp"` (default; k-means++ seeding of
 #'   the rows and of the columns) or `"kmeans"` (k-means on the rows and on the
 #'   columns). Ignored when `row_mem` and `col_mem` are given.
@@ -74,7 +106,7 @@
 #' @return An object of class `"BPDQ"`, a list with
 #' \item{data}{The data matrix.}
 #' \item{K, L}{Numbers of row and column clusters.}
-#' \item{blockdist, size_adjust}{The settings used.}
+#' \item{blockdist, size_adjust, rule, gamma}{The settings used.}
 #' \item{row_mem, col_mem}{Row and column cluster labels.}
 #' \item{row_prob, col_prob}{Row (n x K) and column (d x L) membership
 #'   probabilities.}
@@ -94,6 +126,9 @@
 #' @references
 #' Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
 #' \emph{Journal of Classification}, 25(1), 5--26.
+#'
+#' Iyigun, C. (2008). \emph{Probabilistic Distance Clustering}. PhD thesis,
+#' Rutgers, The State University of New Jersey. \doi{10.7282/T3JW8F81}
 #'
 #' Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 #' adjusted for cluster size. \emph{Probability in the Engineering and
@@ -118,14 +153,19 @@ BPDQ <- function(X, K, L,
                  blockdist = c("sqeuclidean", "euclidean", "mahalanobis",
                                "gaussian", "t", "binomial"),
                  size_adjust = TRUE, init = c("kmeanspp", "kmeans"),
+                 rule = c("pd", "exp"), gamma = 1,
                  nstart = 10, maxit = 200, tol = 1e-6, std = TRUE,
                  row_mem = NULL, col_mem = NULL, verbose = FALSE) {
   blockdist <- match.arg(blockdist)
   init <- match.arg(init)
+  rule <- match.arg(rule)
+  if (!is.numeric(gamma) || length(gamma) != 1 || !is.finite(gamma) || gamma <= 0) {
+    stop("gamma must be a positive number.")
+  }
   prep <- .prepare(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem)
   fit <- .fit(prep$X, K, L, blockdist, isTRUE(size_adjust), init, nstart, maxit, tol,
-              prep$z0, prep$w0, verbose)
-  out <- .result(fit, prep, K, L, blockdist, isTRUE(size_adjust))
+              prep$z0, prep$w0, verbose, rule, gamma)
+  out <- .result(fit, prep, K, L, blockdist, isTRUE(size_adjust), rule, gamma)
   out$call <- match.call()
   out
 }
@@ -224,13 +264,13 @@ BPDQ <- function(X, K, L,
 }
 
 # Assemble the "BPDQ" object from a fit on the (standardized) data.
-.result <- function(fit, prep, K, L, blockdist, size_adjust) {
+.result <- function(fit, prep, K, L, blockdist, size_adjust, rule = "pd", gamma = 1) {
   X <- prep$X
   sc <- prep$scaling
   rows <- .groups(fit$z, K)
   cols <- .groups(fit$w, L)
-  dr <- .row_dist(X, cols, fit$qc, fit$theta, blockdist)
-  dc <- .col_dist(X, rows, fit$qr, fit$theta, blockdist)
+  dr <- .row_dist(X, cols, .dist_w(fit$qc, rule), fit$theta, blockdist)
+  dc <- .col_dist(X, rows, .dist_w(fit$qr, rule), fit$theta, blockdist)
   if (any(lengths(rows) == 0) || any(lengths(cols) == 0)) {
     warning("Some row or column clusters are empty. ",
             "Try more starts, size_adjust = FALSE, or fewer clusters.")
@@ -239,7 +279,8 @@ BPDQ <- function(X, K, L,
     data = prep$original, K = K, L = L,
     blockdist = blockdist, size_adjust = size_adjust && !isTRUE(fit$size_fallback),
     row_mem = fit$z, col_mem = fit$w,
-    row_prob = .probs(dr, fit$qr), col_prob = .probs(dc, fit$qc),
+    rule = rule, gamma = gamma,
+    row_prob = .probs(dr, fit$qr, rule, gamma), col_prob = .probs(dc, fit$qc, rule, gamma),
     row_size = fit$qr, col_size = fit$qc,
     params = .to_data_scale(fit$theta, sc, prep$levels),
     objective = fit$objective, objective_trace = fit$objective_trace,
