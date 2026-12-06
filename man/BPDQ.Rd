@@ -136,6 +136,6 @@ distance clustering algorithm using Gaussian and Student-t multivariate
 density distributions. \emph{SN Computer Science}, 1, 65.
 }
 \seealso{
-\code{\link[=BBPDQ]{BBPDQ()}} for the Bayesian version, \code{\link[=cari]{cari()}} to compare
-partitions.
+\code{\link[=summary.BPDQ]{summary.BPDQ()}} and \code{\link[=plot.BPDQ]{plot.BPDQ()}} for summaries and plots,
+\code{\link[=BBPDQ]{BBPDQ()}} for the Bayesian version, \code{\link[=cari]{cari()}} to compare partitions.
 }

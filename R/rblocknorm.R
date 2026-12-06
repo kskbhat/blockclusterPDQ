@@ -51,6 +51,9 @@ rblockpois <- function(row, col, row.size, col.size, lambdamat) {
             class = "rblockpois")
 }
 
+#' @rdname rblocknorm
+#' @param x An object from `rblocknorm()` or `rblockpois()`.
+#' @param ... Unused.
 #' @export
 print.rblocknorm <- function(x, ...) {
   cat(sprintf("%s: %d x %d matrix\n", class(x)[1], nrow(x$data), ncol(x$data)))
@@ -59,6 +62,7 @@ print.rblocknorm <- function(x, ...) {
   invisible(x)
 }
 
+#' @rdname rblockpois
 #' @export
 print.rblockpois <- print.rblocknorm
 

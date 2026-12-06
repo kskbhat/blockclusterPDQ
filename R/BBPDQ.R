@@ -64,7 +64,8 @@
 #' Plummer, M. (2015). Cuts in Bayesian graphical models. \emph{Statistics and
 #' Computing}, 25(1), 37--43.
 #'
-#' @seealso [BPDQ()].
+#' @seealso [summary.BBPDQ()] and [plot.BBPDQ()] for posterior summaries and
+#'   plots; [BPDQ()] for the point estimate.
 #' @export
 #' @examples
 #' set.seed(1)

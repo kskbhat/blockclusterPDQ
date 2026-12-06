@@ -45,12 +45,21 @@ reference:
     contents:
       - BPDQ
       - BBPDQ
-  - title: Results and evaluation
+  - title: Results
     desc: >
-      Summaries, plots and the co-clustering adjusted Rand index.
+      Printing, summaries and plots of a block clustering.
     contents:
       - summary.BPDQ
       - plot.BPDQ
+  - title: Bayesian results
+    desc: >
+      Posterior summaries and credible intervals, and plots of the posterior
+      draws, for fits from BBPDQ().
+    contents:
+      - summary.BBPDQ
+      - plot.BBPDQ
+  - title: Evaluation
+    contents:
       - cari
   - title: Simulating block data
     contents:

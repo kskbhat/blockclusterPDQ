@@ -68,7 +68,12 @@ post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
 ```
 
 The draws themselves are in `bfit$draws`, arrays of dimension
-draws $\times$ K $\times$ L.
+draws $\times$ K $\times$ L. `plot()` shows the credible intervals by
+default, and the posterior draws with `type = "density"` or `type = "trace"`.
+
+```{r, fig.height = 4}
+plot(bfit)
+```
 
 ```{r, fig.height = 5}
 plot(bfit, type = "trace")

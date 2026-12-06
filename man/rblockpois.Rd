@@ -2,9 +2,12 @@
 % Please edit documentation in R/rblocknorm.R
 \name{rblockpois}
 \alias{rblockpois}
+\alias{print.rblockpois}
 \title{Generate random Poisson block data}
 \usage{
 rblockpois(row, col, row.size, col.size, lambdamat)
+
+\method{print}{rblockpois}(x, ...)
 }
 \arguments{
 \item{row}{Number of rows.}
@@ -16,6 +19,10 @@ rblockpois(row, col, row.size, col.size, lambdamat)
 \item{col.size}{Column cluster proportions.}
 
 \item{lambdamat}{K x L matrix of block Poisson rates.}
+
+\item{x}{An object from \code{rblocknorm()} or \code{rblockpois()}.}
+
+\item{...}{Unused.}
 }
 \value{
 An object of class \code{rblockpois}: a list with \code{data}, \code{rowclass}

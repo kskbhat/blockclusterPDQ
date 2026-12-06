@@ -2,9 +2,12 @@
 % Please edit documentation in R/rblocknorm.R
 \name{rblocknorm}
 \alias{rblocknorm}
+\alias{print.rblocknorm}
 \title{Generate random Gaussian block data}
 \usage{
 rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
+
+\method{print}{rblocknorm}(x, ...)
 }
 \arguments{
 \item{row}{Number of rows.}
@@ -19,6 +22,10 @@ rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
 
 \item{sigmamat}{K x L matrix of block \strong{standard deviations}
 (default all 1). For block variances \code{s}, pass \code{sqrt(s)}.}
+
+\item{x}{An object from \code{rblocknorm()} or \code{rblockpois()}.}
+
+\item{...}{Unused.}
 }
 \value{
 An object of class \code{rblocknorm}: a list with \code{data}, \code{rowclass}

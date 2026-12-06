@@ -1,22 +1,34 @@
-test_that("print, summary and plot work for both fits", {
+test_that("print, summary and plot work for BPDQ fits", {
   sim <- sim_easy()
   set.seed(1)
   fit <- BPDQ(sim$data, 2, 3, nstart = 2)
+  pdf(NULL)
+  on.exit(dev.off())
+  expect_output(print(fit), "Block PDQ clustering")
+  s <- summary(fit)
+  expect_s3_class(s, "summary.BPDQ")
+  expect_output(print(s), "Blocks")
+  for (tp in c("blocks", "distribution", "convergence", "uncertainty")) {
+    expect_invisible(plot(fit, type = tp))
+  }
+  expect_error(plot(fit, type = "trace"))
+})
+
+test_that("print, summary and plot work for BBPDQ fits", {
+  sim <- sim_easy()
+  set.seed(1)
   bfit <- BBPDQ(sim$data, 2, 3, ndraws = 100, nstart = 2)
   pdf(NULL)
   on.exit(dev.off())
-  for (f in list(fit, bfit)) {
-    expect_output(print(f), "clustering")
-    s <- summary(f)
-    expect_s3_class(s, "summary.BPDQ")
-    expect_output(print(s), "Blocks")
-    for (tp in c("blocks", "distribution", "convergence", "uncertainty")) {
-      expect_invisible(plot(f, type = tp))
-    }
+  expect_output(print(bfit), "posterior draws")
+  s <- summary(bfit)
+  expect_s3_class(s, c("summary.BBPDQ", "summary.BPDQ"))
+  expect_equal(nrow(s$posterior), 12)
+  expect_output(print(s), "Posterior summary")
+  for (tp in c("intervals", "density", "trace", "blocks", "distribution",
+               "convergence", "uncertainty")) {
+    expect_invisible(plot(bfit, type = tp))
   }
-  expect_output(print(summary(bfit)), "Posterior summary")
-  expect_invisible(plot(bfit, type = "trace"))
-  expect_error(plot(fit, type = "trace"), "BBPDQ")
 })
 
 test_that("cari behaves as an adjusted Rand index", {
