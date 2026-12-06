@@ -39,6 +39,8 @@ assignments."><meta property="og:image" content="https://kskbhat.github.io/block
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
+    <li><a class="dropdown-item" href="../articles/membership-rules.html">Membership rules: power and exponential</a></li>
+    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Semi-supervised block clustering</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Plotting BPDQ fits</a></li>
     <li><a class="dropdown-item" href="../articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
   </ul></li>
@@ -89,6 +91,9 @@ assignments.</p>
 <span>  std <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  row_mem <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  col_mem <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  row_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  col_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  trust <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -111,8 +116,7 @@ assignments.</p>
 
 <dt id="arg-size-adjust">size_adjust<a class="anchor" aria-label="anchor" href="#arg-size-adjust"></a></dt>
 <dd><p>Logical. <code>TRUE</code> (default) estimates the row and column
-cluster sizes (BPDQ); <code>FALSE</code> keeps them equal (BPD), which is more
-reliable when the blocks overlap heavily.</p></dd>
+cluster sizes (BPDQ); <code>FALSE</code> keeps them equal (BPD).</p></dd>
 
 
 <dt id="arg-ndraws">ndraws<a class="anchor" aria-label="anchor" href="#arg-ndraws"></a></dt>
@@ -168,13 +172,24 @@ columns). Ignored when <code>row_mem</code> and <code>col_mem</code> are given.<
 scaled by the overall mean and standard deviation of the matrix before
 fitting; the block parameters are reported on the original scale. One
 global transformation keeps the block structure intact. Not used with
-<code>"chisquare"</code>.</p></dd>
+<code>"binomial"</code>.</p></dd>
 
 
 <dt id="arg-row-mem-col-mem">row_mem, col_mem<a class="anchor" aria-label="anchor" href="#arg-row-mem-col-mem"></a></dt>
 <dd><p>Optional starting row and column partitions, as label
 vectors or as membership matrices (one row per object). Both must be given
 together; a single start is then run from them.</p></dd>
+
+
+<dt id="arg-row-labels-col-labels">row_labels, col_labels<a class="anchor" aria-label="anchor" href="#arg-row-labels-col-labels"></a></dt>
+<dd><p>Optional known row and column clusters for
+semi-supervised clustering: whole numbers from 1 to <code>K</code> (or <code>L</code>), or a
+factor, with <code>NA</code> for unknown. See <em>Semi-supervised clustering</em>.</p></dd>
+
+
+<dt id="arg-trust">trust<a class="anchor" aria-label="anchor" href="#arg-trust"></a></dt>
+<dd><p>Reliability of the known labels, between 0 and 1. <code>1</code>
+(default) fixes them; smaller values let the data overrule them.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -222,7 +237,8 @@ needed.</p>
 membership probability given the drawn parameters and the estimated column
 partition, and each column likewise given the estimated row partition. The
 proportions of draws give the assignment probabilities <code>row_prob</code> and
-<code>col_prob</code>.</p>
+<code>col_prob</code>. Known labels (<code>row_labels</code>, <code>col_labels</code>) are used in the point
+estimate and in every posterior assignment draw, as in <code><a href="BPDQ.html">BPDQ()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
@@ -252,17 +268,17 @@ plots; <code><a href="BPDQ.html">BPDQ()</a></code> for the point estimate.</p></
 <span class="r-out co"><span class="r-pr">#&gt;</span> Column cluster counts: 16 15 9 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Posterior mean block centers:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         [,1]    [,2]    [,3]</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -2.9873  2.9634  0.0898</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  2.9130 -0.0511 -2.9586</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [1,] -2.9854  2.9632  0.0865</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> [2,]  2.9112 -0.0537 -2.9607</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1000 posterior draws in 2 chain(s); see summary() for credible intervals</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span><span class="op">$</span><span class="va">posterior</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     parameter        mean         sd        q2.5      q97.5       ess      rhat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1     mu[1,1] -2.98726367 0.04628496 -3.08000271 -2.8976309 1000.0000 0.9986672</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 sigma2[1,1]  1.12244684 0.06708515  1.00752997  1.2702823  617.4584 1.0024209</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3     mu[1,2]  2.96339096 0.04426956  2.87926025  3.0498742  917.5802 0.9997098</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 sigma2[1,2]  1.07867458 0.06665301  0.96271634  1.2179282  925.6389 1.0006872</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5     mu[1,3]  0.08977481 0.05934482 -0.02668439  0.1988109  987.4916 1.0002164</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6 sigma2[1,3]  1.07426271 0.08639549  0.91336650  1.2502165  984.5886 0.9998190</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     parameter        mean         sd        q2.5      q97.5      ess      rhat</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1     mu[1,1] -2.98540593 0.04207569 -3.07019816 -2.9060604 842.3402 0.9980768</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2 sigma2[1,1]  1.12274106 0.06715896  1.00752997  1.2702823 484.7934 1.0017884</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3     mu[1,2]  2.96321675 0.04509996  2.87902559  3.0508386 941.2209 0.9982247</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4 sigma2[1,2]  1.07847371 0.06674177  0.96129892  1.2179282 907.7299 0.9999455</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5     mu[1,3]  0.08654476 0.05673011 -0.02112482  0.2000298 894.5127 0.9984236</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 sigma2[1,3]  1.07410507 0.08644686  0.91336650  1.2502165 986.0921 0.9996356</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -50,6 +50,8 @@
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
+    <li><a class="dropdown-item" href="../articles/membership-rules.html">Membership rules: power and exponential</a></li>
+    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Semi-supervised block clustering</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Plotting BPDQ fits</a></li>
     <li><a class="dropdown-item" href="../articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
   </ul>
@@ -202,22 +204,44 @@ posterior distribution and gives credible intervals; see
 <code class="sourceCode R"><span><span class="va">bfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BBPDQ.html">BBPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span><span class="op">$</span><span class="va">posterior</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     parameter       mean         sd       q2.5      q97.5      ess      rhat</span></span>
-<span><span class="co">#&gt; 1     mu[1,1]  0.5709448 0.05435667  0.4649964  0.6777194 3317.605 1.0009982</span></span>
-<span><span class="co">#&gt; 2 sigma2[1,1]  2.0290093 0.11004967  1.8247083  2.2609813 3539.862 1.0009675</span></span>
-<span><span class="co">#&gt; 3     mu[1,2] -2.8843062 0.04458235 -2.9683208 -2.7953859 3859.784 0.9996217</span></span>
-<span><span class="co">#&gt; 4 sigma2[1,2]  1.9635372 0.08777982  1.7959668  2.1385779 4000.000 1.0000072</span></span>
-<span><span class="co">#&gt; 5     mu[1,3]  2.4223227 0.05556803  2.3163278  2.5297791 3783.556 1.0000777</span></span>
-<span><span class="co">#&gt; 6 sigma2[1,3]  1.8605186 0.10737582  1.6641748  2.0815530 3463.729 1.0003462</span></span></code></pre></div>
+<span><span class="co">#&gt; 1     mu[1,1]  0.5710089 0.05434481  0.4649964  0.6777194 3320.661 1.0010197</span></span>
+<span><span class="co">#&gt; 2 sigma2[1,1]  2.0290363 0.11004697  1.8247083  2.2609813 3543.501 1.0010250</span></span>
+<span><span class="co">#&gt; 3     mu[1,2] -2.8842818 0.04458572 -2.9683208 -2.7953859 3853.856 0.9996152</span></span>
+<span><span class="co">#&gt; 4 sigma2[1,2]  1.9636020 0.08778963  1.7959668  2.1385779 4000.000 1.0000481</span></span>
+<span><span class="co">#&gt; 5     mu[1,3]  2.4223348 0.05556124  2.3163278  2.5297791 3782.757 1.0000562</span></span>
+<span><span class="co">#&gt; 6 sigma2[1,3]  1.8604753 0.10738191  1.6641748  2.0815530 3471.009 1.0003535</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="count-data">Count data<a class="anchor" aria-label="anchor" href="#count-data"></a>
+<h2 id="known-labels">Known labels<a class="anchor" aria-label="anchor" href="#known-labels"></a>
 </h2>
-<p>For counts, use the chi-square distance.</p>
+<p>When the clusters of some rows or columns are known, for example
+items that belong to known scales, pass them as <code>row_labels</code>
+or <code>col_labels</code> (<code>NA</code> for unknown). They guide the
+starts and are kept in every iteration; with <code>trust</code> below 1
+the data can overrule a label.</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
+<span><span class="va">lab</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rblocknorm.html">rblocknorm</a></span><span class="op">(</span><span class="fl">150</span>, <span class="fl">40</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>,</span>
+<span>  meanmat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span>, <span class="fl">2</span>, <span class="fl">2</span>, <span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">known</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA</span>, <span class="fl">40</span><span class="op">)</span></span>
+<span><span class="va">known</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">lab</span><span class="op">$</span><span class="va">colclass</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fl">8</span><span class="op">]</span></span>
+<span><span class="va">semi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">lab</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">2</span>, col_labels <span class="op">=</span> <span class="va">known</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/cari.html">cari</a></span><span class="op">(</span><span class="va">lab</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">lab</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">semi</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">semi</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
+<span><span class="co">#&gt; [1] 0.984244</span></span></code></pre></div>
+</div>
+<div class="section level2">
+<h2 id="ordered-categories">Ordered categories<a class="anchor" aria-label="anchor" href="#ordered-categories"></a>
+</h2>
+<p>For Likert-type answers coded <span class="math inline">\(1, \ldots,
+m\)</span> (or ordered factors), use the binomial distance.</p>
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
-<span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rblockpois.html">rblockpois</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">50</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">counts</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">2</span>, blockdist <span class="op">=</span> <span class="st">"chisquare"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="../reference/cari.html">cari</a></span><span class="op">(</span><span class="va">counts</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">counts</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">cfit</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">cfit</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
+<span><span class="va">answers</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rblockbinom.html">rblockbinom</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">50</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span>,</span>
+<span>  probmat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.2</span>, <span class="fl">0.7</span>, <span class="fl">0.8</span>, <span class="fl">0.4</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span>, m <span class="op">=</span> <span class="fl">5</span></span>
+<span><span class="op">)</span></span>
+<span><span class="va">bfit2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">answers</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">2</span>, blockdist <span class="op">=</span> <span class="st">"binomial"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="../reference/cari.html">cari</a></span><span class="op">(</span><span class="va">answers</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">answers</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">bfit2</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">bfit2</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 </div>
 <div class="section level2 unnumbered">

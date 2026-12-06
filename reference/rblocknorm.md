@@ -41,8 +41,7 @@ print(x, ...)
 
 - x:
 
-  An object from `rblocknorm()` or
-  [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md).
+  An object from `rblocknorm()`.
 
 - ...:
 
@@ -61,5 +60,5 @@ sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
 table(sim$rowclass)
 #> 
 #>  1  2 
-#> 36 64 
+#> 39 61 
 ```

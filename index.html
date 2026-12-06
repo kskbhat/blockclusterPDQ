@@ -53,6 +53,8 @@
     <li><a class="dropdown-item" href="articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
+    <li><a class="dropdown-item" href="articles/membership-rules.html">Membership rules: power and exponential</a></li>
+    <li><a class="dropdown-item" href="articles/semi-supervised.html">Semi-supervised block clustering</a></li>
     <li><a class="dropdown-item" href="articles/plotting.html">Plotting BPDQ fits</a></li>
     <li><a class="dropdown-item" href="articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
   </ul>
@@ -97,13 +99,17 @@
 <li>
 <strong>Two functions</strong>: <code><a href="reference/BPDQ.html">BPDQ()</a></code> clusters the rows and columns; <code><a href="reference/BBPDQ.html">BBPDQ()</a></code> adds posterior distributions of the block means and variances.</li>
 <li>
-<strong>Six block distances</strong>: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square, for continuous, heavy-tailed and count data.</li>
+<strong>Six block distances</strong>: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and binomial, for continuous, heavy-tailed and ordered categorical data.</li>
+<li>
+<strong>Two membership rules</strong>: the classical power rule (<code>rule = "pd"</code>) and an exponential rule (<code>rule = "exp"</code>) with cluster sizes estimated as proportions, which keeps overlapping or unequally spread blocks apart.</li>
+<li>
+<strong>Semi-supervised</strong>: known row or column clusters (<code>row_labels</code>, <code>col_labels</code>) guide the starts and are used in every iteration, fixed or, with <code>trust</code> below 1, open to correction.</li>
 <li>
 <strong>Stable and fast</strong>: Rows and columns are assigned to their most probable cluster inside the iterations, several starts are compared, and every computation works block by block, so large matrices fit in seconds.</li>
 <li>
 <strong>Uncertainty</strong>: <code><a href="reference/BBPDQ.html">BBPDQ()</a></code> gives posterior means, credible intervals and assignment probabilities from exact independent draws.</li>
 <li>
-<strong>Evaluation</strong>: The co-clustering adjusted Rand index (<code><a href="reference/cari.html">cari()</a></code>) and simulators for Gaussian and Poisson block data (<code><a href="reference/rblocknorm.html">rblocknorm()</a></code>, <code><a href="reference/rblockpois.html">rblockpois()</a></code>).</li>
+<strong>Evaluation</strong>: The co-clustering adjusted Rand index (<code><a href="reference/cari.html">cari()</a></code>) and simulators for Gaussian and binomial block data (<code><a href="reference/rblocknorm.html">rblocknorm()</a></code>, <code><a href="reference/rblockbinom.html">rblockbinom()</a></code>).</li>
 <li>
 <strong>Visualization</strong>: Plots of the reordered data, block distributions, convergence, membership uncertainty and posterior draws.</li>
 </ul>

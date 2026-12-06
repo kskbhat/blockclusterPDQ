@@ -50,6 +50,8 @@
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
+    <li><a class="dropdown-item" href="../articles/membership-rules.html">Membership rules: power and exponential</a></li>
+    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Semi-supervised block clustering</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Plotting BPDQ fits</a></li>
     <li><a class="dropdown-item" href="../articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
   </ul>
@@ -134,9 +136,9 @@ no burn-in or thinning is needed.</p>
 <span><span class="co">#&gt; Column cluster counts: 26 15 19 </span></span>
 <span><span class="co">#&gt; Posterior mean block centers:</span></span>
 <span><span class="co">#&gt;         [,1]    [,2]    [,3]</span></span>
-<span><span class="co">#&gt; [1,]  0.0152 -3.5878  3.4516</span></span>
-<span><span class="co">#&gt; [2,] -3.1252  2.4507  0.4935</span></span>
-<span><span class="co">#&gt; [3,]  3.0491 -0.4373 -2.5390</span></span>
+<span><span class="co">#&gt; [1,]  0.0153 -3.5879  3.4517</span></span>
+<span><span class="co">#&gt; [2,] -3.1252  2.4506  0.4935</span></span>
+<span><span class="co">#&gt; [3,]  3.0491 -0.4372 -2.5390</span></span>
 <span><span class="co">#&gt; 4000 posterior draws in 2 chain(s); see summary() for credible intervals</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -150,24 +152,24 @@ the data.</p>
 <code class="sourceCode R"><span><span class="va">post</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span><span class="op">$</span><span class="va">posterior</span></span>
 <span><span class="va">post</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"parameter"</span>, <span class="st">"mean"</span>, <span class="st">"q2.5"</span>, <span class="st">"q97.5"</span>, <span class="st">"ess"</span>, <span class="st">"rhat"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;      parameter        mean       q2.5      q97.5      ess      rhat</span></span>
-<span><span class="co">#&gt; 1      mu[1,1]  0.01522072 -0.1001079  0.1260073 3955.287 1.0004249</span></span>
-<span><span class="co">#&gt; 2  sigma2[1,1]  1.76671931  1.5644919  1.9992643 3710.943 0.9995933</span></span>
-<span><span class="co">#&gt; 3      mu[1,2] -3.58777665 -3.7541841 -3.4251679 4000.000 1.0002766</span></span>
-<span><span class="co">#&gt; 4  sigma2[1,2]  2.05803391  1.7529999  2.4138311 3709.195 0.9999072</span></span>
-<span><span class="co">#&gt; 5      mu[1,3]  3.45160293  3.2984108  3.5987302 3381.650 1.0012469</span></span>
-<span><span class="co">#&gt; 6  sigma2[1,3]  2.24363114  1.9573663  2.5925131 3925.911 1.0000587</span></span>
-<span><span class="co">#&gt; 7      mu[2,1] -3.12521776 -3.2064683 -3.0447121 4000.000 0.9995178</span></span>
-<span><span class="co">#&gt; 8  sigma2[2,1]  2.05178473  1.8963844  2.2236093 3561.104 1.0004286</span></span>
-<span><span class="co">#&gt; 9      mu[2,2]  2.45065681  2.3452934  2.5564894 3622.992 0.9995917</span></span>
-<span><span class="co">#&gt; 10 sigma2[2,2]  1.99033267  1.7963945  2.2065383 3787.742 0.9997602</span></span>
-<span><span class="co">#&gt; 11     mu[2,3]  0.49350203  0.3997720  0.5881684 4000.000 0.9995543</span></span>
-<span><span class="co">#&gt; 12 sigma2[2,3]  2.03987444  1.8571857  2.2451042 4000.000 0.9995797</span></span>
-<span><span class="co">#&gt; 13     mu[3,1]  3.04912018  2.9564761  3.1445568 3701.215 0.9995865</span></span>
-<span><span class="co">#&gt; 14 sigma2[3,1]  2.02017188  1.8427633  2.2239317 3843.920 1.0000725</span></span>
-<span><span class="co">#&gt; 15     mu[3,2] -0.43726986 -0.5578203 -0.3157534 4000.000 0.9999246</span></span>
-<span><span class="co">#&gt; 16 sigma2[3,2]  1.90901114  1.6944656  2.1570176 4000.000 0.9995497</span></span>
-<span><span class="co">#&gt; 17     mu[3,3] -2.53898443 -2.6494326 -2.4260838 3402.633 1.0001616</span></span>
-<span><span class="co">#&gt; 18 sigma2[3,3]  2.06979424  1.8521210  2.3272049 4000.000 0.9999959</span></span></code></pre></div>
+<span><span class="co">#&gt; 1      mu[1,1]  0.01526776 -0.1004470  0.1255725 3608.294 1.0004315</span></span>
+<span><span class="co">#&gt; 2  sigma2[1,1]  1.76664769  1.5644050  1.9992643 3720.468 0.9996056</span></span>
+<span><span class="co">#&gt; 3      mu[1,2] -3.58789072 -3.7522856 -3.4279627 4000.000 1.0003354</span></span>
+<span><span class="co">#&gt; 4  sigma2[1,2]  2.05821072  1.7529999  2.4140679 3709.819 0.9998616</span></span>
+<span><span class="co">#&gt; 5      mu[1,3]  3.45166632  3.3006648  3.5975870 3669.922 1.0011111</span></span>
+<span><span class="co">#&gt; 6  sigma2[1,3]  2.24362605  1.9562772  2.5925131 3934.468 1.0001973</span></span>
+<span><span class="co">#&gt; 7      mu[2,1] -3.12520873 -3.2065853 -3.0442182 4000.000 0.9995149</span></span>
+<span><span class="co">#&gt; 8  sigma2[2,1]  2.05191642  1.8963844  2.2236093 3565.337 1.0004121</span></span>
+<span><span class="co">#&gt; 9      mu[2,2]  2.45061168  2.3449768  2.5565228 3629.623 0.9996016</span></span>
+<span><span class="co">#&gt; 10 sigma2[2,2]  1.99036226  1.7963945  2.2065383 3794.760 0.9997684</span></span>
+<span><span class="co">#&gt; 11     mu[2,3]  0.49352011  0.3987929  0.5882366 4000.000 0.9995580</span></span>
+<span><span class="co">#&gt; 12 sigma2[2,3]  2.03978980  1.8571857  2.2451042 4000.000 0.9995856</span></span>
+<span><span class="co">#&gt; 13     mu[3,1]  3.04908183  2.9563312  3.1449405 3686.900 0.9995730</span></span>
+<span><span class="co">#&gt; 14 sigma2[3,1]  2.02004178  1.8427633  2.2239093 3839.163 1.0000700</span></span>
+<span><span class="co">#&gt; 15     mu[3,2] -0.43722460 -0.5568434 -0.3144834 4000.000 0.9999172</span></span>
+<span><span class="co">#&gt; 16 sigma2[3,2]  1.90902229  1.6952559  2.1570176 4000.000 0.9995712</span></span>
+<span><span class="co">#&gt; 17     mu[3,3] -2.53899179 -2.6491953 -2.4237944 3404.942 1.0001667</span></span>
+<span><span class="co">#&gt; 18 sigma2[3,3]  2.06976547  1.8521210  2.3272049 4000.000 1.0000977</span></span></code></pre></div>
 <p>The draws themselves are in <code>bfit$draws</code>, arrays of
 dimension draws <span class="math inline">\(\times\)</span> K <span class="math inline">\(\times\)</span> L. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows the
 credible intervals by default, and the posterior draws with
@@ -211,9 +213,9 @@ scale of the data.</p>
 <code class="sourceCode R"><span><span class="va">strong</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BBPDQ.html">BBPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">0</span>, tau <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">strong</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">mu</span> <span class="op">-</span> <span class="va">bfit</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">mu</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       [,1]  [,2]  [,3]</span></span>
-<span><span class="co">#&gt; [1,] -0.01  2.24 -1.96</span></span>
-<span><span class="co">#&gt; [2,]  0.92 -1.03 -0.18</span></span>
-<span><span class="co">#&gt; [3,] -1.10  0.22  1.11</span></span></code></pre></div>
+<span><span class="co">#&gt; [1,] -2.22  3.90 -2.03</span></span>
+<span><span class="co">#&gt; [2,]  5.07 -3.88 -0.71</span></span>
+<span><span class="co">#&gt; [3,] -3.04  1.93  1.20</span></span></code></pre></div>
 <p>A strong prior pulls the block means towards <code>mean</code>.</p>
 </div>
 <div class="section level2 unnumbered">

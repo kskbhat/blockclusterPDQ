@@ -31,6 +31,8 @@
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
+    <li><a class="dropdown-item" href="../articles/membership-rules.html">Membership rules: power and exponential</a></li>
+    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Semi-supervised block clustering</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Plotting BPDQ fits</a></li>
     <li><a class="dropdown-item" href="../articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
   </ul></li>
@@ -62,7 +64,9 @@
 <h3 id="block-clustering-0-1-0">Block clustering<a class="anchor" aria-label="anchor" href="#block-clustering-0-1-0"></a></h3>
 <ul><li>
 <code><a href="../reference/BPDQ.html">BPDQ()</a></code> clusters the rows and columns of a data matrix by block probabilistic distance clustering, with cluster sizes estimated (<code>size_adjust = TRUE</code>, BPDQ) or kept equal (<code>size_adjust = FALSE</code>, BPD).</li>
-<li>Six block distances: <code>"sqeuclidean"</code>, <code>"euclidean"</code>, <code>"mahalanobis"</code>, <code>"gaussian"</code>, <code>"t"</code> (with block-specific degrees of freedom) and <code>"chisquare"</code> (for counts).</li>
+<li>Six block distances: <code>"sqeuclidean"</code>, <code>"euclidean"</code>, <code>"mahalanobis"</code>, <code>"gaussian"</code>, <code>"t"</code> (with block-specific degrees of freedom) and <code>"binomial"</code> (binomial probabilistic distance for ordered categories, given as codes or as factors).</li>
+<li>Two membership rules: <code>rule = "pd"</code>, probability inversely proportional to a power <code>gamma</code> of the distance, and <code>rule = "exp"</code>, probability decaying exponentially with the distance, with cluster sizes estimated as proportions.</li>
+<li>Semi-supervised clustering: known row and column clusters (<code>row_labels</code>, <code>col_labels</code>) guide the starts and are used in every iteration, kept fixed or, with <code>trust</code> below 1, open to correction by the data. <code><a href="../reference/BBPDQ.html">BBPDQ()</a></code> uses them in every posterior assignment draw.</li>
 <li>Several starts (k-means++ or k-means), each run to a stable partition; the best is kept, by the extremal function or the classification log-likelihood depending on the distance. A starting partition can be supplied with <code>row_mem</code> and <code>col_mem</code>.</li>
 <li>Membership probabilities of every row and column, and block parameters on the scale of the data.</li>
 </ul></div>
@@ -76,7 +80,7 @@
 <ul><li>
 <code><a href="../reference/cari.html">cari()</a></code> computes the co-clustering adjusted Rand index.</li>
 <li>
-<code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> and <code><a href="../reference/rblockpois.html">rblockpois()</a></code> simulate Gaussian and Poisson block data.</li>
+<code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> and <code><a href="../reference/rblockbinom.html">rblockbinom()</a></code> simulate Gaussian and binomial block data.</li>
 <li>
 <code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, with plot types <code>"blocks"</code>, <code>"distribution"</code>, <code>"convergence"</code>, <code>"uncertainty"</code> and <code>"trace"</code>.</li>
 </ul></div>

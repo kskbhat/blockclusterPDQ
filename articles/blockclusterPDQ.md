@@ -134,24 +134,47 @@ and gives credible intervals; see
 bfit <- BBPDQ(sim$data, K = 3, L = 3)
 head(summary(bfit)$posterior)
 #>     parameter       mean         sd       q2.5      q97.5      ess      rhat
-#> 1     mu[1,1]  0.5709448 0.05435667  0.4649964  0.6777194 3317.605 1.0009982
-#> 2 sigma2[1,1]  2.0290093 0.11004967  1.8247083  2.2609813 3539.862 1.0009675
-#> 3     mu[1,2] -2.8843062 0.04458235 -2.9683208 -2.7953859 3859.784 0.9996217
-#> 4 sigma2[1,2]  1.9635372 0.08777982  1.7959668  2.1385779 4000.000 1.0000072
-#> 5     mu[1,3]  2.4223227 0.05556803  2.3163278  2.5297791 3783.556 1.0000777
-#> 6 sigma2[1,3]  1.8605186 0.10737582  1.6641748  2.0815530 3463.729 1.0003462
+#> 1     mu[1,1]  0.5710089 0.05434481  0.4649964  0.6777194 3320.661 1.0010197
+#> 2 sigma2[1,1]  2.0290363 0.11004697  1.8247083  2.2609813 3543.501 1.0010250
+#> 3     mu[1,2] -2.8842818 0.04458572 -2.9683208 -2.7953859 3853.856 0.9996152
+#> 4 sigma2[1,2]  1.9636020 0.08778963  1.7959668  2.1385779 4000.000 1.0000481
+#> 5     mu[1,3]  2.4223348 0.05556124  2.3163278  2.5297791 3782.757 1.0000562
+#> 6 sigma2[1,3]  1.8604753 0.10738191  1.6641748  2.0815530 3471.009 1.0003535
 ```
 
-## Count data
+## Known labels
 
-For counts, use the chi-square distance.
+When the clusters of some rows or columns are known, for example items
+that belong to known scales, pass them as `row_labels` or `col_labels`
+(`NA` for unknown). They guide the starts and are kept in every
+iteration; with `trust` below 1 the data can overrule a label.
+
+``` r
+
+set.seed(2)
+lab <- rblocknorm(150, 40, c(0.3, 0.3, 0.4), c(0.5, 0.5),
+  meanmat = matrix(c(0, 1, 2, 2, 0, 1), 3)
+)
+known <- rep(NA, 40)
+known[1:8] <- lab$colclass[1:8]
+semi <- BPDQ(lab$data, K = 3, L = 2, col_labels = known)
+cari(lab$rowclass, lab$colclass, semi$row_mem, semi$col_mem)
+#> [1] 0.984244
+```
+
+## Ordered categories
+
+For Likert-type answers coded \\1, \ldots, m\\ (or ordered factors), use
+the binomial distance.
 
 ``` r
 
 set.seed(1)
-counts <- rblockpois(80, 50, c(0.5, 0.5), c(0.4, 0.6), matrix(c(1, 6, 5, 2), 2))
-cfit <- BPDQ(counts$data, K = 2, L = 2, blockdist = "chisquare")
-cari(counts$rowclass, counts$colclass, cfit$row_mem, cfit$col_mem)
+answers <- rblockbinom(80, 50, c(0.5, 0.5), c(0.4, 0.6),
+  probmat = matrix(c(0.2, 0.7, 0.8, 0.4), 2), m = 5
+)
+bfit2 <- BPDQ(answers$data, K = 2, L = 2, blockdist = "binomial")
+cari(answers$rowclass, answers$colclass, bfit2$row_mem, bfit2$col_mem)
 #> [1] 1
 ```
 

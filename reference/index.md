@@ -43,9 +43,9 @@ draws, for fits from BBPDQ().
 - [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   [`print(`*`<rblocknorm>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   : Generate random Gaussian block data
-- [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
-  [`print(`*`<rblockpois>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
-  : Generate random Poisson block data
+- [`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
+  [`print(`*`<rblockbinom>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
+  : Generate random binomial block data
 
 ## Package
 

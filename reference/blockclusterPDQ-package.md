@@ -17,8 +17,8 @@ Gaussian blocks.
 
 - [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   and
-  [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
-  simulate Gaussian and Poisson block data.
+  [`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
+  simulate Gaussian and binomial block data.
 
 ## See also
 

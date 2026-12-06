@@ -26,6 +26,9 @@ BBPDQ(
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
+  row_labels = NULL,
+  col_labels = NULL,
+  trust = 1,
   verbose = FALSE
 )
 ```
@@ -48,8 +51,7 @@ BBPDQ(
 - size_adjust:
 
   Logical. `TRUE` (default) estimates the row and column cluster sizes
-  (BPDQ); `FALSE` keeps them equal (BPD), which is more reliable when
-  the blocks overlap heavily.
+  (BPDQ); `FALSE` keeps them equal (BPD).
 
 - ndraws:
 
@@ -108,13 +110,24 @@ BBPDQ(
   by the overall mean and standard deviation of the matrix before
   fitting; the block parameters are reported on the original scale. One
   global transformation keeps the block structure intact. Not used with
-  `"chisquare"`.
+  `"binomial"`.
 
 - row_mem, col_mem:
 
   Optional starting row and column partitions, as label vectors or as
   membership matrices (one row per object). Both must be given together;
   a single start is then run from them.
+
+- row_labels, col_labels:
+
+  Optional known row and column clusters for semi-supervised clustering:
+  whole numbers from 1 to `K` (or `L`), or a factor, with `NA` for
+  unknown. See *Semi-supervised clustering*.
+
+- trust:
+
+  Reliability of the known labels, between 0 and 1. `1` (default) fixes
+  them; smaller values let the data overrule them.
 
 - verbose:
 
@@ -165,7 +178,9 @@ For every draw, each row is assigned to the row cluster with the largest
 membership probability given the drawn parameters and the estimated
 column partition, and each column likewise given the estimated row
 partition. The proportions of draws give the assignment probabilities
-`row_prob` and `col_prob`.
+`row_prob` and `col_prob`. Known labels (`row_labels`, `col_labels`) are
+used in the point estimate and in every posterior assignment draw, as in
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
 
 ## References
 
@@ -200,15 +215,15 @@ bfit
 #> Column cluster counts: 16 15 9 
 #> Posterior mean block centers:
 #>         [,1]    [,2]    [,3]
-#> [1,] -2.9873  2.9634  0.0898
-#> [2,]  2.9130 -0.0511 -2.9586
+#> [1,] -2.9854  2.9632  0.0865
+#> [2,]  2.9112 -0.0537 -2.9607
 #> 1000 posterior draws in 2 chain(s); see summary() for credible intervals
 head(summary(bfit)$posterior)
-#>     parameter        mean         sd        q2.5      q97.5       ess      rhat
-#> 1     mu[1,1] -2.98726367 0.04628496 -3.08000271 -2.8976309 1000.0000 0.9986672
-#> 2 sigma2[1,1]  1.12244684 0.06708515  1.00752997  1.2702823  617.4584 1.0024209
-#> 3     mu[1,2]  2.96339096 0.04426956  2.87926025  3.0498742  917.5802 0.9997098
-#> 4 sigma2[1,2]  1.07867458 0.06665301  0.96271634  1.2179282  925.6389 1.0006872
-#> 5     mu[1,3]  0.08977481 0.05934482 -0.02668439  0.1988109  987.4916 1.0002164
-#> 6 sigma2[1,3]  1.07426271 0.08639549  0.91336650  1.2502165  984.5886 0.9998190
+#>     parameter        mean         sd        q2.5      q97.5      ess      rhat
+#> 1     mu[1,1] -2.98540593 0.04207569 -3.07019816 -2.9060604 842.3402 0.9980768
+#> 2 sigma2[1,1]  1.12274106 0.06715896  1.00752997  1.2702823 484.7934 1.0017884
+#> 3     mu[1,2]  2.96321675 0.04509996  2.87902559  3.0508386 941.2209 0.9982247
+#> 4 sigma2[1,2]  1.07847371 0.06674177  0.96129892  1.2179282 907.7299 0.9999455
+#> 5     mu[1,3]  0.08654476 0.05673011 -0.02112482  0.2000298 894.5127 0.9984236
+#> 6 sigma2[1,3]  1.07410507 0.08644686  0.91336650  1.2502165 986.0921 0.9996356
 ```

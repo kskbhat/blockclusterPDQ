@@ -13,7 +13,18 @@
   BPD).
 - Six block distances: `"sqeuclidean"`, `"euclidean"`, `"mahalanobis"`,
   `"gaussian"`, `"t"` (with block-specific degrees of freedom) and
-  `"chisquare"` (for counts).
+  `"binomial"` (binomial probabilistic distance for ordered categories,
+  given as codes or as factors).
+- Two membership rules: `rule = "pd"`, probability inversely
+  proportional to a power `gamma` of the distance, and `rule = "exp"`,
+  probability decaying exponentially with the distance, with cluster
+  sizes estimated as proportions.
+- Semi-supervised clustering: known row and column clusters
+  (`row_labels`, `col_labels`) guide the starts and are used in every
+  iteration, kept fixed or, with `trust` below 1, open to correction by
+  the data.
+  [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+  uses them in every posterior assignment draw.
 - Several starts (k-means++ or k-means), each run to a stable partition;
   the best is kept, by the extremal function or the classification
   log-likelihood depending on the distance. A starting partition can be
@@ -36,8 +47,8 @@
   computes the co-clustering adjusted Rand index.
 - [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   and
-  [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
-  simulate Gaussian and Poisson block data.
+  [`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
+  simulate Gaussian and binomial block data.
 - [`print()`](https://rdrr.io/r/base/print.html),
   [`summary()`](https://rdrr.io/r/base/summary.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods, with

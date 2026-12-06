@@ -35,6 +35,8 @@ version (BPDQ)."><meta property="og:image" content="https://kskbhat.github.io/bl
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
+    <li><a class="dropdown-item" href="../articles/membership-rules.html">Membership rules: power and exponential</a></li>
+    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Semi-supervised block clustering</a></li>
     <li><a class="dropdown-item" href="../articles/plotting.html">Plotting BPDQ fits</a></li>
     <li><a class="dropdown-item" href="../articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
   </ul></li>
@@ -72,15 +74,20 @@ version (BPDQ).</p>
 <span>  <span class="va">X</span>,</span>
 <span>  <span class="va">K</span>,</span>
 <span>  <span class="va">L</span>,</span>
-<span>  blockdist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sqeuclidean"</span>, <span class="st">"euclidean"</span>, <span class="st">"mahalanobis"</span>, <span class="st">"gaussian"</span>, <span class="st">"t"</span>, <span class="st">"chisquare"</span><span class="op">)</span>,</span>
+<span>  blockdist <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sqeuclidean"</span>, <span class="st">"euclidean"</span>, <span class="st">"mahalanobis"</span>, <span class="st">"gaussian"</span>, <span class="st">"t"</span>, <span class="st">"binomial"</span><span class="op">)</span>,</span>
 <span>  size_adjust <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  init <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"kmeanspp"</span>, <span class="st">"kmeans"</span><span class="op">)</span>,</span>
+<span>  rule <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"pd"</span>, <span class="st">"exp"</span><span class="op">)</span>,</span>
+<span>  gamma <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  nstart <span class="op">=</span> <span class="fl">10</span>,</span>
 <span>  maxit <span class="op">=</span> <span class="fl">200</span>,</span>
 <span>  tol <span class="op">=</span> <span class="fl">1e-06</span>,</span>
 <span>  std <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  row_mem <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  col_mem <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  row_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  col_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  trust <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
@@ -121,24 +128,43 @@ probabilistic distance of Tortora et al. (2020).</p></dd>
 the Student-t probabilistic distance, with block-specific
 \(\nu\); for heavy-tailed data.</p></dd>
 
-<dt><code>"chisquare"</code></dt>
-<dd><p>\(|x-\mu|/\sqrt{\mu}\), for non-negative
-counts.</p></dd>
+<dt><code>"binomial"</code></dt>
+<dd><p>the binomial probabilistic distance
+\(-\log P(x-1)\), with \(x - 1 \sim
+      \mathrm{Binomial}(m-1, \pi)\) in the block. For ordered categories
+with one peak per block.</p></dd>
 
 
-</dl></dd>
+</dl><p>For <code>"binomial"</code>, <code>X</code> holds category codes \(1, \ldots, m\), or
+factors (all columns share the same levels; ordered factors keep their
+order). The number of categories \(m\) is the largest code. This
+distance is bounded, and the size update of
+BPDQ can then let one cluster absorb the others; when the size update
+empties a cluster, the equal-size (BPD) solution of that start is kept,
+and the result reports <code>size_adjust = FALSE</code>.</p></dd>
 
 
 <dt id="arg-size-adjust">size_adjust<a class="anchor" aria-label="anchor" href="#arg-size-adjust"></a></dt>
 <dd><p>Logical. <code>TRUE</code> (default) estimates the row and column
-cluster sizes (BPDQ); <code>FALSE</code> keeps them equal (BPD), which is more
-reliable when the blocks overlap heavily.</p></dd>
+cluster sizes (BPDQ); <code>FALSE</code> keeps them equal (BPD).</p></dd>
 
 
 <dt id="arg-init">init<a class="anchor" aria-label="anchor" href="#arg-init"></a></dt>
 <dd><p>Starting partitions: <code>"kmeanspp"</code> (default; k-means++ seeding of
 the rows and of the columns) or <code>"kmeans"</code> (k-means on the rows and on the
 columns). Ignored when <code>row_mem</code> and <code>col_mem</code> are given.</p></dd>
+
+
+<dt id="arg-rule">rule<a class="anchor" aria-label="anchor" href="#arg-rule"></a></dt>
+<dd><p>Membership rule: <code>"pd"</code> (default; probability inversely
+proportional to a power of the distance) or <code>"exp"</code> (probability
+decaying exponentially with the distance). See <em>Membership rules</em>.</p></dd>
+
+
+<dt id="arg-gamma">gamma<a class="anchor" aria-label="anchor" href="#arg-gamma"></a></dt>
+<dd><p>Positive exponent (<code>"pd"</code>) or rate (<code>"exp"</code>) of the
+membership rule. Default 1. Under <code>"pd"</code> with equal sizes it changes the
+probabilities but not the partition.</p></dd>
 
 
 <dt id="arg-nstart">nstart<a class="anchor" aria-label="anchor" href="#arg-nstart"></a></dt>
@@ -158,13 +184,24 @@ columns). Ignored when <code>row_mem</code> and <code>col_mem</code> are given.<
 scaled by the overall mean and standard deviation of the matrix before
 fitting; the block parameters are reported on the original scale. One
 global transformation keeps the block structure intact. Not used with
-<code>"chisquare"</code>.</p></dd>
+<code>"binomial"</code>.</p></dd>
 
 
 <dt id="arg-row-mem-col-mem">row_mem, col_mem<a class="anchor" aria-label="anchor" href="#arg-row-mem-col-mem"></a></dt>
 <dd><p>Optional starting row and column partitions, as label
 vectors or as membership matrices (one row per object). Both must be given
 together; a single start is then run from them.</p></dd>
+
+
+<dt id="arg-row-labels-col-labels">row_labels, col_labels<a class="anchor" aria-label="anchor" href="#arg-row-labels-col-labels"></a></dt>
+<dd><p>Optional known row and column clusters for
+semi-supervised clustering: whole numbers from 1 to <code>K</code> (or <code>L</code>), or a
+factor, with <code>NA</code> for unknown. See <em>Semi-supervised clustering</em>.</p></dd>
+
+
+<dt id="arg-trust">trust<a class="anchor" aria-label="anchor" href="#arg-trust"></a></dt>
+<dd><p>Reliability of the known labels, between 0 and 1. <code>1</code>
+(default) fixes them; smaller values let the data overrule them.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -180,8 +217,12 @@ together; a single start is then run from them.</p></dd>
 <dt>K, L</dt>
 <dd><p>Numbers of row and column clusters.</p></dd>
 
-<dt>blockdist, size_adjust</dt>
+<dt>blockdist, size_adjust, rule, gamma</dt>
 <dd><p>The settings used.</p></dd>
+
+<dt>row_labels, col_labels, trust</dt>
+<dd><p>The known labels and their trust
+(<code>NULL</code> when none were given).</p></dd>
 
 <dt>row_mem, col_mem</dt>
 <dd><p>Row and column cluster labels.</p></dd>
@@ -195,7 +236,9 @@ probabilities.</p></dd>
 
 <dt>params</dt>
 <dd><p>Block parameters on the data scale: <code>mu</code>, and <code>sigma2</code> and
-<code>df</code> where the distance has them (K x L matrices).</p></dd>
+<code>df</code> where the distance has them (K x L matrices). For <code>"binomial"</code>,
+<code>mu</code> is the block mean code, <code>prob</code> the binomial probabilities and
+<code>levels</code> the category labels.</p></dd>
 
 <dt>objective, objective_trace</dt>
 <dd><p>Extremal function at the solution and at
@@ -231,14 +274,70 @@ distances.</p></li>
 </ol><p>Rows and columns are assigned to their most probable cluster inside the
 iterations. The membership probabilities of every row and column are
 returned at the solution. Several starts are run and the best one is kept:
-by the smallest extremal function for the <code>"sqeuclidean"</code>, <code>"euclidean"</code>
-and <code>"chisquare"</code> distances, and by the classification log-likelihood of a
-Gaussian block model otherwise.</p>
+by the smallest extremal function for the <code>"sqeuclidean"</code> and
+<code>"euclidean"</code> distances and for <code>rule = "exp"</code>, by the binomial
+classification log-likelihood for <code>"binomial"</code>, and by the classification
+log-likelihood of a Gaussian block model otherwise.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="membership-rules">Membership rules<a class="anchor" aria-label="anchor" href="#membership-rules"></a></h2>
+
+
+<p>Two rules link the membership probability \(p_{ik}\) of row \(i\) in
+row cluster \(k\) to its marginal distance \(d_{ik}\) and the cluster
+size \(q_k\) (and likewise for columns):</p><dl><dt><code>rule = "pd"</code></dt>
+<dd><p>\(p_{ik} \propto q_k / d_{ik}^{\gamma}\), the
+power principle \(p\, d^{\gamma}/q = \) constant of Iyigun (2008,
+Sec. 3.2.8); \(\gamma = 1\) is PD clustering. The sizes are
+\(q_k \propto (\sum_{i \in k} d_{ik}^{\gamma})^{1/2}\).</p></dd>
+
+<dt><code>rule = "exp"</code></dt>
+<dd><p>\(p_{ik} \propto q_k \exp(-\gamma d_{ik})\),
+the exponential principle of Iyigun (2008, Sec. 3.3) with cluster
+sizes. It follows from minimizing \(\sum_{ik} p_{ik} d_{ik} +
+    \sum_{ik} p_{ik} \log(p_{ik}/q_k)\) subject to \(\sum_k q_k = 1\),
+which gives \(q_k = \sum_i p_{ik}/n\), the proportion of rows in
+cluster \(k\). The distances of <code>"gaussian"</code>, <code>"t"</code> and
+<code>"mahalanobis"</code> then include the normalizing term of their density
+(Gaussian, Student-t and Laplace), so that \(d\) is a negative
+log-density.</p></dd>
+
+
+</dl><p>With hard memberships and the <code>"pd"</code> size update, the extremal function at
+the optimal sizes is \((\sum_k S_k^{1/2})^2/n\), where \(S_k\) is the
+distance sum of cluster \(k\); merging two clusters lowers it whenever it
+less than doubles their distance sum, so overlapping clusters tend to
+merge. A larger \(\gamma\) sharpens the distance ratios and resists
+this. The <code>"exp"</code> rule has no such tendency, and is the safer choice for
+overlapping blocks, blocks with different spreads, and categorical data.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="semi-supervised-clustering">Semi-supervised clustering<a class="anchor" aria-label="anchor" href="#semi-supervised-clustering"></a></h2>
+
+
+<p>When some row or column clusters are known, give them in <code>row_labels</code> and
+<code>col_labels</code> (cluster numbers, <code>NA</code> for unknown). The labels are used
+throughout the fit:</p><ul><li><p>starts: the first start groups the labeled side by its labels and
+the other side by its profile over those groups, the second joins
+unlabeled objects to the nearest labeled group, and random starts
+are renumbered to agree with the labels before they are fixed;</p></li>
+<li><p>iterations: a labeled object with label indicator \(r\) has
+membership \(\theta r + (1-\theta) p\), where \(p\) is its
+unsupervised membership and \(\theta\) = <code>trust</code>; this minimizes
+\((1-\theta)\sum_k d_k p_k^2 + \theta \sum_k d_k (p_k-r_k)^2\)
+(Iyigun, 2008, Ch. 10);</p></li>
+<li><p>results: the returned memberships and probabilities include the
+labels.</p></li>
+</ul><p>With <code>trust = 1</code> (default) the labels are fixed, as in the semi-supervised
+latent block models of the blockcluster package; with <code>trust &lt; 1</code> the
+data can overrule a label.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
 <em>Journal of Classification</em>, 25(1), 5–26.</p>
+<p>Iyigun, C. (2008). <em>Probabilistic Distance Clustering</em>. PhD thesis,
+Rutgers, The State University of New Jersey. <a href="https://doi.org/10.7282/T3JW8F81" class="external-link">doi:10.7282/T3JW8F81</a></p>
 <p>Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 adjusted for cluster size. <em>Probability in the Engineering and
 Informational Sciences</em>, 22(4), 603–621.</p>

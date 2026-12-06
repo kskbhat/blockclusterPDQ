@@ -31,8 +31,14 @@ classification versions of the block EM algorithm of [Govaert & Nadif
   [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
   adds posterior distributions of the block means and variances.
 - **Six block distances**: Squared Euclidean, Euclidean, Mahalanobis,
-  Gaussian, Student-t and chi-square, for continuous, heavy-tailed and
-  count data.
+  Gaussian, Student-t and binomial, for continuous, heavy-tailed and
+  ordered categorical data.
+- **Two membership rules**: the classical power rule (`rule = "pd"`) and
+  an exponential rule (`rule = "exp"`) with cluster sizes estimated as
+  proportions, which keeps overlapping or unequally spread blocks apart.
+- **Semi-supervised**: known row or column clusters (`row_labels`,
+  `col_labels`) guide the starts and are used in every iteration, fixed
+  or, with `trust` below 1, open to correction.
 - **Stable and fast**: Rows and columns are assigned to their most
   probable cluster inside the iterations, several starts are compared,
   and every computation works block by block, so large matrices fit in
@@ -43,9 +49,9 @@ classification versions of the block EM algorithm of [Govaert & Nadif
   from exact independent draws.
 - **Evaluation**: The co-clustering adjusted Rand index
   ([`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md))
-  and simulators for Gaussian and Poisson block data
+  and simulators for Gaussian and binomial block data
   ([`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md),
-  [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)).
+  [`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)).
 - **Visualization**: Plots of the reordered data, block distributions,
   convergence, membership uncertainty and posterior draws.
 
