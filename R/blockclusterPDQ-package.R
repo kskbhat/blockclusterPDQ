@@ -8,8 +8,8 @@
 #'   \item [BPDQ()] fits block PD and PDQ clustering with six block distances.
 #'   \item [BBPDQ()] fits the Bayesian version for Gaussian blocks.
 #'   \item [cari()] compares two block partitions.
-#'   \item [rblocknorm()] and [rblockpois()] simulate Gaussian and Poisson
-#'     block data.
+#'   \item [rblocknorm()] and [rblockbinom()] simulate Gaussian and
+#'     binomial block data.
 #' }
 #'
 #' @keywords internal

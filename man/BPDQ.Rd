@@ -8,15 +8,20 @@ BPDQ(
   X,
   K,
   L,
-  blockdist = c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t", "chisquare"),
+  blockdist = c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t", "binomial"),
   size_adjust = TRUE,
   init = c("kmeanspp", "kmeans"),
+  rule = c("pd", "exp"),
+  gamma = 1,
   nstart = 10,
   maxit = 200,
   tol = 1e-06,
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
+  row_labels = NULL,
+  col_labels = NULL,
+  trust = 1,
   verbose = FALSE
 )
 }
@@ -38,17 +43,33 @@ probabilistic distance of Tortora et al. (2020).}
 \item{\code{"t"}}{\eqn{\frac{\nu+1}{2}\log\{1+(x-\mu)^2/(\nu\sigma^2)\}},
 the Student-t probabilistic distance, with block-specific
 \eqn{\nu}; for heavy-tailed data.}
-\item{\code{"chisquare"}}{\eqn{|x-\mu|/\sqrt{\mu}}, for non-negative
-counts.}
-}}
+\item{\code{"binomial"}}{the binomial probabilistic distance
+\eqn{-\log P(x-1)}, with \eqn{x - 1 \sim
+      \mathrm{Binomial}(m-1, \pi)} in the block. For ordered categories
+with one peak per block.}
+}
+For \code{"binomial"}, \code{X} holds category codes \eqn{1, \ldots, m}, or
+factors (all columns share the same levels; ordered factors keep their
+order). The number of categories \eqn{m} is the largest code. This
+distance is bounded, and the size update of
+BPDQ can then let one cluster absorb the others; when the size update
+empties a cluster, the equal-size (BPD) solution of that start is kept,
+and the result reports \code{size_adjust = FALSE}.}
 
 \item{size_adjust}{Logical. \code{TRUE} (default) estimates the row and column
-cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD), which is more
-reliable when the blocks overlap heavily.}
+cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD).}
 
 \item{init}{Starting partitions: \code{"kmeanspp"} (default; k-means++ seeding of
 the rows and of the columns) or \code{"kmeans"} (k-means on the rows and on the
 columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
+
+\item{rule}{Membership rule: \code{"pd"} (default; probability inversely
+proportional to a power of the distance) or \code{"exp"} (probability
+decaying exponentially with the distance). See \emph{Membership rules}.}
+
+\item{gamma}{Positive exponent (\code{"pd"}) or rate (\code{"exp"}) of the
+membership rule. Default 1. Under \code{"pd"} with equal sizes it changes the
+probabilities but not the partition.}
 
 \item{nstart}{Number of starts.}
 
@@ -60,11 +81,18 @@ columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
 scaled by the overall mean and standard deviation of the matrix before
 fitting; the block parameters are reported on the original scale. One
 global transformation keeps the block structure intact. Not used with
-\code{"chisquare"}.}
+\code{"binomial"}.}
 
 \item{row_mem, col_mem}{Optional starting row and column partitions, as label
 vectors or as membership matrices (one row per object). Both must be given
 together; a single start is then run from them.}
+
+\item{row_labels, col_labels}{Optional known row and column clusters for
+semi-supervised clustering: whole numbers from 1 to \code{K} (or \code{L}), or a
+factor, with \code{NA} for unknown. See \emph{Semi-supervised clustering}.}
+
+\item{trust}{Reliability of the known labels, between 0 and 1. \code{1}
+(default) fixes them; smaller values let the data overrule them.}
 
 \item{verbose}{Logical; report the progress of each start.}
 }
@@ -72,13 +100,17 @@ together; a single start is then run from them.}
 An object of class \code{"BPDQ"}, a list with
 \item{data}{The data matrix.}
 \item{K, L}{Numbers of row and column clusters.}
-\item{blockdist, size_adjust}{The settings used.}
+\item{blockdist, size_adjust, rule, gamma}{The settings used.}
+\item{row_labels, col_labels, trust}{The known labels and their trust
+(\code{NULL} when none were given).}
 \item{row_mem, col_mem}{Row and column cluster labels.}
 \item{row_prob, col_prob}{Row (n x K) and column (d x L) membership
 probabilities.}
 \item{row_size, col_size}{Row and column cluster sizes.}
 \item{params}{Block parameters on the data scale: \code{mu}, and \code{sigma2} and
-\code{df} where the distance has them (K x L matrices).}
+\code{df} where the distance has them (K x L matrices). For \code{"binomial"},
+\code{mu} is the block mean code, \code{prob} the binomial probabilities and
+\code{levels} the category labels.}
 \item{objective, objective_trace}{Extremal function at the solution and at
 every iteration of the selected start.}
 \item{iterations, converged}{Iterations of the selected start and whether
@@ -110,10 +142,63 @@ distances.
 Rows and columns are assigned to their most probable cluster inside the
 iterations. The membership probabilities of every row and column are
 returned at the solution. Several starts are run and the best one is kept:
-by the smallest extremal function for the \code{"sqeuclidean"}, \code{"euclidean"}
-and \code{"chisquare"} distances, and by the classification log-likelihood of a
-Gaussian block model otherwise.
+by the smallest extremal function for the \code{"sqeuclidean"} and
+\code{"euclidean"} distances and for \code{rule = "exp"}, by the binomial
+classification log-likelihood for \code{"binomial"}, and by the classification
+log-likelihood of a Gaussian block model otherwise.
 }
+\section{Membership rules}{
+
+Two rules link the membership probability \eqn{p_{ik}} of row \eqn{i} in
+row cluster \eqn{k} to its marginal distance \eqn{d_{ik}} and the cluster
+size \eqn{q_k} (and likewise for columns):
+\describe{
+\item{\code{rule = "pd"}}{\eqn{p_{ik} \propto q_k / d_{ik}^{\gamma}}, the
+power principle \eqn{p\, d^{\gamma}/q = } constant of Iyigun (2008,
+Sec. 3.2.8); \eqn{\gamma = 1} is PD clustering. The sizes are
+\eqn{q_k \propto (\sum_{i \in k} d_{ik}^{\gamma})^{1/2}}.}
+\item{\code{rule = "exp"}}{\eqn{p_{ik} \propto q_k \exp(-\gamma d_{ik})},
+the exponential principle of Iyigun (2008, Sec. 3.3) with cluster
+sizes. It follows from minimizing \eqn{\sum_{ik} p_{ik} d_{ik} +
+    \sum_{ik} p_{ik} \log(p_{ik}/q_k)} subject to \eqn{\sum_k q_k = 1},
+which gives \eqn{q_k = \sum_i p_{ik}/n}, the proportion of rows in
+cluster \eqn{k}. The distances of \code{"gaussian"}, \code{"t"} and
+\code{"mahalanobis"} then include the normalizing term of their density
+(Gaussian, Student-t and Laplace), so that \eqn{d} is a negative
+log-density.}
+}
+With hard memberships and the \code{"pd"} size update, the extremal function at
+the optimal sizes is \eqn{(\sum_k S_k^{1/2})^2/n}, where \eqn{S_k} is the
+distance sum of cluster \eqn{k}; merging two clusters lowers it whenever it
+less than doubles their distance sum, so overlapping clusters tend to
+merge. A larger \eqn{\gamma} sharpens the distance ratios and resists
+this. The \code{"exp"} rule has no such tendency, and is the safer choice for
+overlapping blocks, blocks with different spreads, and categorical data.
+}
+
+\section{Semi-supervised clustering}{
+
+When some row or column clusters are known, give them in \code{row_labels} and
+\code{col_labels} (cluster numbers, \code{NA} for unknown). The labels are used
+throughout the fit:
+\itemize{
+\item starts: the first start groups the labeled side by its labels and
+the other side by its profile over those groups, the second joins
+unlabeled objects to the nearest labeled group, and random starts
+are renumbered to agree with the labels before they are fixed;
+\item iterations: a labeled object with label indicator \eqn{r} has
+membership \eqn{\theta r + (1-\theta) p}, where \eqn{p} is its
+unsupervised membership and \eqn{\theta} = \code{trust}; this minimizes
+\eqn{(1-\theta)\sum_k d_k p_k^2 + \theta \sum_k d_k (p_k-r_k)^2}
+(Iyigun, 2008, Ch. 10);
+\item results: the returned memberships and probabilities include the
+labels.
+}
+With \code{trust = 1} (default) the labels are fixed, as in the semi-supervised
+latent block models of the blockcluster package; with \code{trust < 1} the
+data can overrule a label.
+}
+
 \examples{
 set.seed(1)
 sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
@@ -126,6 +211,9 @@ cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 \references{
 Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
 \emph{Journal of Classification}, 25(1), 5--26.
+
+Iyigun, C. (2008). \emph{Probabilistic Distance Clustering}. PhD thesis,
+Rutgers, The State University of New Jersey. \doi{10.7282/T3JW8F81}
 
 Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 adjusted for cluster size. \emph{Probability in the Engineering and

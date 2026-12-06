@@ -31,28 +31,40 @@ rblocknorm <- function(row, col, row.size, col.size, meanmat, sigmamat = NULL) {
             class = "rblocknorm")
 }
 
-#' Generate random Poisson block data
+#' Generate random binomial block data
+#'
+#' Simulates a matrix of ordered category codes \eqn{1, \ldots, m}: the entry
+#' in block (k, l) is \eqn{1 + Y} with \eqn{Y \sim \mathrm{Binomial}(m - 1,
+#' \pi_{kl})}. This is the model behind `blockdist = "binomial"` in [BPDQ()].
 #'
 #' @inheritParams rblocknorm
-#' @param lambdamat K x L matrix of block Poisson rates.
-#' @return An object of class `rblockpois`: a list with `data`, `rowclass`
-#'   and `colclass`.
+#' @param probmat K x L matrix of block success probabilities \eqn{\pi_{kl}}.
+#' @param m Number of categories (at least 2).
+#' @return An object of class `rblockbinom`: a list with `data` (codes 1 to
+#'   m), `rowclass` and `colclass`.
 #' @export
 #' @examples
-#' sim <- rblockpois(100, 100, c(0.4, 0.6), c(0.5, 0.5), matrix(c(1, 3, 2, 4), 2))
-#' dim(sim$data)
-rblockpois <- function(row, col, row.size, col.size, lambdamat) {
-  lambdamat <- as.matrix(lambdamat)
-  .check_block_dims(row.size, col.size, lambdamat, lambdamat)
+#' sim <- rblockbinom(100, 40, c(0.5, 0.5), c(0.5, 0.5),
+#'   probmat = matrix(c(0.2, 0.8, 0.6, 0.3), 2), m = 5
+#' )
+#' table(sim$data)
+rblockbinom <- function(row, col, row.size, col.size, probmat, m) {
+  probmat <- as.matrix(probmat)
+  .check_block_dims(row.size, col.size, probmat, probmat)
+  if (any(probmat < 0 | probmat > 1)) stop("probmat must be between 0 and 1.")
+  if (!is.numeric(m) || length(m) != 1 || m < 2 || m != round(m)) {
+    stop("m must be a whole number of at least 2.")
+  }
   rowclass <- sample.int(length(row.size), row, replace = TRUE, prob = row.size)
   colclass <- sample.int(length(col.size), col, replace = TRUE, prob = col.size)
-  data <- matrix(stats::rpois(row * col, lambdamat[rowclass, colclass, drop = FALSE]), row, col)
+  P <- probmat[rowclass, colclass, drop = FALSE]
+  data <- matrix(1L + stats::rbinom(row * col, m - 1, P), row, col)
   structure(list(data = data, rowclass = rowclass, colclass = colclass),
-            class = "rblockpois")
+            class = "rblockbinom")
 }
 
 #' @rdname rblocknorm
-#' @param x An object from `rblocknorm()` or `rblockpois()`.
+#' @param x An object from `rblocknorm()`.
 #' @param ... Unused.
 #' @export
 print.rblocknorm <- function(x, ...) {
@@ -62,9 +74,11 @@ print.rblocknorm <- function(x, ...) {
   invisible(x)
 }
 
-#' @rdname rblockpois
+#' @rdname rblockbinom
+#' @param x An object from `rblockbinom()`.
+#' @param ... Unused.
 #' @export
-print.rblockpois <- print.rblocknorm
+print.rblockbinom <- print.rblocknorm
 
 .check_block_dims <- function(row.size, col.size, m1, m2) {
   bad_dims <- nrow(m1) != length(row.size) || ncol(m1) != length(col.size) ||

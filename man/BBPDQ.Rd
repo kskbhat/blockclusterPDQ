@@ -19,6 +19,9 @@ BBPDQ(
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
+  row_labels = NULL,
+  col_labels = NULL,
+  trust = 1,
   verbose = FALSE
 )
 }
@@ -30,8 +33,7 @@ BBPDQ(
 \item{L}{Number of column clusters (at least 2).}
 
 \item{size_adjust}{Logical. \code{TRUE} (default) estimates the row and column
-cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD), which is more
-reliable when the blocks overlap heavily.}
+cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD).}
 
 \item{ndraws}{Number of posterior draws per chain.}
 
@@ -64,11 +66,18 @@ columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
 scaled by the overall mean and standard deviation of the matrix before
 fitting; the block parameters are reported on the original scale. One
 global transformation keeps the block structure intact. Not used with
-\code{"chisquare"}.}
+\code{"binomial"}.}
 
 \item{row_mem, col_mem}{Optional starting row and column partitions, as label
 vectors or as membership matrices (one row per object). Both must be given
 together; a single start is then run from them.}
+
+\item{row_labels, col_labels}{Optional known row and column clusters for
+semi-supervised clustering: whole numbers from 1 to \code{K} (or \code{L}), or a
+factor, with \code{NA} for unknown. See \emph{Semi-supervised clustering}.}
+
+\item{trust}{Reliability of the known labels, between 0 and 1. \code{1}
+(default) fixes them; smaller values let the data overrule them.}
 
 \item{verbose}{Logical; report the progress of each start.}
 }
@@ -113,7 +122,8 @@ For every draw, each row is assigned to the row cluster with the largest
 membership probability given the drawn parameters and the estimated column
 partition, and each column likewise given the estimated row partition. The
 proportions of draws give the assignment probabilities \code{row_prob} and
-\code{col_prob}.
+\code{col_prob}. Known labels (\code{row_labels}, \code{col_labels}) are used in the point
+estimate and in every posterior assignment draw, as in \code{\link[=BPDQ]{BPDQ()}}.
 }
 \examples{
 set.seed(1)

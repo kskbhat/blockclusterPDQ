@@ -9,12 +9,23 @@
 .tiny <- 1e-10
 
 .distances <- c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t",
-                "chisquare")
+                "binomial")
+
+# Distances for category codes 1, ..., m. For these, block (k, l) keeps a
+# table tab[k, l, c] = d_kl(c) of its distance to every category c, and the
+# distance of an entry is a lookup in that table.
+.categorical <- "binomial"
 
 .var_floor <- function(X) max(1e-6 * stats::var(as.vector(X)), 1e-8)
 
 # Distance of the entries x (vector or matrix) to block (k, l).
 .block_dist <- function(x, k, l, theta, blockdist) {
+  if (blockdist %in% .categorical) {
+    out <- theta$tab[k, l, ][x]
+    dim(out) <- dim(x)
+    out[out < .tiny] <- .tiny
+    return(out)
+  }
   mu <- theta$mu[k, l]
   out <- switch(
     blockdist,
@@ -24,11 +35,31 @@
     # log of the density at its mode over the density at x
     gaussian    = 0.5 * (x - mu)^2 / theta$sigma2[k, l],
     t           = 0.5 * (theta$df[k, l] + 1) *
-      log1p((x - mu)^2 / (theta$df[k, l] * theta$sigma2[k, l])),
-    chisquare   = abs(x - mu) / sqrt(mu)
+      log1p((x - mu)^2 / (theta$df[k, l] * theta$sigma2[k, l]))
   )
   out[out < .tiny] <- .tiny
+  # Rule "exp" uses the full negative log-density: add the block's
+  # normalizing term (see .log_norm()).
+  if (!is.null(theta$offset)) out <- out + theta$offset[k, l]
   out
+}
+
+# Block normalizing terms that turn the distances into negative log-densities
+# under rule "exp": Gaussian 0.5 log(2 pi sigma2), Student-t its log
+# normalizing constant, and Mahalanobis (a Laplace density with scale sigma)
+# log(2 sigma). Distances without a block scale get none.
+.log_norm <- function(theta, blockdist) {
+  s2 <- theta$sigma2
+  switch(
+    blockdist,
+    gaussian = 0.5 * log(2 * pi * s2),
+    t = {
+      nu <- theta$df
+      -(lgamma((nu + 1) / 2) - lgamma(nu / 2) - 0.5 * log(nu * pi * s2))
+    },
+    mahalanobis = log(2 * sqrt(s2)),
+    NULL
+  )
 }
 
 # Index sets of the row and column clusters.
@@ -62,13 +93,21 @@
   out
 }
 
-# Extremal function F = sum_kl sum_{ij in block} d_kl(x_ij) / (q_k q_l).
-.objective <- function(X, rows, cols, qr, qc, theta, blockdist) {
+# Extremal function. Rule "pd": F = sum_kl sum_{ij in block} d_kl(x_ij) /
+# (q_k q_l). Rule "exp": F = gamma sum_kl sum_{ij in block} d_kl(x_ij) -
+# sum_k n_k log q_k - sum_l d_l log q_l, the hard-membership form of the
+# entropy-smoothed principle (a classification log-likelihood, up to sign,
+# when d is a negative log-density and gamma = 1).
+.objective <- function(X, rows, cols, qr, qc, theta, blockdist, rule = "pd", gamma = 1) {
   s <- 0
   for (k in seq_along(rows)) for (l in seq_along(cols)) {
     if (!length(rows[[k]]) || !length(cols[[l]])) next
     x <- X[rows[[k]], cols[[l]]]
-    s <- s + sum(.block_dist(x, k, l, theta, blockdist)) / (qr[k] * qc[l])
+    bd <- sum(.block_dist(x, k, l, theta, blockdist))
+    s <- s + if (rule == "exp") gamma * bd else bd / (qr[k] * qc[l])
+  }
+  if (rule == "exp") {
+    s <- s - sum(lengths(rows) * log(qr)) - sum(lengths(cols) * log(qc))
   }
   s
 }
@@ -90,7 +129,12 @@
   theta <- list(mu = mu)
   if (blockdist %in% c("mahalanobis", "gaussian", "t")) theta$sigma2 <- s2
   if (blockdist == "t") theta$df <- matrix(20, K, L)
-  if (blockdist == "chisquare") theta$mu <- pmax(mu, 1e-6)
+  if (blockdist %in% .categorical) {
+    m <- max(X)
+    theta$ncat <- m
+    theta$tab <- array(1, c(K, L, m))
+    if (blockdist == "binomial") theta$prob <- matrix(0.5, K, L)
+  }
   theta
 }
 
@@ -124,8 +168,11 @@
         new$sigma2[k, l] <- p[2]
         new$df[k, l] <- p[3]
       },
-      chisquare = {
-        new$mu[k, l] <- .chisq_center(x)
+      binomial = {
+        pr <- min(max((mean(x) - 1) / (theta$ncat - 1), 1e-6), 1 - 1e-6)
+        new$prob[k, l] <- pr
+        new$mu[k, l] <- 1 + (theta$ncat - 1) * pr
+        new$tab[k, l, ] <- -stats::dbinom(seq_len(theta$ncat) - 1, theta$ncat - 1, pr, log = TRUE)
       }
     )
   }
@@ -155,11 +202,4 @@
   }
   df <- exp(stats::optimize(loglik, log(c(0.5, 200)), maximum = TRUE, tol = 1e-4)$maximum)
   c(mu, s2, df)
-}
-
-# Center minimizing sum |x - m| / sqrt(m) over m > 0.
-.chisq_center <- function(x) {
-  hi <- max(x)
-  if (hi <= 0) return(1e-6)
-  stats::optimize(function(m) sum(abs(x - m)) / sqrt(m), c(1e-6, hi), tol = 1e-10)$minimum
 }

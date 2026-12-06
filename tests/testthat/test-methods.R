@@ -46,7 +46,5 @@ test_that("simulators return data and classes of the right size", {
   expect_equal(dim(s$data), c(30, 20))
   expect_length(s$rowclass, 30)
   expect_output(print(s), "30 x 20")
-  p <- rblockpois(30, 20, c(0.5, 0.5), c(0.5, 0.5), matrix(2, 2, 2))
-  expect_true(all(p$data >= 0 & p$data == round(p$data)))
   expect_error(rblocknorm(10, 10, c(0.5, 0.5), c(1), matrix(0, 2, 2)), "Block parameter")
 })

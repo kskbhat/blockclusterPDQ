@@ -36,6 +36,11 @@ jobs:
           )
           print(cov)
           covr::to_cobertura(cov)
+          pct <- covr::percent_coverage(cov)
+          if (pct < 100) {
+            print(covr::zero_coverage(cov)[, c("filename", "line")])
+            stop(sprintf("Test coverage is %.2f%%; every line must be tested.", pct))
+          }
         shell: Rscript {0}
 
       - uses: codecov/codecov-action@v5

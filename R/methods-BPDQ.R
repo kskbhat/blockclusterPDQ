@@ -1,6 +1,7 @@
 .fit_label <- function(x) {
   paste0(if (inherits(x, "BBPDQ")) "Bayesian block " else "Block ",
-         if (x$size_adjust) "PDQ" else "PD", " clustering")
+         if (x$size_adjust) "PDQ" else "PD", " clustering",
+         if (identical(x$rule, "exp")) " (exponential rule)" else "")
 }
 
 #' Print and summarize a block clustering
@@ -51,7 +52,10 @@ summary.BPDQ <- function(object, ...) {
   blocks <- expand.grid(row_cluster = seq_len(K), col_cluster = seq_len(L))
   blocks$n_rows <- tabulate(object$row_mem, K)[blocks$row_cluster]
   blocks$n_cols <- tabulate(object$col_mem, L)[blocks$col_cluster]
-  for (nm in names(object$params)) blocks[[nm]] <- as.vector(object$params[[nm]])
+  for (nm in names(object$params)) {
+    v <- object$params[[nm]]
+    if (is.matrix(v) && all(dim(v) == c(K, L))) blocks[[nm]] <- as.vector(v)
+  }
   structure(list(
     label = .fit_label(object), blockdist = object$blockdist,
     dims = dim(object$data), objective = object$objective,
@@ -170,9 +174,18 @@ plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence", "unce
       graphics::plot.new()
       next
     }
+    if (!is.null(x$params$levels)) {
+      lev <- x$params$levels
+      tab <- tabulate(b, length(lev)) / length(b)
+      graphics::barplot(tab, names.arg = lev, col = "lightblue", ylim = c(0, 1),
+                        xlab = sprintf("Block (%d, %d)", k, l), ylab = "Proportion",
+                        main = paste("Center:", round(x$params$mu[k, l], digits)))
+      next
+    }
     graphics::hist(b, prob = TRUE, col = "lightblue",
                    xlab = sprintf("Block (%d, %d)", k, l), ylab = "Density",
                    main = paste("Center:", round(x$params$mu[k, l], digits)))
   }
-  graphics::mtext("Entries of each block", outer = TRUE, cex = 1.2)
+  graphics::mtext(if (is.null(x$params$levels)) "Entries of each block" else "Categories of each block",
+                  outer = TRUE, cex = 1.2)
 }

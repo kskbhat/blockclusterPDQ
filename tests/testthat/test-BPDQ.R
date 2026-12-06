@@ -6,10 +6,6 @@ test_that("every distance recovers well-separated blocks", {
     expect_equal(agree(sim, fit), 1, info = b)
     expect_true(fit$converged, info = b)
   }
-  set.seed(2)
-  counts <- rblockpois(60, 40, c(0.5, 0.5), c(0.5, 0.5), matrix(c(1, 9, 8, 2), 2))
-  fit <- BPDQ(counts$data, 2, 2, blockdist = "chisquare", nstart = 3)
-  expect_equal(agree(counts, fit), 1)
 })
 
 test_that("equal sizes and k-means starts work", {
@@ -104,7 +100,6 @@ test_that("invalid input is rejected", {
   X_na <- X
   X_na[1, 1] <- NA
   expect_error(BPDQ(X_na, 2, 3), "missing")
-  expect_error(BPDQ(X, 2, 3, blockdist = "chisquare"), "non-negative")
   expect_error(BPDQ(matrix(1, 10, 10), 2, 2), "constant")
   expect_error(BPDQ(X, 2, 3, nstart = 0), "nstart")
   expect_error(BPDQ(X, 2, 3, maxit = 1.5), "maxit")

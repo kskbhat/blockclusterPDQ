@@ -23,7 +23,7 @@ rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
 \item{sigmamat}{K x L matrix of block \strong{standard deviations}
 (default all 1). For block variances \code{s}, pass \code{sqrt(s)}.}
 
-\item{x}{An object from \code{rblocknorm()} or \code{rblockpois()}.}
+\item{x}{An object from \code{rblocknorm()}.}
 
 \item{...}{Unused.}
 }
