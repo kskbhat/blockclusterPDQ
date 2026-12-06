@@ -86,3 +86,17 @@ test_that("a user prior scale is used on the data scale", {
   b <- BBPDQ(sim_easy()$data, 2, 3, prior = list(beta = 0.5), ndraws = 50, nstart = 1)
   expect_equal(unique(as.vector(b$prior$beta)), 0.5)
 })
+
+test_that("print and summary report equal sizes and non-convergence", {
+  sim <- sim_easy()
+  fit <- BPDQ(sim$data, 2, 3, size_adjust = FALSE, nstart = 1)
+  fit$converged <- FALSE
+  expect_output(print(fit), "Block PD clustering")
+  expect_output(print(fit), "not converged")
+  expect_output(print(summary(fit)), "not converged")
+})
+
+test_that("a user prior mean is used on the data scale", {
+  b <- BBPDQ(sim_easy()$data, 2, 3, prior = list(mean = 1), ndraws = 50, nstart = 1)
+  expect_equal(unique(as.vector(b$prior$mean)), 1)
+})
