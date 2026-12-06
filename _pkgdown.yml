@@ -11,26 +11,31 @@ template:
 development:
   mode: auto
 
-url: https://kskbhat.github.io/blockclusterPDQ/
+url: https://kskbhat.github.io/blockclusterPDQ
 
 repo:
-  url:
-    home: https://github.com/kskbhat/blockclusterPDQ/
-    source: https://github.com/kskbhat/blockclusterPDQ/blob/main/
-    issue: https://github.com/kskbhat/blockclusterPDQ/issues/
-    user: https://github.com/
+  github: kskbhat/blockclusterPDQ
+  branch: main
+  source: true
 
-search:
-  exclude: ['news/index.html']
+search: true
 
 home:
   title: blockclusterPDQ Package
   sidebar:
-    structure: [links, license, community, citation, authors, dev]
+    structure: [downloads, links, license, community, citation, authors, dev]
+    components:
+      downloads:
+        title: "Downloads"
+        text: |
+          [![CRAN monthly downloads](https://cranlogs.r-pkg.org/badges/last-month/blockclusterPDQ?color=brightgreen)](https://kskbhat.r-universe.dev/blockclusterPDQ)
+          [![CRAN total downloads](https://cranlogs.r-pkg.org/badges/grand-total/blockclusterPDQ?color=blue)](https://r-pkg.org/pkg/blockclusterPDQ)
 
 authors:
   Shrikrishna Bhat Kapu:
     href: "https://github.com/kskbhat"
+  Kiruthika C:
+    href: "https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/"
 
 reference:
   - title: Block clustering
