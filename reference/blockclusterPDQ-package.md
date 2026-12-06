@@ -34,3 +34,7 @@ Useful links:
 
 **Maintainer**: Shrikrishna Bhat Kapu <skbhat.in@gmail.com>
 ([ORCID](https://orcid.org/0009-0000-6180-5783)) \[copyright holder\]
+
+Authors:
+
+- Kiruthika C ([ORCID](https://orcid.org/0000-0001-9655-702X))

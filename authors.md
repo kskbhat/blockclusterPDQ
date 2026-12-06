@@ -6,18 +6,22 @@
   maintainer, copyright holder.
   [](https://orcid.org/0009-0000-6180-5783)
 
+- **[Kiruthika
+  C](https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/)**.
+  Author. [](https://orcid.org/0000-0001-9655-702X)
+
 ## Citation
 
 Source:
 [`inst/CITATION`](https://github.com/kskbhat/blockclusterPDQ/blob/main/inst/CITATION)
 
-Bhat Kapu S (2026). *blockclusterPDQ: Block Probabilistic Distance
-Clustering with a Bayesian Extension*. R package version 0.1.0,
+Bhat Kapu S, Kiruthika C (2026). *blockclusterPDQ: Block Probabilistic
+Distance Clustering with a Bayesian Extension*. R package version 0.1.0,
 <https://kskbhat.github.io/blockclusterPDQ/>.
 
     @Manual{,
       title = {blockclusterPDQ: Block Probabilistic Distance Clustering with a Bayesian Extension},
-      author = {Shrikrishna {Bhat Kapu}},
+      author = {Shrikrishna {Bhat Kapu} and C Kiruthika},
       year = {2026},
       note = {R package version 0.1.0},
       url = {https://kskbhat.github.io/blockclusterPDQ/},
