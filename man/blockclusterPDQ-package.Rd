@@ -31,5 +31,10 @@ Useful links:
 \author{
 \strong{Maintainer}: Shrikrishna Bhat Kapu \email{skbhat.in@gmail.com} (\href{https://orcid.org/0009-0000-6180-5783}{ORCID}) [copyright holder]
 
+Authors:
+\itemize{
+  \item Kiruthika C (\href{https://orcid.org/0000-0001-9655-702X}{ORCID})
+}
+
 }
 \keyword{internal}

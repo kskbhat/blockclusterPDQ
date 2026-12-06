@@ -9,11 +9,18 @@ year <- if (!is.null(meta$`Date/Publication`)) {
 bibentry(
   bibtype = "Manual",
   title = paste0("blockclusterPDQ: ", meta$Title),
-  author = person(
-    given = "Shrikrishna", family = "Bhat Kapu",
-    email = "skbhat.in@gmail.com",
-    role = c("aut", "cre", "cph"),
-    comment = c(ORCID = "0009-0000-6180-5783")
+  author = c(
+    person(
+      given = "Shrikrishna", family = "Bhat Kapu",
+      email = "skbhat.in@gmail.com",
+      role = c("aut", "cre", "cph"),
+      comment = c(ORCID = "0009-0000-6180-5783")
+    ),
+    person(
+      given = "C", family = "Kiruthika",
+      role = "aut",
+      comment = c(ORCID = "0000-0001-9655-702X")
+    )
   ),
   year = year,
   note = paste("R package version", meta$Version),
