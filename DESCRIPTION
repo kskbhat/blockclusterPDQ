@@ -1,9 +1,12 @@
 Package: blockclusterPDQ
 Title: Block Probabilistic Distance Clustering with a Bayesian Extension
 Version: 0.1.0
-Authors@R: 
+Authors@R: c(
     person("Shrikrishna", "Bhat Kapu", , "skbhat.in@gmail.com", role = c("aut", "cre", "cph"),
-           comment = c(ORCID = "0009-0000-6180-5783"))
+           comment = c(ORCID = "0009-0000-6180-5783")),
+    person("Kiruthika", "C", role = "aut",
+           comment = c(ORCID = "0000-0001-9655-702X"))
+  )
 Description: Simultaneous clustering of the rows and columns of a data matrix
     by block probabilistic distance clustering and its cluster-size adjusted
     version, extending the probabilistic distance clustering of Ben-Israel

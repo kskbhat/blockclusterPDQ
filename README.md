@@ -1,13 +1,13 @@
 # blockclusterPDQ <a href="https://kskbhat.github.io/blockclusterPDQ/"><img src="man/figures/logo.png" alt="blockclusterPDQ website" align="right" height="139"/></a>
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/R-CMD-check.yaml)
-[![pkgdown](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/pkgdown.yaml)
+[![R-CMD-check](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/R-CMD-check.yaml) [![pages-build-deployment](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/pages/pages-build-deployment/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/pages/pages-build-deployment)
 [![codecov](https://codecov.io/gh/kskbhat/blockclusterPDQ/branch/main/graph/badge.svg)](https://app.codecov.io/gh/kskbhat/blockclusterPDQ)
 [![GitHub](https://img.shields.io/github/v/release/kskbhat/blockclusterPDQ?include_prereleases&label=GitHub%20Release)](https://github.com/kskbhat/blockclusterPDQ/releases)
 <!--
 [![CRAN Status](https://www.r-pkg.org/badges/version/blockclusterPDQ)](https://CRAN.R-project.org/package=blockclusterPDQ)
-[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/blockclusterPDQ?color=blue)](https://r-pkg.org/pkg/blockclusterPDQ)
+[![CRAN downloads](https://cranlogs.r-pkg.org/badges/grand-total/blockclusterPDQ?color=blue)](https://r-pkg.org/pkg/blockclusterPDQ)[![CRAN monthly downloads](https://cranlogs.r-pkg.org/badges/last-month/blockclusterPDQ?color=green)](https://kskbhat.r-universe.dev/blockclusterPDQ)
+[![DOI](https://img.shields.io/badge/DOI-10.32614%2FCRAN.package.blockclusterPDQ-blue.svg)](https://doi.org/10.32614/CRAN.package.blockclusterPDQ)
 [![R-hub](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/rhub.yaml/badge.svg)](https://github.com/kskbhat/blockclusterPDQ/actions/workflows/rhub.yaml)
 -->
 <!-- badges: end -->
