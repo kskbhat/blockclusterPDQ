@@ -3,6 +3,33 @@
          if (x$size_adjust) "PDQ" else "PD", " clustering")
 }
 
+#' Print and summarize a block clustering
+#'
+#' Methods for fits from [BPDQ()]. For fits from [BBPDQ()], see
+#' [summary.BBPDQ()].
+#'
+#' @param x,object A fit from [BPDQ()], or for `print.summary.BPDQ()`, its
+#'   summary.
+#' @param digits Number of significant digits in the printed tables.
+#' @param ... Unused.
+#' @return `summary()` returns an object of class `"summary.BPDQ"`: a list with
+#'   the settings, a table of the blocks (numbers of rows and columns and the
+#'   block parameters) and the membership uncertainty of every row and column
+#'   (one minus the largest membership probability). The `print()` methods
+#'   return their argument invisibly.
+#' @seealso [plot.BPDQ()].
+#' @examples
+#' set.seed(1)
+#' sim <- rblocknorm(60, 30, c(0.5, 0.5), c(0.3, 0.3, 0.4),
+#'   meanmat = matrix(c(-2, 2, 0, 0, 2, -2), nrow = 2)
+#' )
+#' fit <- BPDQ(sim$data, K = 2, L = 3)
+#' fit
+#' summary(fit)
+#' @name summary.BPDQ
+NULL
+
+#' @rdname summary.BPDQ
 #' @export
 print.BPDQ <- function(x, ...) {
   cat(sprintf("%s, %s distance: %d x %d data, K = %d, L = %d\n",
@@ -13,29 +40,10 @@ print.BPDQ <- function(x, ...) {
   cat("Column cluster counts:", tabulate(x$col_mem, x$L), "\n")
   cat(if (inherits(x, "BBPDQ")) "Posterior mean block centers:\n" else "Block centers:\n")
   print(round(x$params$mu, 4))
-  if (inherits(x, "BBPDQ")) {
-    cat(sprintf("%d posterior draws in %d chain(s)\n", length(x$draws$chain),
-                max(x$draws$chain)))
-  }
   invisible(x)
 }
 
-#' Summarize a block clustering
-#'
-#' @param object An object of class `"BPDQ"` or `"BBPDQ"`.
-#' @param ... Unused.
-#' @return An object of class `"summary.BPDQ"`: a list with the settings, a
-#'   table of the blocks (numbers of rows and columns and the block
-#'   parameters), the membership uncertainty of every row and column
-#'   (one minus the largest membership probability) and, for [BBPDQ()], the
-#'   posterior summary.
-#' @examples
-#' set.seed(1)
-#' sim <- rblocknorm(60, 30, c(0.5, 0.5), c(0.3, 0.3, 0.4),
-#'   meanmat = matrix(c(-2, 2, 0, 0, 2, -2), nrow = 2)
-#' )
-#' fit <- BPDQ(sim$data, K = 2, L = 3)
-#' summary(fit)
+#' @rdname summary.BPDQ
 #' @export
 summary.BPDQ <- function(object, ...) {
   K <- object$K
@@ -50,11 +58,11 @@ summary.BPDQ <- function(object, ...) {
     iterations = object$iterations, converged = object$converged,
     blocks = blocks,
     row_uncertainty = 1 - apply(object$row_prob, 1, max),
-    col_uncertainty = 1 - apply(object$col_prob, 1, max),
-    posterior = object$posterior
+    col_uncertainty = 1 - apply(object$col_prob, 1, max)
   ), class = "summary.BPDQ")
 }
 
+#' @rdname summary.BPDQ
 #' @export
 print.summary.BPDQ <- function(x, digits = 4, ...) {
   cat(sprintf("%s, %s distance, %d x %d data\n", x$label, x$blockdist,
@@ -65,27 +73,33 @@ print.summary.BPDQ <- function(x, digits = 4, ...) {
   print(format(x$blocks, digits = digits), row.names = FALSE)
   cat(sprintf("\nMean membership uncertainty: rows %.3f, columns %.3f\n",
               mean(x$row_uncertainty), mean(x$col_uncertainty)))
-  if (!is.null(x$posterior)) {
-    cat("\nPosterior summary:\n")
-    print(format(x$posterior, digits = digits), row.names = FALSE)
-  }
   invisible(x)
 }
 
 #' Plot a block clustering
 #'
-#' @param x An object of class `"BPDQ"` or `"BBPDQ"`.
-#' @param type `"blocks"` (the data before and after reordering by cluster),
-#'   `"distribution"` (a histogram of every block), `"convergence"` (extremal
-#'   function by iteration), `"uncertainty"` (histograms of one minus the
-#'   largest membership probability of the rows and columns) or `"trace"`
-#'   (posterior draws of the block means and variances, [BBPDQ()] only).
+#' Plots for fits from [BPDQ()]. Fits from [BBPDQ()] have further plots of the
+#' posterior draws; see [plot.BBPDQ()].
+#'
+#' @param x A fit from [BPDQ()].
+#' @param type Type of plot:
+#'   \describe{
+#'     \item{`"blocks"`}{the data before and after reordering the rows and
+#'       columns by cluster (default);}
+#'     \item{`"distribution"`}{a histogram of the entries of every block, with
+#'       its center;}
+#'     \item{`"convergence"`}{the extremal function at every iteration of the
+#'       selected start;}
+#'     \item{`"uncertainty"`}{histograms of one minus the largest membership
+#'       probability of the rows and of the columns.}
+#'   }
 #' @param grayscale Logical; gray (default) or color scale in the `"blocks"`
 #'   plot.
 #' @param digits Number of decimals of the block center in the
 #'   `"distribution"` plot.
 #' @param ... Further graphical arguments for the `"convergence"` plot.
 #' @return Called for its side effect; returns `x` invisibly.
+#' @seealso [summary.BPDQ()], [plot.BBPDQ()].
 #' @examples
 #' set.seed(1)
 #' sim <- rblocknorm(60, 30, c(0.5, 0.5), c(0.3, 0.3, 0.4),
@@ -94,14 +108,12 @@ print.summary.BPDQ <- function(x, digits = 4, ...) {
 #' fit <- BPDQ(sim$data, K = 2, L = 3)
 #' plot(fit)
 #' plot(fit, type = "distribution")
+#' plot(fit, type = "convergence")
+#' plot(fit, type = "uncertainty")
 #' @export
-plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence",
-                                  "uncertainty", "trace"),
+plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence", "uncertainty"),
                       grayscale = TRUE, digits = 2, ...) {
   type <- match.arg(type)
-  if (type == "trace" && !inherits(x, "BBPDQ")) {
-    stop("Trace plots need a fit from BBPDQ().")
-  }
   op <- graphics::par(no.readonly = TRUE)
   on.exit(graphics::par(op))
   switch(
@@ -118,8 +130,7 @@ plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence",
                      xlab = "1 - largest membership probability", col = "grey80")
       graphics::hist(1 - apply(x$col_prob, 1, max), main = "Columns",
                      xlab = "1 - largest membership probability", col = "grey80")
-    },
-    trace = .plot_trace(x)
+    }
   )
   invisible(x)
 }
@@ -135,7 +146,8 @@ plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence",
   graphics::layout(matrix(1:3, nrow = 1), widths = c(6, 6, 1))
   img <- function(m, main) {
     graphics::par(mar = c(1, 1, 2, 1))
-    graphics::image(t(m[rev(seq_len(nrow(m))), , drop = FALSE]), col = cols, zlim = zlim, axes = FALSE)
+    graphics::image(t(m[rev(seq_len(nrow(m))), , drop = FALSE]), col = cols, zlim = zlim,
+                    axes = FALSE)
     graphics::title(main)
   }
   img(data, "Original data")
@@ -163,45 +175,4 @@ plot.BPDQ <- function(x, type = c("blocks", "distribution", "convergence",
                    main = paste("Center:", round(x$params$mu[k, l], digits)))
   }
   graphics::mtext("Entries of each block", outer = TRUE, cex = 1.2)
-}
-
-.plot_trace <- function(x) {
-  graphics::par(mfrow = c(2, 1), mar = c(4, 4, 2, 1))
-  m <- length(x$draws$chain)
-  cols <- grDevices::hcl.colors(x$K * x$L, "Dark 3")
-  graphics::matplot(matrix(x$draws$mu, m), type = "l", lty = 1, col = cols,
-                    xlab = "Draw", ylab = "Block mean", main = "Block means")
-  graphics::matplot(matrix(x$draws$sigma2, m), type = "l", lty = 1, col = cols,
-                    xlab = "Draw", ylab = "Block variance", main = "Block variances")
-}
-
-#' Co-clustering adjusted Rand index
-#'
-#' The adjusted Rand index between two block partitions (Robert, Vasseur and
-#' Brault, 2021). The block contingency table is the Kronecker product of the
-#' row and column contingency tables.
-#'
-#' @param row1,col1 Row and column labels of the first co-clustering.
-#' @param row2,col2 Row and column labels of the second co-clustering.
-#' @return The index: 1 for identical block partitions, about 0 for
-#'   unrelated ones.
-#' @references Robert, V., Vasseur, Y. and Brault, V. (2021). Comparing
-#'   high-dimensional partitions with the co-clustering adjusted Rand index.
-#'   \emph{Journal of Classification}, 38, 158--186.
-#' @export
-#' @examples
-#' cari(c(1, 1, 2, 2), c(1, 2, 2), c(2, 2, 1, 1), c(1, 2, 2))
-cari <- function(row1, col1, row2, col2) {
-  if (length(row1) != length(row2) || length(col1) != length(col2)) {
-    stop("Row labels and column labels must have matching lengths.")
-  }
-  nn <- kronecker(unclass(table(row1, row2)), unclass(table(col1, col2)))
-  pairs <- function(x) x * (x - 1) / 2
-  N <- length(row1) * length(col1)
-  a <- sum(pairs(rowSums(nn)))
-  b <- sum(pairs(colSums(nn)))
-  expected <- a * b / pairs(N)
-  maximum <- (a + b) / 2
-  if (maximum == expected) return(1)
-  (sum(pairs(nn)) - expected) / (maximum - expected)
 }

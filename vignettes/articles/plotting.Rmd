@@ -12,7 +12,8 @@ knitr::opts_chunk$set(
 )
 ```
 
-`plot()` for a fit from `BPDQ()` or `BBPDQ()` has five types. This article shows each of
+`plot()` has four types for fits from `BPDQ()`, and three more for fits from
+`BBPDQ()`. This article shows each of
 them on simulated data.
 
 ```{r}
@@ -64,10 +65,28 @@ plot(fit, type = "uncertainty")
 
 ## Posterior draws
 
-For a fit from `BBPDQ()`, `type = "trace"` shows the draws of every block mean and
+A fit from `BBPDQ()` has three more plot types. The default, `"intervals"`,
+shows the posterior mean and 95% credible interval of every block mean and
 variance.
 
-```{r, fig.height = 5}
+```{r, fig.height = 4}
 bfit <- BBPDQ(sim$data, K = 2, L = 3)
+plot(bfit)
+```
+
+`"density"` shows the posterior draws of every block mean, with the limits of
+the 95% credible interval.
+
+```{r, fig.height = 5}
+plot(bfit, type = "density")
+```
+
+`"trace"` shows the draws in the order they were made.
+
+```{r, fig.height = 5}
 plot(bfit, type = "trace")
 ```
+
+All the plots of `BPDQ()` fits also work for `BBPDQ()` fits. For example,
+`type = "uncertainty"` then shows the assignment probabilities over the
+posterior draws.

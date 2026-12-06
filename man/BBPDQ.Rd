@@ -133,5 +133,6 @@ Plummer, M. (2015). Cuts in Bayesian graphical models. \emph{Statistics and
 Computing}, 25(1), 37--43.
 }
 \seealso{
-\code{\link[=BPDQ]{BPDQ()}}.
+\code{\link[=summary.BBPDQ]{summary.BBPDQ()}} and \code{\link[=plot.BBPDQ]{plot.BBPDQ()}} for posterior summaries and
+plots; \code{\link[=BPDQ]{BPDQ()}} for the point estimate.
 }

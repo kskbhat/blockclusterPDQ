@@ -62,7 +62,7 @@ plot(fit)
 # Bayesian block PDQ clustering
 bfit <- BBPDQ(sim$data, K = 2, L = 3)
 summary(bfit)
-plot(bfit, type = "trace")
+plot(bfit)
 ```
 
 The package has three vignettes:

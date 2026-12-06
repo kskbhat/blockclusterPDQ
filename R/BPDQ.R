@@ -91,8 +91,8 @@
 #' distance clustering algorithm using Gaussian and Student-t multivariate
 #' density distributions. \emph{SN Computer Science}, 1, 65.
 #'
-#' @seealso [BBPDQ()] for the Bayesian version, [cari()] to compare
-#'   partitions.
+#' @seealso [summary.BPDQ()] and [plot.BPDQ()] for summaries and plots,
+#'   [BBPDQ()] for the Bayesian version, [cari()] to compare partitions.
 #' @export
 #' @examples
 #' set.seed(1)
