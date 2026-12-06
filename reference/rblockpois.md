@@ -6,6 +6,9 @@ Generate random Poisson block data
 
 ``` r
 rblockpois(row, col, row.size, col.size, lambdamat)
+
+# S3 method for class 'rblockpois'
+print(x, ...)
 ```
 
 ## Arguments
@@ -29,6 +32,16 @@ rblockpois(row, col, row.size, col.size, lambdamat)
 - lambdamat:
 
   K x L matrix of block Poisson rates.
+
+- x:
+
+  An object from
+  [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
+  or `rblockpois()`.
+
+- ...:
+
+  Unused.
 
 ## Value
 

@@ -7,6 +7,9 @@ standard deviation given by their (row cluster, column cluster) block.
 
 ``` r
 rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
+
+# S3 method for class 'rblocknorm'
+print(x, ...)
 ```
 
 ## Arguments
@@ -35,6 +38,15 @@ rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
 
   K x L matrix of block **standard deviations** (default all 1). For
   block variances `s`, pass `sqrt(s)`.
+
+- x:
+
+  An object from `rblocknorm()` or
+  [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md).
+
+- ...:
+
+  Unused.
 
 ## Value
 

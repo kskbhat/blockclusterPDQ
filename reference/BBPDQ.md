@@ -178,7 +178,12 @@ Computing*, 25(1), 37–43.
 
 ## See also
 
-[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
+[`summary.BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
+and
+[`plot.BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BBPDQ.md)
+for posterior summaries and plots;
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
+for the point estimate.
 
 ## Examples
 
@@ -197,7 +202,7 @@ bfit
 #>         [,1]    [,2]    [,3]
 #> [1,] -2.9873  2.9634  0.0898
 #> [2,]  2.9130 -0.0511 -2.9586
-#> 1000 posterior draws in 2 chain(s)
+#> 1000 posterior draws in 2 chain(s); see summary() for credible intervals
 head(summary(bfit)$posterior)
 #>     parameter        mean         sd        q2.5      q97.5       ess      rhat
 #> 1     mu[1,1] -2.98726367 0.04628496 -3.08000271 -2.8976309 1000.0000 0.9986672

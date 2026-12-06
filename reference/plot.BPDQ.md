@@ -1,6 +1,11 @@
 # Plot a block clustering
 
-Plot a block clustering
+Plots for fits from
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
+Fits from
+[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+have further plots of the posterior draws; see
+[`plot.BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BBPDQ.md).
 
 ## Usage
 
@@ -8,7 +13,7 @@ Plot a block clustering
 # S3 method for class 'BPDQ'
 plot(
   x,
-  type = c("blocks", "distribution", "convergence", "uncertainty", "trace"),
+  type = c("blocks", "distribution", "convergence", "uncertainty"),
   grayscale = TRUE,
   digits = 2,
   ...
@@ -19,17 +24,30 @@ plot(
 
 - x:
 
-  An object of class `"BPDQ"` or `"BBPDQ"`.
+  A fit from
+  [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
 
 - type:
 
-  `"blocks"` (the data before and after reordering by cluster),
-  `"distribution"` (a histogram of every block), `"convergence"`
-  (extremal function by iteration), `"uncertainty"` (histograms of one
-  minus the largest membership probability of the rows and columns) or
-  `"trace"` (posterior draws of the block means and variances,
-  [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
-  only).
+  Type of plot:
+
+  `"blocks"`
+
+  :   the data before and after reordering the rows and columns by
+      cluster (default);
+
+  `"distribution"`
+
+  :   a histogram of the entries of every block, with its center;
+
+  `"convergence"`
+
+  :   the extremal function at every iteration of the selected start;
+
+  `"uncertainty"`
+
+  :   histograms of one minus the largest membership probability of the
+      rows and of the columns.
 
 - grayscale:
 
@@ -47,6 +65,11 @@ plot(
 
 Called for its side effect; returns `x` invisibly.
 
+## See also
+
+[`summary.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md),
+[`plot.BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BBPDQ.md).
+
 ## Examples
 
 ``` r
@@ -58,4 +81,8 @@ fit <- BPDQ(sim$data, K = 2, L = 3)
 plot(fit)
 
 plot(fit, type = "distribution")
+
+plot(fit, type = "convergence")
+
+plot(fit, type = "uncertainty")
 ```

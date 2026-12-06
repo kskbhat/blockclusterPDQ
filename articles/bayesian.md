@@ -51,7 +51,7 @@ bfit
 #> [1,]  0.0152 -3.5878  3.4516
 #> [2,] -3.1252  2.4507  0.4935
 #> [3,]  3.0491 -0.4373 -2.5390
-#> 4000 posterior draws in 2 chain(s)
+#> 4000 posterior draws in 2 chain(s); see summary() for credible intervals
 ```
 
 ## Posterior summaries
@@ -88,13 +88,23 @@ post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
 
 The draws themselves are in `bfit$draws`, arrays of dimension draws
 \\\times\\ K \\\times\\ L.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) shows the
+credible intervals by default, and the posterior draws with
+`type = "density"` or `type = "trace"`.
+
+``` r
+
+plot(bfit)
+```
+
+![](bayesian_files/figure-html/unnamed-chunk-4-1.png)
 
 ``` r
 
 plot(bfit, type = "trace")
 ```
 
-![](bayesian_files/figure-html/unnamed-chunk-4-1.png)
+![](bayesian_files/figure-html/unnamed-chunk-5-1.png)
 
 ## Assignment probabilities
 

@@ -137,7 +137,7 @@ no burn-in or thinning is needed.</p>
 <span><span class="co">#&gt; [1,]  0.0152 -3.5878  3.4516</span></span>
 <span><span class="co">#&gt; [2,] -3.1252  2.4507  0.4935</span></span>
 <span><span class="co">#&gt; [3,]  3.0491 -0.4373 -2.5390</span></span>
-<span><span class="co">#&gt; 4000 posterior draws in 2 chain(s)</span></span></code></pre></div>
+<span><span class="co">#&gt; 4000 posterior draws in 2 chain(s); see summary() for credible intervals</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="posterior-summaries">Posterior summaries<a class="anchor" aria-label="anchor" href="#posterior-summaries"></a>
@@ -169,10 +169,15 @@ the data.</p>
 <span><span class="co">#&gt; 17     mu[3,3] -2.53898443 -2.6494326 -2.4260838 3402.633 1.0001616</span></span>
 <span><span class="co">#&gt; 18 sigma2[3,3]  2.06979424  1.8521210  2.3272049 4000.000 0.9999959</span></span></code></pre></div>
 <p>The draws themselves are in <code>bfit$draws</code>, arrays of
-dimension draws <span class="math inline">\(\times\)</span> K <span class="math inline">\(\times\)</span> L.</p>
+dimension draws <span class="math inline">\(\times\)</span> K <span class="math inline">\(\times\)</span> L. <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> shows the
+credible intervals by default, and the posterior draws with
+<code>type = "density"</code> or <code>type = "trace"</code>.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bfit</span>, type <span class="op">=</span> <span class="st">"trace"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="bayesian_files/figure-html/unnamed-chunk-4-1.png" class="r-plt" alt="" width="100%"></p>
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bfit</span>, type <span class="op">=</span> <span class="st">"trace"</span><span class="op">)</span></span></code></pre></div>
+<p><img src="bayesian_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
 </div>
 <div class="section level2">
 <h2 id="assignment-probabilities">Assignment probabilities<a class="anchor" aria-label="anchor" href="#assignment-probabilities"></a>
@@ -185,7 +190,7 @@ cluster. Values below one mark rows and columns whose assignment depends
 on the uncertainty in the block parameters. In this example the blocks
 are well separated and every row is assigned to the same cluster in all
 draws:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">$</span><span class="va">row_prob</span>, <span class="fl">1</span>, <span class="va">max</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. </span></span>
 <span><span class="co">#&gt;       1       1       1       1       1       1</span></span></code></pre></div>
@@ -202,7 +207,7 @@ each variance is that estimate), <span class="math inline">\(\tau =
 0.05\)</span> and <span class="math inline">\(\xi\)</span> equal to the
 overall mean. They can be changed through <code>prior</code>, on the
 scale of the data.</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">strong</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BBPDQ.html">BBPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span>, prior <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>mean <span class="op">=</span> <span class="fl">0</span>, tau <span class="op">=</span> <span class="fl">500</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">strong</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">mu</span> <span class="op">-</span> <span class="va">bfit</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">mu</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       [,1]  [,2]  [,3]</span></span>

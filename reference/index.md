@@ -10,22 +10,41 @@ data matrix, and its Bayesian version for Gaussian blocks.
 - [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
   : Bayesian block probabilistic distance clustering
 
-## Results and evaluation
+## Results
 
-Summaries, plots and the co-clustering adjusted Rand index.
+Printing, summaries and plots of a block clustering.
 
-- [`summary(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
-  : Summarize a block clustering
+- [`print(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
+  [`summary(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
+  [`print(`*`<summary.BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
+  : Print and summarize a block clustering
 - [`plot(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md)
   : Plot a block clustering
+
+## Bayesian results
+
+Posterior summaries and credible intervals, and plots of the posterior
+draws, for fits from BBPDQ().
+
+- [`print(`*`<BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
+  [`summary(`*`<BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
+  [`print(`*`<summary.BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
+  : Print and summarize a Bayesian block clustering
+- [`plot(`*`<BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BBPDQ.md)
+  : Plot a Bayesian block clustering
+
+## Evaluation
+
 - [`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md)
   : Co-clustering adjusted Rand index
 
 ## Simulating block data
 
 - [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
+  [`print(`*`<rblocknorm>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   : Generate random Gaussian block data
 - [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
+  [`print(`*`<rblockpois>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
   : Generate random Poisson block data
 
 ## Package

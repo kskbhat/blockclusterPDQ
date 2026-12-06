@@ -207,6 +207,10 @@ density distributions. *SN Computer Science*, 1, 65.
 
 ## See also
 
+[`summary.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
+and
+[`plot.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md)
+for summaries and plots,
 [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
 for the Bayesian version,
 [`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md)

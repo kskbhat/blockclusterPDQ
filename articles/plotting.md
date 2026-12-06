@@ -1,10 +1,11 @@
 # Plotting BPDQ fits
 
-[`plot()`](https://rdrr.io/r/graphics/plot.default.html) for a fit from
-[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
-or
-[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
-has five types. This article shows each of them on simulated data.
+[`plot()`](https://rdrr.io/r/graphics/plot.default.html) has four types
+for fits from
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md),
+and three more for fits from
+[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md).
+This article shows each of them on simulated data.
 
 ``` r
 
@@ -75,14 +76,42 @@ plot(fit, type = "uncertainty")
 
 ## Posterior draws
 
-For a fit from
-[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md),
-`type = "trace"` shows the draws of every block mean and variance.
+A fit from
+[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+has three more plot types. The default, `"intervals"`, shows the
+posterior mean and 95% credible interval of every block mean and
+variance.
 
 ``` r
 
 bfit <- BBPDQ(sim$data, K = 2, L = 3)
-plot(bfit, type = "trace")
+plot(bfit)
 ```
 
 ![](plotting_files/figure-html/unnamed-chunk-7-1.png)
+
+`"density"` shows the posterior draws of every block mean, with the
+limits of the 95% credible interval.
+
+``` r
+
+plot(bfit, type = "density")
+```
+
+![](plotting_files/figure-html/unnamed-chunk-8-1.png)
+
+`"trace"` shows the draws in the order they were made.
+
+``` r
+
+plot(bfit, type = "trace")
+```
+
+![](plotting_files/figure-html/unnamed-chunk-9-1.png)
+
+All the plots of
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
+fits also work for
+[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+fits. For example, `type = "uncertainty"` then shows the assignment
+probabilities over the posterior draws.
