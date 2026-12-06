@@ -7,15 +7,23 @@
 * `BPDQ()` clusters the rows and columns of a data matrix by block
   probabilistic distance clustering, with cluster sizes estimated
   (`size_adjust = TRUE`, BPDQ) or kept equal (`size_adjust = FALSE`, BPD).
-* Six block distances: `"sqeuclidean"`, `"euclidean"`, `"mahalanobis"`,
-  `"gaussian"`, `"t"` (with block-specific degrees of freedom) and
-  `"chisquare"` (for counts).
+* Nine block distances: `"sqeuclidean"`, `"euclidean"`, `"mahalanobis"`,
+  `"gaussian"`, `"t"` (with block-specific degrees of freedom),
+  `"chisquare"` (for counts), and for categorical data `"nominal"`
+  (matching distance), `"ordinal"` (cumulative distance) and `"binomial"`
+  (binomial probabilistic distance). Categorical data can be given as codes
+  or as factors.
 * Several starts (k-means++ or k-means), each run to a stable partition; the
   best is kept, by the extremal function or the classification
   log-likelihood depending on the distance. A starting partition can be
   supplied with `row_mem` and `col_mem`.
 * Membership probabilities of every row and column, and block parameters on
   the scale of the data.
+
+## Simulation
+
+* `rblocknorm()`, `rblockpois()`, `rblockcat()` and `rblockbinom()` simulate
+  Gaussian, Poisson, categorical and binomial block data.
 
 ## Bayesian block PDQ clustering
 

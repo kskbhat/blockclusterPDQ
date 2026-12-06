@@ -22,8 +22,9 @@
 #' iterations. The membership probabilities of every row and column are
 #' returned at the solution. Several starts are run and the best one is kept:
 #' by the smallest extremal function for the `"sqeuclidean"`, `"euclidean"`
-#' and `"chisquare"` distances, and by the classification log-likelihood of a
-#' Gaussian block model otherwise.
+#' `"chisquare"`, `"nominal"` and `"ordinal"` distances, by the binomial
+#' classification log-likelihood for `"binomial"`, and by the classification
+#' log-likelihood of a Gaussian block model otherwise.
 #'
 #' @param X Numeric data matrix, or an object coercible with [as.matrix()].
 #' @param K Number of row clusters (at least 2).
@@ -41,7 +42,26 @@
 #'       \eqn{\nu}; for heavy-tailed data.}
 #'     \item{`"chisquare"`}{\eqn{|x-\mu|/\sqrt{\mu}}, for non-negative
 #'       counts.}
+#'     \item{`"nominal"`}{the matching distance \eqn{1(x \ne c)}; the
+#'       center \eqn{c} is the most frequent category of the block. For
+#'       unordered categories.}
+#'     \item{`"ordinal"`}{the cumulative (ranked probability) distance
+#'       \eqn{\sum_{h=1}^{m-1}\{1(x \le h) - F(h)\}^2/(m-1)}, where
+#'       \eqn{F(h)} is the proportion of the block at or below category
+#'       \eqn{h}. When the block is a single category \eqn{c} it reduces to
+#'       \eqn{|x-c|/(m-1)}. For ordered categories.}
+#'     \item{`"binomial"`}{the binomial probabilistic distance
+#'       \eqn{-\log P(x-1)}, with \eqn{x - 1 \sim
+#'       \mathrm{Binomial}(m-1, \pi)} in the block. For ordered categories
+#'       with one peak per block.}
 #'   }
+#'   For `"nominal"`, `"ordinal"` and `"binomial"`, `X` holds category codes
+#'   \eqn{1, \ldots, m}, or factors (all columns share the same levels;
+#'   ordered factors keep their order). The number of categories \eqn{m} is
+#'   the largest code. These distances are bounded, and the size update of
+#'   BPDQ can then let one cluster absorb the others; when the size update
+#'   empties a cluster, the equal-size (BPD) solution of that start is kept,
+#'   and the result reports `size_adjust = FALSE`.
 #' @param size_adjust Logical. `TRUE` (default) estimates the row and column
 #'   cluster sizes (BPDQ); `FALSE` keeps them equal (BPD), which is more
 #'   reliable when the blocks overlap heavily.
@@ -55,7 +75,7 @@
 #'   scaled by the overall mean and standard deviation of the matrix before
 #'   fitting; the block parameters are reported on the original scale. One
 #'   global transformation keeps the block structure intact. Not used with
-#'   `"chisquare"`.
+#'   `"chisquare"`, `"nominal"`, `"ordinal"` and `"binomial"`.
 #' @param row_mem,col_mem Optional starting row and column partitions, as label
 #'   vectors or as membership matrices (one row per object). Both must be given
 #'   together; a single start is then run from them.
@@ -70,7 +90,10 @@
 #'   probabilities.}
 #' \item{row_size, col_size}{Row and column cluster sizes.}
 #' \item{params}{Block parameters on the data scale: `mu`, and `sigma2` and
-#'   `df` where the distance has them (K x L matrices).}
+#'   `df` where the distance has them (K x L matrices). For the categorical
+#'   distances `mu` is the block mode (`"nominal"`) or mean code, `prob` the
+#'   binomial probabilities, `cumprob` the K x L x (m - 1) cumulative
+#'   proportions (`"ordinal"`), and `levels` the category labels.}
 #' \item{objective, objective_trace}{Extremal function at the solution and at
 #'   every iteration of the selected start.}
 #' \item{iterations, converged}{Iterations of the selected start and whether
@@ -86,6 +109,9 @@
 #' Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 #' adjusted for cluster size. \emph{Probability in the Engineering and
 #' Informational Sciences}, 22(4), 603--621.
+#'
+#' Epstein, E. S. (1969). A scoring system for probability forecasts of
+#' ranked categories. \emph{Journal of Applied Meteorology}, 8(6), 985--987.
 #'
 #' Tortora, C., McNicholas, P. D. and Palumbo, F. (2020). A probabilistic
 #' distance clustering algorithm using Gaussian and Student-t multivariate
@@ -104,7 +130,8 @@
 #' cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 BPDQ <- function(X, K, L,
                  blockdist = c("sqeuclidean", "euclidean", "mahalanobis",
-                               "gaussian", "t", "chisquare"),
+                               "gaussian", "t", "chisquare", "nominal",
+                               "ordinal", "binomial"),
                  size_adjust = TRUE, init = c("kmeanspp", "kmeans"),
                  nstart = 10, maxit = 200, tol = 1e-6, std = TRUE,
                  row_mem = NULL, col_mem = NULL, verbose = FALSE) {
@@ -120,6 +147,13 @@ BPDQ <- function(X, K, L,
 
 # Shared input checks and preprocessing for BPDQ() and BBPDQ().
 .prepare <- function(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem) {
+  categorical <- blockdist %in% .categorical
+  levels <- NULL
+  if (categorical) {
+    cx <- .as_codes(X, blockdist)
+    X <- cx$X
+    levels <- cx$levels
+  }
   X <- as.matrix(X)
   if (!is.numeric(X)) stop("X must be numeric.")
   storage.mode(X) <- "double"
@@ -137,7 +171,7 @@ BPDQ <- function(X, K, L,
   if (stats::sd(as.vector(X)) == 0) stop("X is constant; there is nothing to cluster.")
   original <- X
   scaling <- c(center = 0, scale = 1)
-  if (isTRUE(std) && blockdist != "chisquare") {
+  if (isTRUE(std) && !blockdist %in% c("chisquare", .categorical)) {
     scaling <- c(center = mean(X), scale = stats::sd(as.vector(X)))
     X <- (X - scaling[["center"]]) / scaling[["scale"]]
   }
@@ -149,7 +183,38 @@ BPDQ <- function(X, K, L,
     z0 <- .as_labels(row_mem, n, K, "row_mem")
     w0 <- .as_labels(col_mem, d, L, "col_mem")
   }
-  list(X = X, original = original, scaling = scaling, z0 = z0, w0 = w0)
+  list(X = X, original = original, scaling = scaling, z0 = z0, w0 = w0,
+       levels = levels)
+}
+
+# Category codes 1, ..., m for the nominal, ordinal and binomial distances.
+# Factors (or character data) share one set of levels across all columns, in
+# the order of the levels of the first factor column (ordered factors keep
+# their order); numeric data must already be whole numbers from 1 to m.
+.as_codes <- function(X, blockdist) {
+  if (is.factor(X)) X <- data.frame(X)
+  if (is.data.frame(X) || is.character(X)) {
+    cols <- if (is.data.frame(X)) as.list(X) else lapply(seq_len(ncol(X)), function(j) X[, j])
+    isf <- vapply(cols, is.factor, logical(1))
+    if (any(isf) || any(vapply(cols, is.character, logical(1)))) {
+      lev <- if (any(isf)) levels(cols[[which(isf)[1]]]) else character(0)
+      lev <- c(lev, setdiff(sort(unique(unlist(lapply(cols, as.character)))), lev))
+      codes <- vapply(cols, function(v) match(as.character(v), lev), integer(length(cols[[1]])))
+      if (!is.matrix(codes)) codes <- matrix(codes, nrow = 1)
+      dimnames(codes) <- list(rownames(X), colnames(X))
+      if (anyNA(codes)) stop("X contains missing values.")
+      return(list(X = codes, levels = lev))
+    }
+    X <- as.matrix(X)
+  }
+  X <- as.matrix(X)
+  if (!is.numeric(X)) stop("X must be numeric or a set of factors.")
+  if (anyNA(X)) stop("X contains missing or infinite values.")
+  if (any(X < 1) || any(X != round(X))) {
+    stop(sprintf("blockdist = '%s' needs category codes 1, 2, ..., m (or factors).", blockdist))
+  }
+  if (max(X) < 2) stop("X has a single category; there is nothing to cluster.")
+  list(X = X, levels = NULL)
 }
 
 .check_count <- function(G, name, m) {
@@ -190,20 +255,25 @@ BPDQ <- function(X, K, L,
   }
   structure(list(
     data = prep$original, K = K, L = L,
-    blockdist = blockdist, size_adjust = size_adjust,
+    blockdist = blockdist, size_adjust = size_adjust && !isTRUE(fit$size_fallback),
     row_mem = fit$z, col_mem = fit$w,
     row_prob = .probs(dr, fit$qr), col_prob = .probs(dc, fit$qc),
     row_size = fit$qr, col_size = fit$qc,
-    params = .to_data_scale(fit$theta, sc),
+    params = .to_data_scale(fit$theta, sc, prep$levels),
     objective = fit$objective, objective_trace = fit$objective_trace,
     iterations = fit$iterations, converged = fit$converged,
     scores = fit$scores, scaling = sc
   ), class = "BPDQ")
 }
 
-.to_data_scale <- function(theta, sc) {
+.to_data_scale <- function(theta, sc, levels = NULL) {
   out <- list(mu = theta$mu * sc[["scale"]] + sc[["center"]])
   if (!is.null(theta$sigma2)) out$sigma2 <- theta$sigma2 * sc[["scale"]]^2
   if (!is.null(theta$df)) out$df <- theta$df
+  if (!is.null(theta$cumprob)) out$cumprob <- theta$cumprob
+  if (!is.null(theta$prob)) out$prob <- theta$prob
+  if (!is.null(theta$ncat)) {
+    out$levels <- if (is.null(levels)) seq_len(theta$ncat) else levels
+  }
   out
 }

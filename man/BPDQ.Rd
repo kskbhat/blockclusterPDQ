@@ -8,7 +8,8 @@ BPDQ(
   X,
   K,
   L,
-  blockdist = c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t", "chisquare"),
+  blockdist = c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t", "chisquare",
+    "nominal", "ordinal", "binomial"),
   size_adjust = TRUE,
   init = c("kmeanspp", "kmeans"),
   nstart = 10,
@@ -40,7 +41,26 @@ the Student-t probabilistic distance, with block-specific
 \eqn{\nu}; for heavy-tailed data.}
 \item{\code{"chisquare"}}{\eqn{|x-\mu|/\sqrt{\mu}}, for non-negative
 counts.}
-}}
+\item{\code{"nominal"}}{the matching distance \eqn{1(x \ne c)}; the
+center \eqn{c} is the most frequent category of the block. For
+unordered categories.}
+\item{\code{"ordinal"}}{the cumulative (ranked probability) distance
+\eqn{\sum_{h=1}^{m-1}\{1(x \le h) - F(h)\}^2/(m-1)}, where
+\eqn{F(h)} is the proportion of the block at or below category
+\eqn{h}. When the block is a single category \eqn{c} it reduces to
+\eqn{|x-c|/(m-1)}. For ordered categories.}
+\item{\code{"binomial"}}{the binomial probabilistic distance
+\eqn{-\log P(x-1)}, with \eqn{x - 1 \sim
+      \mathrm{Binomial}(m-1, \pi)} in the block. For ordered categories
+with one peak per block.}
+}
+For \code{"nominal"}, \code{"ordinal"} and \code{"binomial"}, \code{X} holds category codes
+\eqn{1, \ldots, m}, or factors (all columns share the same levels;
+ordered factors keep their order). The number of categories \eqn{m} is
+the largest code. These distances are bounded, and the size update of
+BPDQ can then let one cluster absorb the others; when the size update
+empties a cluster, the equal-size (BPD) solution of that start is kept,
+and the result reports \code{size_adjust = FALSE}.}
 
 \item{size_adjust}{Logical. \code{TRUE} (default) estimates the row and column
 cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD), which is more
@@ -60,7 +80,7 @@ columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
 scaled by the overall mean and standard deviation of the matrix before
 fitting; the block parameters are reported on the original scale. One
 global transformation keeps the block structure intact. Not used with
-\code{"chisquare"}.}
+\code{"chisquare"}, \code{"nominal"}, \code{"ordinal"} and \code{"binomial"}.}
 
 \item{row_mem, col_mem}{Optional starting row and column partitions, as label
 vectors or as membership matrices (one row per object). Both must be given
@@ -78,7 +98,10 @@ An object of class \code{"BPDQ"}, a list with
 probabilities.}
 \item{row_size, col_size}{Row and column cluster sizes.}
 \item{params}{Block parameters on the data scale: \code{mu}, and \code{sigma2} and
-\code{df} where the distance has them (K x L matrices).}
+\code{df} where the distance has them (K x L matrices). For the categorical
+distances \code{mu} is the block mode (\code{"nominal"}) or mean code, \code{prob} the
+binomial probabilities, \code{cumprob} the K x L x (m - 1) cumulative
+proportions (\code{"ordinal"}), and \code{levels} the category labels.}
 \item{objective, objective_trace}{Extremal function at the solution and at
 every iteration of the selected start.}
 \item{iterations, converged}{Iterations of the selected start and whether
@@ -111,8 +134,9 @@ Rows and columns are assigned to their most probable cluster inside the
 iterations. The membership probabilities of every row and column are
 returned at the solution. Several starts are run and the best one is kept:
 by the smallest extremal function for the \code{"sqeuclidean"}, \code{"euclidean"}
-and \code{"chisquare"} distances, and by the classification log-likelihood of a
-Gaussian block model otherwise.
+\code{"chisquare"}, \code{"nominal"} and \code{"ordinal"} distances, by the binomial
+classification log-likelihood for \code{"binomial"}, and by the classification
+log-likelihood of a Gaussian block model otherwise.
 }
 \examples{
 set.seed(1)
@@ -130,6 +154,9 @@ Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
 Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
 adjusted for cluster size. \emph{Probability in the Engineering and
 Informational Sciences}, 22(4), 603--621.
+
+Epstein, E. S. (1969). A scoring system for probability forecasts of
+ranked categories. \emph{Journal of Applied Meteorology}, 8(6), 985--987.
 
 Tortora, C., McNicholas, P. D. and Palumbo, F. (2020). A probabilistic
 distance clustering algorithm using Gaussian and Student-t multivariate

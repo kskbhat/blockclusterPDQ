@@ -65,6 +65,8 @@ reference:
     contents:
       - rblocknorm
       - rblockpois
+      - rblockcat
+      - rblockbinom
   - title: Package
     contents:
       - blockclusterPDQ-package

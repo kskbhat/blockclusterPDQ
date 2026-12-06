@@ -107,7 +107,14 @@
   sample(rep_len(seq_len(G), m))
 }
 
-.start_labels <- function(X, K, L, init) {
+.start_labels <- function(X, K, L, init, blockdist = "sqeuclidean") {
+  if (blockdist == "nominal") {
+    # category labels have no order: seed on one-hot indicators
+    m <- max(X)
+    R <- do.call(cbind, lapply(seq_len(m), function(cc) (X == cc) * 1))
+    C <- do.call(cbind, lapply(seq_len(m), function(cc) t(X == cc) * 1))
+    return(list(z = .seed_labels(R, K), w = .seed_labels(C, L)))
+  }
   if (init == "kmeans") {
     z <- stats::kmeans(X, K, iter.max = 50)$cluster
     w <- stats::kmeans(t(X), L, iter.max = 50)$cluster
@@ -133,7 +140,9 @@
   th <- fit$theta
   for (k in seq_len(K)) for (l in seq_len(L)) {
     x <- X[rows[[k]], cols[[l]]]
-    if (blockdist == "t") {
+    if (blockdist == "binomial") {
+      ll <- ll - sum(.block_dist(x, k, l, th, blockdist))
+    } else if (blockdist == "t") {
       nu <- th$df[k, l]
       s2 <- th$sigma2[k, l]
       ll <- ll + length(x) * (lgamma((nu + 1) / 2) - lgamma(nu / 2) -
@@ -147,9 +156,13 @@
   ll
 }
 
+.has_empty <- function(fit, K, L) {
+  anyNA(match(seq_len(K), fit$z)) || anyNA(match(seq_len(L), fit$w))
+}
+
 .score <- function(X, fit, K, L, blockdist, vfl) {
-  if (anyNA(match(seq_len(K), fit$z)) || anyNA(match(seq_len(L), fit$w))) return(-Inf)
-  if (blockdist %in% c("sqeuclidean", "euclidean", "chisquare")) {
+  if (.has_empty(fit, K, L)) return(-Inf)
+  if (blockdist %in% c("sqeuclidean", "euclidean", "chisquare", "nominal", "ordinal")) {
     -fit$objective
   } else {
     .class_loglik(X, fit, K, L, blockdist, vfl)
@@ -171,13 +184,19 @@
   best_score <- -Inf
   scores <- numeric(0)
   for (s in seq_len(max_draws)) {
-    lab <- if (is.null(z0)) .start_labels(X, K, L, init) else list(z = z0, w = w0)
+    lab <- if (is.null(z0)) .start_labels(X, K, L, init, blockdist) else list(z = z0, w = w0)
     fit <- .run(X, lab$z, lab$w, K, L, blockdist, FALSE, maxit, tol, vfl)
     if (size_adjust) {
       stage1 <- fit
       fit <- .run(X, fit$z, fit$w, K, L, blockdist, TRUE, maxit, tol, vfl)
       fit$objective_trace <- c(stage1$objective_trace, fit$objective_trace)
       fit$iterations <- stage1$iterations + fit$iterations
+      # If the size update empties a cluster that the equal-size stage kept,
+      # keep the equal-size solution for this start.
+      if (.has_empty(fit, K, L) && !.has_empty(stage1, K, L)) {
+        stage1$size_fallback <- TRUE
+        fit <- stage1
+      }
     }
     sc <- .score(X, fit, K, L, blockdist, vfl)
     if (verbose) {
