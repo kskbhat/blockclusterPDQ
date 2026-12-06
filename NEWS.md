@@ -15,6 +15,10 @@
   to a power `gamma` of the distance, and `rule = "exp"`, probability
   decaying exponentially with the distance, with cluster sizes estimated as
   proportions.
+* Semi-supervised clustering: known row and column clusters (`row_labels`,
+  `col_labels`) guide the starts and are used in every iteration, kept fixed
+  or, with `trust` below 1, open to correction by the data. `BBPDQ()` uses
+  them in every posterior assignment draw.
 * Several starts (k-means++ or k-means), each run to a stable partition; the
   best is kept, by the extremal function or the classification
   log-likelihood depending on the distance. A starting partition can be

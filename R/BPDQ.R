@@ -53,6 +53,27 @@
 #' this. The `"exp"` rule has no such tendency, and is the safer choice for
 #' overlapping blocks, blocks with different spreads, and categorical data.
 #'
+#' @section Semi-supervised clustering:
+#' When some row or column clusters are known, give them in `row_labels` and
+#' `col_labels` (cluster numbers, `NA` for unknown). The labels are used
+#' throughout the fit:
+#' \itemize{
+#'   \item starts: the first start groups the labeled side by its labels and
+#'     the other side by its profile over those groups, the second joins
+#'     unlabeled objects to the nearest labeled group, and random starts
+#'     are renumbered to agree with the labels before they are fixed;
+#'   \item iterations: a labeled object with label indicator \eqn{r} has
+#'     membership \eqn{\theta r + (1-\theta) p}, where \eqn{p} is its
+#'     unsupervised membership and \eqn{\theta} = `trust`; this minimizes
+#'     \eqn{(1-\theta)\sum_k d_k p_k^2 + \theta \sum_k d_k (p_k-r_k)^2}
+#'     (Iyigun, 2008, Ch. 10);
+#'   \item results: the returned memberships and probabilities include the
+#'     labels.
+#' }
+#' With `trust = 1` (default) the labels are fixed, as in the semi-supervised
+#' latent block models of the blockcluster package; with `trust < 1` the
+#' data can overrule a label.
+#'
 #' @param X Numeric data matrix, or an object coercible with [as.matrix()].
 #' @param K Number of row clusters (at least 2).
 #' @param L Number of column clusters (at least 2).
@@ -101,12 +122,19 @@
 #' @param row_mem,col_mem Optional starting row and column partitions, as label
 #'   vectors or as membership matrices (one row per object). Both must be given
 #'   together; a single start is then run from them.
+#' @param row_labels,col_labels Optional known row and column clusters for
+#'   semi-supervised clustering: whole numbers from 1 to `K` (or `L`), or a
+#'   factor, with `NA` for unknown. See *Semi-supervised clustering*.
+#' @param trust Reliability of the known labels, between 0 and 1. `1`
+#'   (default) fixes them; smaller values let the data overrule them.
 #' @param verbose Logical; report the progress of each start.
 #'
 #' @return An object of class `"BPDQ"`, a list with
 #' \item{data}{The data matrix.}
 #' \item{K, L}{Numbers of row and column clusters.}
 #' \item{blockdist, size_adjust, rule, gamma}{The settings used.}
+#' \item{row_labels, col_labels, trust}{The known labels and their trust
+#'   (`NULL` when none were given).}
 #' \item{row_mem, col_mem}{Row and column cluster labels.}
 #' \item{row_prob, col_prob}{Row (n x K) and column (d x L) membership
 #'   probabilities.}
@@ -155,23 +183,27 @@ BPDQ <- function(X, K, L,
                  size_adjust = TRUE, init = c("kmeanspp", "kmeans"),
                  rule = c("pd", "exp"), gamma = 1,
                  nstart = 10, maxit = 200, tol = 1e-6, std = TRUE,
-                 row_mem = NULL, col_mem = NULL, verbose = FALSE) {
+                 row_mem = NULL, col_mem = NULL,
+                 row_labels = NULL, col_labels = NULL, trust = 1,
+                 verbose = FALSE) {
   blockdist <- match.arg(blockdist)
   init <- match.arg(init)
   rule <- match.arg(rule)
   if (!is.numeric(gamma) || length(gamma) != 1 || !is.finite(gamma) || gamma <= 0) {
     stop("gamma must be a positive number.")
   }
-  prep <- .prepare(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem)
+  prep <- .prepare(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem,
+                   row_labels, col_labels, trust)
   fit <- .fit(prep$X, K, L, blockdist, isTRUE(size_adjust), init, nstart, maxit, tol,
-              prep$z0, prep$w0, verbose, rule, gamma)
+              prep$z0, prep$w0, verbose, rule, gamma, prep$rl, prep$cl, prep$trust)
   out <- .result(fit, prep, K, L, blockdist, isTRUE(size_adjust), rule, gamma)
   out$call <- match.call()
   out
 }
 
 # Shared input checks and preprocessing for BPDQ() and BBPDQ().
-.prepare <- function(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem) {
+.prepare <- function(X, K, L, blockdist, nstart, maxit, tol, std, row_mem, col_mem,
+                     row_labels = NULL, col_labels = NULL, trust = 1) {
   categorical <- blockdist %in% .categorical
   levels <- NULL
   if (categorical) {
@@ -205,8 +237,31 @@ BPDQ <- function(X, K, L,
     z0 <- .as_labels(row_mem, n, K, "row_mem")
     w0 <- .as_labels(col_mem, d, L, "col_mem")
   }
+  if (!is.numeric(trust) || length(trust) != 1 || is.na(trust) || trust < 0 || trust > 1) {
+    stop("trust must be a number between 0 and 1.")
+  }
+  rl <- .as_known(row_labels, n, K, "row_labels")
+  cl <- .as_known(col_labels, d, L, "col_labels")
+  if (!is.null(z0)) z0 <- .impose(z0, rl)
+  if (!is.null(w0)) w0 <- .impose(w0, cl)
   list(X = X, original = original, scaling = scaling, z0 = z0, w0 = w0,
-       levels = levels)
+       levels = levels, rl = rl, cl = cl, trust = trust)
+}
+
+# Known labels for semi-supervised clustering: whole numbers 1 to G (or a
+# factor, by level order), NA for unknown. NULL when none is known.
+.as_known <- function(lab, size, G, name) {
+  if (is.null(lab)) return(NULL)
+  if (is.factor(lab)) lab <- as.integer(lab)
+  if (!is.numeric(lab) && !all(is.na(lab))) stop(name, " must be numeric labels or a factor.")
+  lab <- as.numeric(lab)
+  if (length(lab) != size) stop(sprintf("%s must have length %d (NA for unknown).", name, size))
+  k <- !is.na(lab)
+  if (any(lab[k] != round(lab[k]) | lab[k] < 1 | lab[k] > G)) {
+    stop(sprintf("%s must be whole numbers from 1 to %d, or NA.", name, G))
+  }
+  if (!any(k)) return(NULL)
+  as.integer(lab)
 }
 
 # Category codes 1, ..., m for the binomial distance.
@@ -269,6 +324,8 @@ BPDQ <- function(X, K, L,
   sc <- prep$scaling
   rows <- .groups(fit$z, K)
   cols <- .groups(fit$w, L)
+  rl <- prep$rl
+  cl <- prep$cl
   dr <- .row_dist(X, cols, .dist_w(fit$qc, rule), fit$theta, blockdist)
   dc <- .col_dist(X, rows, .dist_w(fit$qr, rule), fit$theta, blockdist)
   if (any(lengths(rows) == 0) || any(lengths(cols) == 0)) {
@@ -280,7 +337,9 @@ BPDQ <- function(X, K, L,
     blockdist = blockdist, size_adjust = size_adjust && !isTRUE(fit$size_fallback),
     row_mem = fit$z, col_mem = fit$w,
     rule = rule, gamma = gamma,
-    row_prob = .probs(dr, fit$qr, rule, gamma), col_prob = .probs(dc, fit$qc, rule, gamma),
+    row_prob = .probs_known(dr, fit$qr, rule, gamma, rl, prep$trust),
+    col_prob = .probs_known(dc, fit$qc, rule, gamma, cl, prep$trust),
+    row_labels = rl, col_labels = cl, trust = prep$trust,
     row_size = fit$qr, col_size = fit$qc,
     params = .to_data_scale(fit$theta, sc, prep$levels),
     objective = fit$objective, objective_trace = fit$objective_trace,

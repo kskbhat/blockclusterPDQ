@@ -19,6 +19,9 @@ BPDQ(
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
+  row_labels = NULL,
+  col_labels = NULL,
+  trust = 1,
   verbose = FALSE
 )
 }
@@ -84,6 +87,13 @@ global transformation keeps the block structure intact. Not used with
 vectors or as membership matrices (one row per object). Both must be given
 together; a single start is then run from them.}
 
+\item{row_labels, col_labels}{Optional known row and column clusters for
+semi-supervised clustering: whole numbers from 1 to \code{K} (or \code{L}), or a
+factor, with \code{NA} for unknown. See \emph{Semi-supervised clustering}.}
+
+\item{trust}{Reliability of the known labels, between 0 and 1. \code{1}
+(default) fixes them; smaller values let the data overrule them.}
+
 \item{verbose}{Logical; report the progress of each start.}
 }
 \value{
@@ -91,6 +101,8 @@ An object of class \code{"BPDQ"}, a list with
 \item{data}{The data matrix.}
 \item{K, L}{Numbers of row and column clusters.}
 \item{blockdist, size_adjust, rule, gamma}{The settings used.}
+\item{row_labels, col_labels, trust}{The known labels and their trust
+(\code{NULL} when none were given).}
 \item{row_mem, col_mem}{Row and column cluster labels.}
 \item{row_prob, col_prob}{Row (n x K) and column (d x L) membership
 probabilities.}
@@ -162,6 +174,29 @@ less than doubles their distance sum, so overlapping clusters tend to
 merge. A larger \eqn{\gamma} sharpens the distance ratios and resists
 this. The \code{"exp"} rule has no such tendency, and is the safer choice for
 overlapping blocks, blocks with different spreads, and categorical data.
+}
+
+\section{Semi-supervised clustering}{
+
+When some row or column clusters are known, give them in \code{row_labels} and
+\code{col_labels} (cluster numbers, \code{NA} for unknown). The labels are used
+throughout the fit:
+\itemize{
+\item starts: the first start groups the labeled side by its labels and
+the other side by its profile over those groups, the second joins
+unlabeled objects to the nearest labeled group, and random starts
+are renumbered to agree with the labels before they are fixed;
+\item iterations: a labeled object with label indicator \eqn{r} has
+membership \eqn{\theta r + (1-\theta) p}, where \eqn{p} is its
+unsupervised membership and \eqn{\theta} = \code{trust}; this minimizes
+\eqn{(1-\theta)\sum_k d_k p_k^2 + \theta \sum_k d_k (p_k-r_k)^2}
+(Iyigun, 2008, Ch. 10);
+\item results: the returned memberships and probabilities include the
+labels.
+}
+With \code{trust = 1} (default) the labels are fixed, as in the semi-supervised
+latent block models of the blockcluster package; with \code{trust < 1} the
+data can overrule a label.
 }
 
 \examples{

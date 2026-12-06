@@ -40,6 +40,106 @@
   max.col(.log_weights(dist, q, rule, gamma), ties.method = "first")
 }
 
+# Semi-supervised clustering -------------------------------------------------
+#
+# Known labels (NA = unknown) enter every assignment through the extremal
+# principle of Iyigun (2008, Ch. 10): for a labeled object with label
+# indicator r and reliability `trust` (theta), minimizing
+# (1 - theta) sum_g d_g p_g^2 + theta sum_g d_g (p_g - r_g)^2 gives
+# p = theta r + (1 - theta) p_unsupervised. With theta = 1 the labels are fixed
+# throughout, as in the semi-supervised latent block models of blockcluster.
+
+.label_matrix <- function(lab, G) {
+  R <- matrix(0, length(lab), G)
+  R[cbind(seq_along(lab), lab)] <- 1
+  R
+}
+
+# Membership probabilities, moved towards the known labels.
+.probs_known <- function(dist, q, rule, gamma, lab = NULL, trust = 1) {
+  p <- .probs(dist, q, rule, gamma)
+  k <- which(!is.na(lab))
+  if (length(k)) p[k, ] <- trust * .label_matrix(lab[k], ncol(p)) + (1 - trust) * p[k, , drop = FALSE]
+  p
+}
+
+# Hard assignment with known labels.
+.assign_known <- function(dist, q, rule, gamma, lab = NULL, trust = 1) {
+  z <- .assign(dist, q, rule, gamma)
+  k <- which(!is.na(lab))
+  if (!length(k)) return(z)
+  if (trust >= 1) {
+    z[k] <- lab[k]
+  } else {
+    p <- .probs_known(dist[k, , drop = FALSE], q, rule, gamma, lab[k], trust)
+    z[k] <- max.col(p, ties.method = "first")
+  }
+  z
+}
+
+# Starting labels that agree with the known labels: labeled objects take
+# their label; if every cluster has a labeled object, the others join the
+# cluster whose labeled objects are nearest on average (squared Euclidean on
+# the rows of M), otherwise they keep `z`.
+.label_start <- function(M, lab, G, z) {
+  if (is.null(lab) || all(is.na(lab))) return(z)
+  k <- which(!is.na(lab))
+  z[k] <- lab[k]
+  if (all(seq_len(G) %in% lab[k])) {
+    cen <- rowsum(M[k, , drop = FALSE], lab[k]) / as.vector(table(factor(lab[k], seq_len(G))))
+    u <- which(is.na(lab))
+    if (length(u)) {
+      d2 <- vapply(seq_len(G), function(g) colSums((t(M[u, , drop = FALSE]) - cen[g, ])^2),
+                   numeric(length(u)))
+      z[u] <- max.col(-matrix(d2, length(u)), ties.method = "first")
+    }
+  }
+  z
+}
+
+# Labeled objects take their label. The clusters of `z` are first renumbered
+# to agree best with the known labels (greedy matching on their cross
+# table), so that a start is not forced against its own grouping.
+.impose <- function(z, lab) {
+  k <- which(!is.na(lab))
+  if (!length(k)) return(z)
+  G <- max(z, lab, na.rm = TRUE)
+  tab <- table(factor(z[k], seq_len(G)), factor(lab[k], seq_len(G)))
+  perm <- rep(NA_integer_, G)
+  for (it in seq_len(G)) {
+    tab[!is.na(perm), ] <- -1
+    if (any(!is.na(perm))) tab[, perm[!is.na(perm)]] <- -1
+    m <- which(tab == max(tab), arr.ind = TRUE)[1, ]
+    perm[m[1]] <- m[2]
+  }
+  z <- perm[z]
+  z[k] <- lab[k]
+  z
+}
+
+# Label-guided starts. Start 1: the labeled side by its labels, the other
+# side by its profile over those groups. Start 2: unlabeled objects joined to
+# the nearest labeled group. Without labels the start is returned unchanged.
+.labeled_start <- function(X, lab, s, K, L, rl, cl) {
+  if (is.null(rl) && is.null(cl)) return(lab)
+  if (s == 2) {
+    return(list(z = .label_start(X, rl, K, lab$z), w = .label_start(t(X), cl, L, lab$w)))
+  }
+  if (!is.null(cl)) {
+    w <- .impose(.label_start(t(X), cl, L, lab$w), cl)
+    return(list(z = .cross_start(t(X), w, K), w = w))
+  }
+  z <- .impose(.label_start(X, rl, K, lab$z), rl)
+  list(z = z, w = .cross_start(X, z, L))
+}
+
+# Column (row) start from a row (column) partition: columns grouped by their
+# means over the row clusters, by k-means++ seeding.
+.cross_start <- function(X, z, G) {
+  M <- rowsum(X, z) / as.vector(table(z))
+  .seed_labels(t(M), G)
+}
+
 # Membership probabilities.
 .probs <- function(dist, q, rule = "pd", gamma = 1) {
   lp <- .log_weights(dist, q, rule, gamma)
@@ -62,7 +162,7 @@
 # parameter step. Stops when the partition no longer changes and the block
 # centers change by less than `tol` (relative), or after `maxit` iterations.
 .run <- function(X, z, w, K, L, blockdist, size_adjust, maxit, tol, vfl,
-                 rule = "pd", gamma = 1) {
+                 rule = "pd", gamma = 1, rl = NULL, cl = NULL, trust = 1) {
   n <- nrow(X)
   d <- ncol(X)
   min_size <- if (size_adjust) 0.25 else 0
@@ -79,11 +179,11 @@
   for (it in seq_len(maxit)) {
     dr <- .row_dist(X, cols, .dist_w(qc, rule), theta, blockdist)
     if (size_adjust) qr <- .update_q(z, dr, n, min_size, rule, gamma)
-    z_new <- .assign(dr, qr, rule, gamma)
+    z_new <- .assign_known(dr, qr, rule, gamma, rl, trust)
     rows <- .groups(z_new, K)
     dc <- .col_dist(X, rows, .dist_w(qr, rule), theta, blockdist)
     if (size_adjust) qc <- .update_q(w, dc, d, min_size, rule, gamma)
-    w_new <- .assign(dc, qc, rule, gamma)
+    w_new <- .assign_known(dc, qc, rule, gamma, cl, trust)
     cols <- .groups(w_new, L)
     if (size_adjust && rule == "exp") {
       qr <- .update_q(z_new, dr, n, 0, rule)
@@ -193,7 +293,8 @@
 # is kept. A start that empties a cluster is discarded rather than repaired,
 # since a repaired cluster of one or two objects scores spuriously well.
 .fit <- function(X, K, L, blockdist, size_adjust, init, nstart, maxit, tol,
-                 z0 = NULL, w0 = NULL, verbose = FALSE, rule = "pd", gamma = 1) {
+                 z0 = NULL, w0 = NULL, verbose = FALSE, rule = "pd", gamma = 1,
+                 rl = NULL, cl = NULL, trust = 1) {
   vfl <- .var_floor(X)
   max_draws <- if (is.null(z0)) 5 * nstart else 1
   best <- NULL
@@ -201,10 +302,15 @@
   scores <- numeric(0)
   for (s in seq_len(max_draws)) {
     lab <- if (is.null(z0)) .start_labels(X, K, L, init) else list(z = z0, w = w0)
-    fit <- .run(X, lab$z, lab$w, K, L, blockdist, FALSE, maxit, tol, vfl, rule, gamma)
+    if (is.null(z0) && s <= 2) lab <- .labeled_start(X, lab, s, K, L, rl, cl)
+    lab$z <- .impose(lab$z, rl)
+    lab$w <- .impose(lab$w, cl)
+    fit <- .run(X, lab$z, lab$w, K, L, blockdist, FALSE, maxit, tol, vfl, rule, gamma,
+                rl, cl, trust)
     if (size_adjust) {
       stage1 <- fit
-      fit <- .run(X, fit$z, fit$w, K, L, blockdist, TRUE, maxit, tol, vfl, rule, gamma)
+      fit <- .run(X, fit$z, fit$w, K, L, blockdist, TRUE, maxit, tol, vfl, rule, gamma,
+                  rl, cl, trust)
       fit$objective_trace <- c(stage1$objective_trace, fit$objective_trace)
       fit$iterations <- stage1$iterations + fit$iterations
       # If the size update empties a cluster that the equal-size stage kept,

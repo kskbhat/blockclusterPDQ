@@ -78,6 +78,8 @@ articles:
   - title: More
     navbar: More
     contents:
+      - articles/membership-rules
+      - articles/semi-supervised
       - articles/plotting
       - articles/gdp-case-study
 

@@ -94,6 +94,24 @@ bfit <- BBPDQ(sim$data, K = 3, L = 3)
 head(summary(bfit)$posterior)
 ```
 
+## Known labels
+
+When the clusters of some rows or columns are known, for example items that
+belong to known scales, pass them as `row_labels` or `col_labels` (`NA` for
+unknown). They guide the starts and are kept in every iteration; with
+`trust` below 1 the data can overrule a label.
+
+```{r}
+set.seed(2)
+lab <- rblocknorm(150, 40, c(0.3, 0.3, 0.4), c(0.5, 0.5),
+  meanmat = matrix(c(0, 1, 2, 2, 0, 1), 3)
+)
+known <- rep(NA, 40)
+known[1:8] <- lab$colclass[1:8]
+semi <- BPDQ(lab$data, K = 3, L = 2, col_labels = known)
+cari(lab$rowclass, lab$colclass, semi$row_mem, semi$col_mem)
+```
+
 ## Ordered categories
 
 For Likert-type answers coded $1, \ldots, m$ (or ordered factors), use the

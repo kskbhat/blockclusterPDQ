@@ -28,7 +28,8 @@
 #' membership probability given the drawn parameters and the estimated column
 #' partition, and each column likewise given the estimated row partition. The
 #' proportions of draws give the assignment probabilities `row_prob` and
-#' `col_prob`.
+#' `col_prob`. Known labels (`row_labels`, `col_labels`) are used in the point
+#' estimate and in every posterior assignment draw, as in [BPDQ()].
 #'
 #' @inheritParams BPDQ
 #' @param ndraws Number of posterior draws per chain.
@@ -78,18 +79,21 @@
 BBPDQ <- function(X, K, L, size_adjust = TRUE, ndraws = 2000, nchains = 2,
                   prior = list(), init = c("kmeanspp", "kmeans"), nstart = 10,
                   maxit = 200, tol = 1e-6, std = TRUE,
-                  row_mem = NULL, col_mem = NULL, verbose = FALSE) {
+                  row_mem = NULL, col_mem = NULL,
+                  row_labels = NULL, col_labels = NULL, trust = 1,
+                  verbose = FALSE) {
   init <- match.arg(init)
   .check_positive_int(ndraws, "ndraws")
   .check_positive_int(nchains, "nchains")
-  prep <- .prepare(X, K, L, "gaussian", nstart, maxit, tol, std, row_mem, col_mem)
+  prep <- .prepare(X, K, L, "gaussian", nstart, maxit, tol, std, row_mem, col_mem,
+                   row_labels, col_labels, trust)
   fit <- .fit(prep$X, K, L, "gaussian", isTRUE(size_adjust), init, nstart, maxit, tol,
-              prep$z0, prep$w0, verbose)
+              prep$z0, prep$w0, verbose, rl = prep$rl, cl = prep$cl, trust = prep$trust)
   out <- .result(fit, prep, K, L, "gaussian", isTRUE(size_adjust))
   hp <- .prior(prior, fit, prep$scaling, K, L)
   post <- .nig_posterior(prep$X, fit, hp, K, L)
   draws <- .draw_nig(post, ndraws, nchains)
-  asg <- .assignment_probs(prep$X, fit, draws, K, L)
+  asg <- .assignment_probs(prep$X, fit, draws, K, L, prep$rl, prep$cl, prep$trust)
 
   sc <- prep$scaling
   mu <- draws$mu * sc[["scale"]] + sc[["center"]]
@@ -162,7 +166,7 @@ BBPDQ <- function(X, K, L, size_adjust = TRUE, ndraws = 2000, nchains = 2,
 # given the drawn parameters and the estimated column (row) partition. For the
 # Gaussian distance the marginal distances are quadratic in the data, so they
 # come from sums computed once.
-.assignment_probs <- function(X, fit, draws, K, L) {
+.assignment_probs <- function(X, fit, draws, K, L, rl = NULL, cl = NULL, trust = 1) {
   rows <- .groups(fit$z, K)
   cols <- .groups(fit$w, L)
   X2 <- X^2
@@ -190,8 +194,8 @@ BBPDQ <- function(X, K, L, size_adjust = TRUE, ndraws = 2000, nchains = 2,
     CM2 <- CM * M
     dr <- A2 %*% t(C) - 2 * A1 %*% t(CM) + rep(drop(CM2 %*% sl), each = nrow(X))
     dc <- B2 %*% C - 2 * B1 %*% CM + rep(drop(rk %*% CM2), each = ncol(X))
-    zi <- .assign(pmax(dr, .tiny), fit$qr)
-    wj <- .assign(pmax(dc, .tiny), fit$qc)
+    zi <- .assign_known(pmax(dr, .tiny), fit$qr, "pd", 1, rl, trust)
+    wj <- .assign_known(pmax(dc, .tiny), fit$qc, "pd", 1, cl, trust)
     row_count[cbind(ri, zi)] <- row_count[cbind(ri, zi)] + 1
     col_count[cbind(ci, wj)] <- col_count[cbind(ci, wj)] + 1
   }
