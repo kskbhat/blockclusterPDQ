@@ -27,7 +27,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using blockclusterPDQ</h6></li>
-    <li><a class="dropdown-item" href="../articles/strategies.html">Distances, initialization and stopping rules</a></li>
+    <li><a class="dropdown-item" href="../articles/distances.html">Block distances and fitting options</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
@@ -57,7 +57,7 @@
     <div class="section level2">
       <h2 id="block-clustering">Block clustering<a class="anchor" aria-label="anchor" href="#block-clustering"></a></h2>
 
-      <div class="section-desc"><p>Block probabilistic distance clustering (BPD, BPDQ) and its Bayesian extension (BBPDQ) for the rows and columns of a data matrix.</p></div>
+      <div class="section-desc"><p>Block probabilistic distance clustering of the rows and columns of a data matrix, and its Bayesian version for Gaussian blocks.</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -69,30 +69,14 @@
           <code><a href="BPDQ.html">BPDQ()</a></code>
 
         </dt>
-        <dd>Block Probabilistic Distance Clustering</dd>
-      </dl></div><div class="section level2">
-      <h2 id="estimation-strategy-and-bayesian-settings">Estimation strategy and Bayesian settings<a class="anchor" aria-label="anchor" href="#estimation-strategy-and-bayesian-settings"></a></h2>
-
-      <div class="section-desc"><p>Initialization, multi-start runs and stopping rules; priors, learning rate and sampler of the Gibbs posterior.</p></div>
-
-      <dl></dl></div><div class="section level2">
-
-
-
-
-      <dl><dt>
-
-          <code><a href="bpdq_strategy.html">bpdq_strategy()</a></code>
-
-        </dt>
-        <dd>Estimation strategy for BPDQ</dd>
+        <dd>Block probabilistic distance clustering</dd>
 
         <dt>
 
-          <code><a href="bayes_control.html">bayes_control()</a></code>
+          <code><a href="BBPDQ.html">BBPDQ()</a></code>
 
         </dt>
-        <dd>Control parameters for Bayesian Block PDQ (BBPDQ)</dd>
+        <dd>Bayesian block probabilistic distance clustering</dd>
       </dl></div><div class="section level2">
       <h2 id="results-and-evaluation">Results and evaluation<a class="anchor" aria-label="anchor" href="#results-and-evaluation"></a></h2>
 
@@ -108,21 +92,21 @@
           <code><a href="summary.BPDQ.html">summary(<i>&lt;BPDQ&gt;</i>)</a></code>
 
         </dt>
-        <dd>Summarize a BPDQ fit</dd>
+        <dd>Summarize a block clustering</dd>
 
         <dt>
 
           <code><a href="plot.BPDQ.html">plot(<i>&lt;BPDQ&gt;</i>)</a></code>
 
         </dt>
-        <dd>Plot a BPDQ fit</dd>
+        <dd>Plot a block clustering</dd>
 
         <dt>
 
           <code><a href="cari.html">cari()</a></code>
 
         </dt>
-        <dd>Co-clustering Adjusted Rand Index</dd>
+        <dd>Co-clustering adjusted Rand index</dd>
       </dl></div><div class="section level2">
       <h2 id="simulating-block-data">Simulating block data<a class="anchor" aria-label="anchor" href="#simulating-block-data"></a></h2>
 

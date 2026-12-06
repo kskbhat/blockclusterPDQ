@@ -46,7 +46,7 @@
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using blockclusterPDQ</h6></li>
-    <li><a class="dropdown-item" href="../articles/strategies.html">Distances, initialization and stopping rules</a></li>
+    <li><a class="dropdown-item" href="../articles/distances.html">Block distances and fitting options</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
@@ -97,18 +97,26 @@ block probabilistic distance (BPD) clustering and its cluster-size
 adjusted version (BPDQ) <span class="citation">(Bhat Kapu and Kiruthika
 2025)</span>, which extend the probabilistic distance clustering of
 <span class="citation">Ben-Israel and Iyigun (2008)</span> and <span class="citation">Iyigun and Ben-Israel (2008)</span> to two-way data,
-together with a Bayesian version for Gaussian blocks.</p>
+and a Bayesian version for Gaussian blocks.</p>
+<p>The package has two fitting functions:</p>
+<ul>
+<li>
+<code><a href="../reference/BPDQ.html">BPDQ()</a></code> clusters the rows and columns with one of six
+block distances;</li>
+<li>
+<code><a href="../reference/BBPDQ.html">BBPDQ()</a></code> adds posterior distributions of the block means
+and variances.</li>
+</ul>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/kskbhat/blockclusterPDQ" class="external-link">blockclusterPDQ</a></span><span class="op">)</span></span></code></pre></div>
 <div class="section level2">
-<h2 id="simulated-gaussian-blocks">Simulated Gaussian blocks<a class="anchor" aria-label="anchor" href="#simulated-gaussian-blocks"></a>
+<h2 id="simulated-data">Simulated data<a class="anchor" aria-label="anchor" href="#simulated-data"></a>
 </h2>
-<p><code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> draws a matrix from a Gaussian latent block
-model. Here there are three row clusters and three column clusters.</p>
+<p><code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> draws a matrix with Gaussian blocks. Here
+there are three row clusters and three column clusters.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">2024</span><span class="op">)</span></span>
-<span><span class="va">u</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
-<span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="va">u</span> <span class="op">+</span> <span class="fl">0.5</span>, <span class="va">u</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">u</span> <span class="op">-</span> <span class="fl">0.5</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="va">u</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="va">u</span> <span class="op">-</span> <span class="fl">0.5</span>, <span class="va">u</span> <span class="op">+</span> <span class="fl">0.5</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">0.5</span>, <span class="op">-</span><span class="fl">2.5</span>, <span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">2.5</span>, <span class="fl">0.5</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="op">-</span><span class="fl">3.5</span>, <span class="fl">3.5</span>, <span class="fl">0</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">sim</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rblocknorm.html">rblocknorm</a></span><span class="op">(</span><span class="fl">100</span>, <span class="fl">60</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.4</span>, <span class="fl">0.2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.3</span>, <span class="fl">0.3</span>, <span class="fl">0.4</span><span class="op">)</span>,</span>
 <span>  meanmat <span class="op">=</span> <span class="va">mu</span>, sigmamat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span>, <span class="fl">3</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
@@ -118,41 +126,40 @@ model. Here there are three row clusters and three column clusters.</p>
 <span><span class="co">#&gt; Column cluster counts:  16 18 26</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="fitting-block-pdq-clustering">Fitting block PDQ clustering<a class="anchor" aria-label="anchor" href="#fitting-block-pdq-clustering"></a>
+<h2 id="fitting">Fitting<a class="anchor" aria-label="anchor" href="#fitting"></a>
 </h2>
-<p><code><a href="../reference/BPDQ.html">BPDQ()</a></code> runs a multi-start strategy: several short runs
-from random starts, then a long run from the best one (see
-<code><a href="../reference/bpdq_strategy.html">bpdq_strategy()</a></code> and
-<code><a href="../articles/strategies.html">vignette("strategies", package = "blockclusterPDQ")</a></code>).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span>, blockdist <span class="op">=</span> <span class="st">"gaussianpd"</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="../reference/bpdq_strategy.html">bpdq_strategy</a></span><span class="op">(</span>nbtry <span class="op">=</span> <span class="fl">1</span>, nbxem <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span>, blockdist <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span></span>
 <span><span class="va">fit</span></span>
-<span><span class="co">#&gt; Block PDQ clustering (PDBQ, gaussianpd distance, classify): 100 x 60 data, K = 3, L = 3</span></span>
-<span><span class="co">#&gt; Objective = 4.32765   JDF = 0.503081   iterations = 4   converged = TRUE</span></span>
-<span><span class="co">#&gt; Row cluster counts:     19 43 38 </span></span>
-<span><span class="co">#&gt; Column cluster counts:  16 26 18 </span></span>
-<span><span class="co">#&gt; Block centers (data scale):</span></span>
+<span><span class="co">#&gt; Block PDQ clustering, gaussian distance: 100 x 60 data, K = 3, L = 3</span></span>
+<span><span class="co">#&gt; Objective 4.32765 after 2 iterations (converged)</span></span>
+<span><span class="co">#&gt; Row cluster counts:    19 43 38 </span></span>
+<span><span class="co">#&gt; Column cluster counts: 16 26 18 </span></span>
+<span><span class="co">#&gt; Block centers:</span></span>
 <span><span class="co">#&gt;         [,1]    [,2]    [,3]</span></span>
 <span><span class="co">#&gt; [1,] -3.4211 -0.0505  3.4525</span></span>
 <span><span class="co">#&gt; [2,] -0.4933  2.9880 -2.5308</span></span>
 <span><span class="co">#&gt; [3,]  2.4241 -2.8845  0.5704</span></span></code></pre></div>
 <p>The co-clustering adjusted Rand index (CARI) of <span class="citation">Robert et al. (2021)</span> compares the estimated
-blocks with the true ones; it equals one for identical block
-partitions.</p>
+blocks with the true ones. It equals one when the block partitions are
+identical.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cari.html">cari</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">sim</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">fit</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">fit</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span>, type <span class="op">=</span> <span class="st">"blockcluster"</span><span class="op">)</span></span></code></pre></div>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span></code></pre></div>
 <p><img src="blockclusterPDQ_files/figure-html/unnamed-chunk-5-1.png" class="r-plt" alt="" width="100%"></p>
-<p>The fitted object holds the hard labels (<code>row_mem</code>,
-<code>col_mem</code>), the PD membership probabilities
-(<code>row_mem_prob</code>, <code>col_mem_prob</code>), the cluster
-sizes and the block parameters on the original data scale.</p>
+</div>
+<div class="section level2">
+<h2 id="what-the-fit-contains">What the fit contains<a class="anchor" aria-label="anchor" href="#what-the-fit-contains"></a>
+</h2>
+<p>The labels are in <code>row_mem</code> and <code>col_mem</code>, the
+membership probabilities in <code>row_prob</code> and
+<code>col_prob</code>, the cluster sizes in <code>row_size</code> and
+<code>col_size</code>, and the block parameters, on the scale of the
+data, in <code>params</code>.</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">row_mem_prob</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">row_prob</span>, <span class="fl">3</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt;       [,1]  [,2]  [,3]</span></span>
 <span><span class="co">#&gt; [1,] 0.832 0.086 0.082</span></span>
 <span><span class="co">#&gt; [2,] 0.079 0.099 0.821</span></span>
@@ -160,45 +167,56 @@ sizes and the block parameters on the original data scale.</p>
 <span><span class="co">#&gt; [4,] 0.066 0.838 0.095</span></span>
 <span><span class="co">#&gt; [5,] 0.051 0.880 0.069</span></span>
 <span><span class="co">#&gt; [6,] 0.058 0.861 0.081</span></span>
-<span><span class="va">fit</span><span class="op">$</span><span class="va">params_original</span><span class="op">$</span><span class="va">mu</span></span>
-<span><span class="co">#&gt;            [,1]        [,2]       [,3]</span></span>
-<span><span class="co">#&gt; [1,] -3.4211130 -0.05051985  3.4525057</span></span>
-<span><span class="co">#&gt; [2,] -0.4932623  2.98796338 -2.5308434</span></span>
-<span><span class="co">#&gt; [3,]  2.4241153 -2.88446984  0.5704386</span></span></code></pre></div>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">fit</span><span class="op">$</span><span class="va">params</span><span class="op">$</span><span class="va">mu</span>, <span class="fl">2</span><span class="op">)</span></span>
+<span><span class="co">#&gt;       [,1]  [,2]  [,3]</span></span>
+<span><span class="co">#&gt; [1,] -3.42 -0.05  3.45</span></span>
+<span><span class="co">#&gt; [2,] -0.49  2.99 -2.53</span></span>
+<span><span class="co">#&gt; [3,]  2.42 -2.88  0.57</span></span></code></pre></div>
+<p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> collects the blocks in one table.</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="co">#&gt; Block PDQ clustering, gaussian distance, 100 x 60 data</span></span>
+<span><span class="co">#&gt; Objective 4.32765 after 2 iterations (converged)</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Blocks:</span></span>
+<span><span class="co">#&gt;  row_cluster col_cluster n_rows n_cols       mu sigma2</span></span>
+<span><span class="co">#&gt;            1           1     19     16 -3.42111  2.021</span></span>
+<span><span class="co">#&gt;            2           1     43     16 -0.49326  2.035</span></span>
+<span><span class="co">#&gt;            3           1     38     16  2.42412  1.860</span></span>
+<span><span class="co">#&gt;            1           2     19     26 -0.05052  1.970</span></span>
+<span><span class="co">#&gt;            2           2     43     26  2.98796  1.914</span></span>
+<span><span class="co">#&gt;            3           2     38     26 -2.88447  1.964</span></span>
+<span><span class="co">#&gt;            1           3     19     18  3.45251  1.837</span></span>
+<span><span class="co">#&gt;            2           3     43     18 -2.53084  1.940</span></span>
+<span><span class="co">#&gt;            3           3     38     18  0.57044  2.028</span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; Mean membership uncertainty: rows 0.158, columns 0.165</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="bayesian-block-pdq">Bayesian block PDQ<a class="anchor" aria-label="anchor" href="#bayesian-block-pdq"></a>
+<h2 id="bayesian-fit">Bayesian fit<a class="anchor" aria-label="anchor" href="#bayesian-fit"></a>
 </h2>
-<p><code>method = "BBPDQ"</code> draws the block means and variances
-from a calibrated Gibbs posterior <span class="citation">(Bissiri et al.
-2016)</span>. See
-<code><a href="../articles/bayesian.html">vignette("bayesian", package = "blockclusterPDQ")</a></code> for the
-details.</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">bfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span>, method <span class="op">=</span> <span class="st">"BBPDQ"</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="../reference/bpdq_strategy.html">bpdq_strategy</a></span><span class="op">(</span>nbtry <span class="op">=</span> <span class="fl">1</span>, nbxem <span class="op">=</span> <span class="fl">3</span><span class="op">)</span>,</span>
-<span>  bayes <span class="op">=</span> <span class="fu"><a href="../reference/bayes_control.html">bayes_control</a></span><span class="op">(</span>n_iter <span class="op">=</span> <span class="fl">1000</span>, burnin <span class="op">=</span> <span class="fl">200</span>, nchains <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<p><code><a href="../reference/BBPDQ.html">BBPDQ()</a></code> draws the block means and variances from their
+posterior distribution and gives credible intervals; see
+<code><a href="../articles/bayesian.html">vignette("bayesian", package = "blockclusterPDQ")</a></code>.</p>
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">bfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BBPDQ.html">BBPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">3</span>, L <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span><span class="op">$</span><span class="va">posterior</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     parameter       mean         sd       q2.5      q97.5      ess      rhat</span></span>
-<span><span class="co">#&gt; 1     mu[1,1] -2.8835333 0.04428135 -2.9704532 -2.8001954 1429.231 0.9997157</span></span>
-<span><span class="co">#&gt; 2 sigma2[1,1]  1.9635542 0.08702597  1.8055202  2.1534687 1596.156 0.9994591</span></span>
-<span><span class="co">#&gt; 3     mu[1,2]  2.4239275 0.05302540  2.3209719  2.5267666 1600.000 0.9993803</span></span>
-<span><span class="co">#&gt; 4 sigma2[1,2]  1.8597539 0.10673577  1.6549160  2.0748530 1600.000 1.0001914</span></span>
-<span><span class="co">#&gt; 5     mu[1,3]  0.5714531 0.05553650  0.4554837  0.6829604 1517.824 1.0007398</span></span>
-<span><span class="co">#&gt; 6 sigma2[1,3]  2.0260280 0.10836055  1.8197497  2.2391391 1539.835 1.0013645</span></span></code></pre></div>
+<span><span class="co">#&gt; 1     mu[1,1]  0.5709448 0.05435667  0.4649964  0.6777194 3317.605 1.0009982</span></span>
+<span><span class="co">#&gt; 2 sigma2[1,1]  2.0290093 0.11004967  1.8247083  2.2609813 3539.862 1.0009675</span></span>
+<span><span class="co">#&gt; 3     mu[1,2] -2.8843062 0.04458235 -2.9683208 -2.7953859 3859.784 0.9996217</span></span>
+<span><span class="co">#&gt; 4 sigma2[1,2]  1.9635372 0.08777982  1.7959668  2.1385779 4000.000 1.0000072</span></span>
+<span><span class="co">#&gt; 5     mu[1,3]  2.4223227 0.05556803  2.3163278  2.5297791 3783.556 1.0000777</span></span>
+<span><span class="co">#&gt; 6 sigma2[1,3]  1.8605186 0.10737582  1.6641748  2.0815530 3463.729 1.0003462</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="count-data">Count data<a class="anchor" aria-label="anchor" href="#count-data"></a>
 </h2>
-<p>For contingency tables, the chi-square block distance is used with
-<code><a href="../reference/rblockpois.html">rblockpois()</a></code> data.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<p>For counts, use the chi-square distance.</p>
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span></span>
 <span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/rblockpois.html">rblockpois</a></span><span class="op">(</span><span class="fl">80</span>, <span class="fl">50</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.5</span>, <span class="fl">0.5</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.4</span>, <span class="fl">0.6</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">6</span>, <span class="fl">5</span>, <span class="fl">2</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">counts</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">2</span>, blockdist <span class="op">=</span> <span class="st">"chisquare"</span>,</span>
-<span>  strategy <span class="op">=</span> <span class="fu"><a href="../reference/bpdq_strategy.html">bpdq_strategy</a></span><span class="op">(</span>nbtry <span class="op">=</span> <span class="fl">1</span>, nbxem <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="op">)</span></span>
+<span><span class="va">cfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">counts</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">2</span>, blockdist <span class="op">=</span> <span class="st">"chisquare"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cari.html">cari</a></span><span class="op">(</span><span class="va">counts</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">counts</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">cfit</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">cfit</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 1</span></span></code></pre></div>
 </div>
@@ -215,12 +233,6 @@ Bhat Kapu, Shrikrishna, and C. Kiruthika. 2025. <span>“Block
 Probabilistic Distance Clustering: A Unified Framework and
 Evaluation.”</span> <em>Research Square (Preprint)</em>, ahead of print.
 <a href="https://doi.org/10.21203/rs.3.rs-6973596/v1" class="external-link">https://doi.org/10.21203/rs.3.rs-6973596/v1</a>.
-</div>
-<div id="ref-Bissiri2016" class="csl-entry">
-Bissiri, Pier Giovanni, Chris C. Holmes, and Stephen G. Walker. 2016.
-<span>“A General Framework for Updating Belief Distributions.”</span>
-<em>Journal of the Royal Statistical Society: Series B (Statistical
-Methodology)</em> 78 (5): 1103–30. <a href="https://doi.org/10.1111/rssb.12158" class="external-link">https://doi.org/10.1111/rssb.12158</a>.
 </div>
 <div id="ref-Iyigun2008" class="csl-entry">
 Iyigun, Cem, and Adi Ben-Israel. 2008. <span>“Probabilistic Distance

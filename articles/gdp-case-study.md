@@ -23,7 +23,7 @@ range(X)
 ``` r
 
 set.seed(1)
-fit <- BPDQ(X, K = 2, L = 3, blockdist = "gaussianpd")
+fit <- BPDQ(X, K = 2, L = 3, blockdist = "gaussian")
 split(rownames(X), fit$row_mem)
 #> $`1`
 #>  [1] "Argentina"          "Brazil"             "Germany"           
@@ -35,19 +35,19 @@ split(rownames(X), fit$row_mem)
 #> [1] "China"     "Indonesia" "India"     "Turkiye"   "Viet Nam"
 split(colnames(X), fit$col_mem)
 #> $`1`
+#> [1] "2000" "2003" "2004" "2005" "2006" "2007" "2010" "2011" "2021"
+#> 
+#> $`2`
 #>  [1] "2001" "2002" "2008" "2012" "2013" "2014" "2015" "2016" "2017" "2018"
 #> [11] "2019" "2022" "2023"
 #> 
-#> $`2`
-#> [1] "2009" "2020"
-#> 
 #> $`3`
-#> [1] "2000" "2003" "2004" "2005" "2006" "2007" "2010" "2011" "2021"
+#> [1] "2009" "2020"
 ```
 
 ``` r
 
-plot(fit, type = "blockcluster")
+plot(fit)
 ```
 
 ![](gdp-case-study_files/figure-html/unnamed-chunk-4-1.png)
@@ -65,24 +65,22 @@ variance in each block.
 ``` r
 
 set.seed(1)
-bfit <- BPDQ(X, K = 2, L = 3, method = "BBPDQ",
-  bayes = bayes_control(n_iter = 5000, burnin = 1000, nchains = 2)
-)
+bfit <- BBPDQ(X, K = 2, L = 3, ndraws = 5000)
 post <- summary(bfit)$posterior
 post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
-#>      parameter      mean       q2.5     q97.5      ess      rhat
-#> 1      mu[1,1]  1.563263  1.1960035  1.927132 7644.183 1.0007410
-#> 2  sigma2[1,1]  4.695854  3.6809597  5.967329 7608.377 0.9999034
-#> 3      mu[1,2] -4.536449 -5.8855669 -3.194482 6882.843 1.0000742
-#> 4  sigma2[1,2]  9.332592  5.1336143 16.596534 7521.360 0.9997800
-#> 5      mu[1,3]  4.354192  3.8407814  4.868959 7498.990 1.0000670
-#> 6  sigma2[1,3]  6.246966  4.6638080  8.377388 6486.832 0.9999059
-#> 7      mu[2,1]  5.731589  5.1888097  6.276994 7519.176 1.0000822
-#> 8  sigma2[2,1]  5.077936  3.6203812  7.134396 8000.000 1.0003996
-#> 9      mu[2,2]  2.171156 -0.8397963  5.165385 7362.971 0.9999450
-#> 10 sigma2[2,2] 22.951771 10.6053135 48.721124 8000.000 0.9999170
-#> 11     mu[2,3]  7.625753  6.9129624  8.324483 7709.955 0.9999894
-#> 12 sigma2[2,3]  5.872154  3.9362730  8.797482 7814.341 0.9999552
+#>      parameter      mean       q2.5     q97.5       ess      rhat
+#> 1      mu[1,1]  4.347459  3.8287815  4.865964 10000.000 0.9998883
+#> 2  sigma2[1,1]  6.255270  4.7001332  8.330575  9688.042 0.9998580
+#> 3      mu[1,2]  1.563080  1.1890094  1.937666  9911.945 0.9998277
+#> 4  sigma2[1,2]  4.689154  3.6836056  5.982431  7768.842 0.9998792
+#> 5      mu[1,3] -4.543570 -5.8580788 -3.182992  9939.533 0.9999534
+#> 6  sigma2[1,3]  9.362693  5.2825284 16.525768 10000.000 1.0001010
+#> 7      mu[2,1]  7.639106  6.9271702  8.335965 10000.000 0.9999004
+#> 8  sigma2[2,1]  5.852825  3.8893958  8.721407  9612.136 0.9998896
+#> 9      mu[2,2]  5.741407  5.2022503  6.288164 10000.000 1.0004232
+#> 10 sigma2[2,2]  5.105620  3.6352935  7.146901  9671.297 0.9999819
+#> 11     mu[2,3]  2.175744 -0.7948552  5.158150  9599.599 1.0000699
+#> 12 sigma2[2,3] 23.038172 10.5693001 48.446361  9868.898 0.9998496
 ```
 
 In the crisis years the first cluster contracted, while the mean growth
@@ -101,14 +99,14 @@ The posterior membership probabilities show which assignments are firm.
 
 ``` r
 
-row_p <- setNames(apply(bfit$row_mem_prob, 1, max), rownames(X))
-col_p <- setNames(apply(bfit$col_mem_prob, 1, max), colnames(X))
+row_p <- setNames(apply(bfit$row_prob, 1, max), rownames(X))
+col_p <- setNames(apply(bfit$col_prob, 1, max), colnames(X))
 round(head(sort(row_p), 4), 3)
-#>     Turkiye Korea, Rep.   Indonesia       India 
-#>       0.948       0.987       0.996       0.998
+#>     Turkiye Korea, Rep.   Argentina      Brazil 
+#>       0.849       0.978       1.000       1.000
 round(head(sort(col_p), 4), 3)
-#>  2003  2002  2011  2022 
-#> 0.974 0.987 0.988 0.988
+#>  2003  2002  2011  2001 
+#> 0.896 0.956 0.974 0.989
 ```
 
 ## References

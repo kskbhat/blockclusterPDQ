@@ -1,6 +1,6 @@
-# Plot a BPDQ fit
+# Plot a block clustering
 
-Plot a BPDQ fit
+Plot a block clustering
 
 ## Usage
 
@@ -8,10 +8,9 @@ Plot a BPDQ fit
 # S3 method for class 'BPDQ'
 plot(
   x,
-  type = c("blockcluster", "distribution", "convergence", "trace", "uncertainty"),
-  dec = 4,
-  asp = FALSE,
+  type = c("blocks", "distribution", "convergence", "uncertainty", "trace"),
   grayscale = TRUE,
+  digits = 2,
   ...
 )
 ```
@@ -20,31 +19,29 @@ plot(
 
 - x:
 
-  An object of class `"BPDQ"`.
+  An object of class `"BPDQ"` or `"BBPDQ"`.
 
 - type:
 
-  `"blockcluster"` (original and reordered data), `"distribution"`
-  (histograms of every block), `"convergence"` (extremal function by
-  iteration), `"trace"` (MCMC traces of block means and variances, BBPDQ
-  only) or `"uncertainty"` (histograms of 1 - max membership probability
-  for rows and columns).
-
-- dec:
-
-  Number of decimals of the block center in the distribution plot.
-
-- asp:
-
-  Logical; keep the aspect ratio of the data in the image plot.
+  `"blocks"` (the data before and after reordering by cluster),
+  `"distribution"` (a histogram of every block), `"convergence"`
+  (extremal function by iteration), `"uncertainty"` (histograms of one
+  minus the largest membership probability of the rows and columns) or
+  `"trace"` (posterior draws of the block means and variances,
+  [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+  only).
 
 - grayscale:
 
-  Logical; gray (default) or color scale for the image plot.
+  Logical; gray (default) or color scale in the `"blocks"` plot.
+
+- digits:
+
+  Number of decimals of the block center in the `"distribution"` plot.
 
 - ...:
 
-  Further graphical arguments.
+  Further graphical arguments for the `"convergence"` plot.
 
 ## Value
 
@@ -58,7 +55,7 @@ sim <- rblocknorm(60, 30, c(0.5, 0.5), c(0.3, 0.3, 0.4),
   meanmat = matrix(c(-2, 2, 0, 0, 2, -2), nrow = 2)
 )
 fit <- BPDQ(sim$data, K = 2, L = 3)
-plot(fit, type = "blockcluster")
+plot(fit)
 
 plot(fit, type = "distribution")
 ```

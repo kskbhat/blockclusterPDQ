@@ -16,36 +16,38 @@ al. (2020)](https://doi.org/10.1007/s42979-020-0067-z). A Bayesian
 version for Gaussian blocks uses a calibrated Gibbs posterior following
 [Bissiri, Holmes & Walker (2016)](https://doi.org/10.1111/rssb.12158)
 and a cut posterior ([Plummer,
-2015](https://doi.org/10.1007/s11222-014-9503-z)). Estimation strategies
-and stopping rules follow the block EM algorithms of [Govaert & Nadif
-(2008)](https://doi.org/10.1016/j.csda.2007.09.007) and the
-`blockcluster` package by [Bhatia et
-al. (2017)](https://doi.org/10.18637/jss.v076.i09).
+2015](https://doi.org/10.1007/s11222-014-9503-z)). Rows and columns are
+assigned to their most probable cluster inside the iterations, as in the
+classification versions of the block EM algorithm of [Govaert & Nadif
+(2008)](https://doi.org/10.1016/j.csda.2007.09.007).
 
 ------------------------------------------------------------------------
 
 ## ✅ Why This Package?
 
-- **Stable estimation**: Hard classification steps inside the iterations
-  and multi-start selection by the classification log-likelihood give
-  reproducible partitions, with fuzzy membership probabilities returned
-  at the solution.
-- **Flexible distances**: Squared Euclidean, Euclidean, Mahalanobis,
-  Gaussian, Student-t and chi-square block distances, for continuous,
-  heavy-tailed and count data.
-- **Uncertainty**: The Bayesian version (BBPDQ) gives posterior means,
-  credible intervals, effective sample sizes and split R-hat for every
-  block mean and variance, from exact independent draws.
-- **Familiar strategies**: Initializations (`emInit`, `cemInit`,
-  `kmeans`, `random`), short and long runs, and stopping rules in the
-  style of the `blockcluster` package.
+- **Two functions**:
+  [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
+  clusters the rows and columns;
+  [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+  adds posterior distributions of the block means and variances.
+- **Six block distances**: Squared Euclidean, Euclidean, Mahalanobis,
+  Gaussian, Student-t and chi-square, for continuous, heavy-tailed and
+  count data.
+- **Stable and fast**: Rows and columns are assigned to their most
+  probable cluster inside the iterations, several starts are compared,
+  and every computation works block by block, so large matrices fit in
+  seconds.
+- **Uncertainty**:
+  [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+  gives posterior means, credible intervals and assignment probabilities
+  from exact independent draws.
 - **Evaluation**: The co-clustering adjusted Rand index
   ([`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md))
-  and data generators for Gaussian and Poisson block data
+  and simulators for Gaussian and Poisson block data
   ([`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md),
   [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)).
 - **Visualization**: Plots of the reordered data, block distributions,
-  convergence, membership uncertainty and posterior traces.
+  convergence, membership uncertainty and posterior draws.
 
 ------------------------------------------------------------------------
 
@@ -78,14 +80,12 @@ sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
 )
 
 # Block PDQ clustering with the Gaussian distance
-fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussianpd")
+fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian")
 cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 plot(fit)
 
 # Bayesian block PDQ clustering
-bfit <- BPDQ(sim$data, K = 2, L = 3, method = "BBPDQ",
-  bayes = bayes_control(n_iter = 2000, burnin = 500, nchains = 2)
-)
+bfit <- BBPDQ(sim$data, K = 2, L = 3)
 summary(bfit)
 plot(bfit, type = "trace")
 ```
@@ -95,15 +95,15 @@ The package has three vignettes:
 - [Getting
   started](https://kskbhat.github.io/blockclusterPDQ/articles/blockclusterPDQ.html):
   [`vignette("blockclusterPDQ")`](https://kskbhat.github.io/blockclusterPDQ/articles/blockclusterPDQ.md)
-- [Distances, initialization and stopping
-  rules](https://kskbhat.github.io/blockclusterPDQ/articles/strategies.html):
-  [`vignette("strategies", package = "blockclusterPDQ")`](https://kskbhat.github.io/blockclusterPDQ/articles/strategies.md)
+- [Block distances and fitting
+  options](https://kskbhat.github.io/blockclusterPDQ/articles/distances.html):
+  [`vignette("distances", package = "blockclusterPDQ")`](https://kskbhat.github.io/blockclusterPDQ/articles/distances.md)
 - [Bayesian block PDQ
   clustering](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html):
   [`vignette("bayesian", package = "blockclusterPDQ")`](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.md)
 
 The [package website](https://kskbhat.github.io/blockclusterPDQ/) has
-two further articles: a guide to [plotting BPDQ
+two further articles: a guide to [plotting
 fits](https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html),
 and a [case
 study](https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html)

@@ -27,7 +27,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using blockclusterPDQ</h6></li>
-    <li><a class="dropdown-item" href="../articles/strategies.html">Distances, initialization and stopping rules</a></li>
+    <li><a class="dropdown-item" href="../articles/distances.html">Block distances and fitting options</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
@@ -61,19 +61,15 @@
 </ul><div class="section level3">
 <h3 id="block-clustering-0-1-0">Block clustering<a class="anchor" aria-label="anchor" href="#block-clustering-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/BPDQ.html">BPDQ()</a></code> fits block probabilistic distance clustering (<code>pdtype = "pd"</code>) and its cluster-size adjusted version (<code>pdtype = "pdq"</code>) with squared Euclidean, Euclidean, squared Mahalanobis, Mahalanobis, Gaussian, Student-t and chi-square block distances.</li>
-<li>Memberships are hardened inside the iterations by default (<code>assign = "classify"</code>); membership probabilities are returned at the solution. <code>assign = "cluster"</code> keeps fuzzy memberships throughout.</li>
-<li>Block parameters are reported on the scale of the data (<code>params_original</code>).</li>
+<code><a href="../reference/BPDQ.html">BPDQ()</a></code> clusters the rows and columns of a data matrix by block probabilistic distance clustering, with cluster sizes estimated (<code>size_adjust = TRUE</code>, BPDQ) or kept equal (<code>size_adjust = FALSE</code>, BPD).</li>
+<li>Six block distances: <code>"sqeuclidean"</code>, <code>"euclidean"</code>, <code>"mahalanobis"</code>, <code>"gaussian"</code>, <code>"t"</code> (with block-specific degrees of freedom) and <code>"chisquare"</code> (for counts).</li>
+<li>Several starts (k-means++ or k-means), each run to a stable partition; the best is kept, by the extremal function or the classification log-likelihood depending on the distance. A starting partition can be supplied with <code>row_mem</code> and <code>col_mem</code>.</li>
+<li>Membership probabilities of every row and column, and block parameters on the scale of the data.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="estimation-strategy-0-1-0">Estimation strategy<a class="anchor" aria-label="anchor" href="#estimation-strategy-0-1-0"></a></h3>
+<h3 id="bayesian-block-pdq-clustering-0-1-0">Bayesian block PDQ clustering<a class="anchor" aria-label="anchor" href="#bayesian-block-pdq-clustering-0-1-0"></a></h3>
 <ul><li>
-<code><a href="../reference/bpdq_strategy.html">bpdq_strategy()</a></code> sets the initialization (<code>"emInit"</code>, <code>"cemInit"</code>, <code>"random"</code>, <code>"kmeans"</code>, <code>"pdq"</code>, <code>"input"</code>), the multi-start scheme (short runs, a long run from the best, repetitions) and the stopping rule (<code>"objective"</code>, <code>"jdf"</code>, <code>"parameter"</code>, <code>"membership"</code>, <code>"aitken"</code>).</li>
-</ul></div>
-<div class="section level3">
-<h3 id="bayesian-block-pdq-0-1-0">Bayesian block PDQ<a class="anchor" aria-label="anchor" href="#bayesian-block-pdq-0-1-0"></a></h3>
-<ul><li>
-<code>method = "BBPDQ"</code> with <code><a href="../reference/bayes_control.html">bayes_control()</a></code> draws block means and variances from a Gibbs posterior with conjugate normal-inverse-gamma priors, a calibrated learning rate (<code>lambda = "auto"</code>) and a choice of samplers (<code>"cut"</code>, <code>"alternating"</code>, <code>"mh"</code>), with multiple chains, effective sample sizes, split R-hat and credible intervals.</li>
+<code><a href="../reference/BBPDQ.html">BBPDQ()</a></code> draws the block means and variances of Gaussian blocks from a calibrated Gibbs posterior given the BPDQ partition. The draws are exact and independent. It reports posterior means, credible intervals, effective sample sizes, split R-hat and row and column assignment probabilities.</li>
 </ul></div>
 <div class="section level3">
 <h3 id="tools-0-1-0">Tools<a class="anchor" aria-label="anchor" href="#tools-0-1-0"></a></h3>
@@ -82,7 +78,7 @@
 <li>
 <code><a href="../reference/rblocknorm.html">rblocknorm()</a></code> and <code><a href="../reference/rblockpois.html">rblockpois()</a></code> simulate Gaussian and Poisson block data.</li>
 <li>
-<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, with plot types <code>"blockcluster"</code>, <code>"distribution"</code>, <code>"convergence"</code>, <code>"uncertainty"</code> and <code>"trace"</code>.</li>
+<code><a href="https://rdrr.io/r/base/print.html" class="external-link">print()</a></code>, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> and <code><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot()</a></code> methods, with plot types <code>"blocks"</code>, <code>"distribution"</code>, <code>"convergence"</code>, <code>"uncertainty"</code> and <code>"trace"</code>.</li>
 </ul></div>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

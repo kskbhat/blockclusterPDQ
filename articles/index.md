@@ -2,8 +2,8 @@
 
 ### Using blockclusterPDQ
 
-- [Distances, initialization and stopping
-  rules](https://kskbhat.github.io/blockclusterPDQ/articles/strategies.md):
+- [Block distances and fitting
+  options](https://kskbhat.github.io/blockclusterPDQ/articles/distances.md):
 - [Bayesian block PDQ
   clustering](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.md):
 

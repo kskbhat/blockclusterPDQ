@@ -7,33 +7,28 @@
 ### Block clustering
 
 - [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
-  fits block probabilistic distance clustering (`pdtype = "pd"`) and its
-  cluster-size adjusted version (`pdtype = "pdq"`) with squared
-  Euclidean, Euclidean, squared Mahalanobis, Mahalanobis, Gaussian,
-  Student-t and chi-square block distances.
-- Memberships are hardened inside the iterations by default
-  (`assign = "classify"`); membership probabilities are returned at the
-  solution. `assign = "cluster"` keeps fuzzy memberships throughout.
-- Block parameters are reported on the scale of the data
-  (`params_original`).
+  clusters the rows and columns of a data matrix by block probabilistic
+  distance clustering, with cluster sizes estimated
+  (`size_adjust = TRUE`, BPDQ) or kept equal (`size_adjust = FALSE`,
+  BPD).
+- Six block distances: `"sqeuclidean"`, `"euclidean"`, `"mahalanobis"`,
+  `"gaussian"`, `"t"` (with block-specific degrees of freedom) and
+  `"chisquare"` (for counts).
+- Several starts (k-means++ or k-means), each run to a stable partition;
+  the best is kept, by the extremal function or the classification
+  log-likelihood depending on the distance. A starting partition can be
+  supplied with `row_mem` and `col_mem`.
+- Membership probabilities of every row and column, and block parameters
+  on the scale of the data.
 
-### Estimation strategy
+### Bayesian block PDQ clustering
 
-- [`bpdq_strategy()`](https://kskbhat.github.io/blockclusterPDQ/reference/bpdq_strategy.md)
-  sets the initialization (`"emInit"`, `"cemInit"`, `"random"`,
-  `"kmeans"`, `"pdq"`, `"input"`), the multi-start scheme (short runs, a
-  long run from the best, repetitions) and the stopping rule
-  (`"objective"`, `"jdf"`, `"parameter"`, `"membership"`, `"aitken"`).
-
-### Bayesian block PDQ
-
-- `method = "BBPDQ"` with
-  [`bayes_control()`](https://kskbhat.github.io/blockclusterPDQ/reference/bayes_control.md)
-  draws block means and variances from a Gibbs posterior with conjugate
-  normal-inverse-gamma priors, a calibrated learning rate
-  (`lambda = "auto"`) and a choice of samplers (`"cut"`,
-  `"alternating"`, `"mh"`), with multiple chains, effective sample
-  sizes, split R-hat and credible intervals.
+- [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+  draws the block means and variances of Gaussian blocks from a
+  calibrated Gibbs posterior given the BPDQ partition. The draws are
+  exact and independent. It reports posterior means, credible intervals,
+  effective sample sizes, split R-hat and row and column assignment
+  probabilities.
 
 ### Tools
 
@@ -46,5 +41,5 @@
 - [`print()`](https://rdrr.io/r/base/print.html),
   [`summary()`](https://rdrr.io/r/base/summary.html) and
   [`plot()`](https://rdrr.io/r/graphics/plot.default.html) methods, with
-  plot types `"blockcluster"`, `"distribution"`, `"convergence"`,
+  plot types `"blocks"`, `"distribution"`, `"convergence"`,
   `"uncertainty"` and `"trace"`.

@@ -5,9 +5,11 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="blockclusterPDQ: Block Probabilistic Distance Clustering — blockclusterPDQ-package"><meta name="description" content="Simultaneous row and column clustering by block probabilistic distance
-(PD) and PDQ clustering, and a Gibbs-posterior Bayesian extension."><meta property="og:description" content="Simultaneous row and column clustering by block probabilistic distance
-(PD) and PDQ clustering, and a Gibbs-posterior Bayesian extension."><meta property="og:image" content="https://kskbhat.github.io/blockclusterPDQ/logo.png"></head><body>
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><meta property="og:title" content="blockclusterPDQ: Block Probabilistic Distance Clustering — blockclusterPDQ-package"><meta name="description" content="Simultaneous clustering of the rows and columns of a data matrix by block
+probabilistic distance clustering, with a Bayesian version for Gaussian
+blocks."><meta property="og:description" content="Simultaneous clustering of the rows and columns of a data matrix by block
+probabilistic distance clustering, with a Bayesian version for Gaussian
+blocks."><meta property="og:image" content="https://kskbhat.github.io/blockclusterPDQ/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -29,7 +31,7 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>Using blockclusterPDQ</h6></li>
-    <li><a class="dropdown-item" href="../articles/strategies.html">Distances, initialization and stopping rules</a></li>
+    <li><a class="dropdown-item" href="../articles/distances.html">Block distances and fitting options</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
     <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
@@ -59,42 +61,21 @@
     </div>
 
     <div class="ref-description section level2">
-    <p>Simultaneous row and column clustering by block probabilistic distance
-(PD) and PDQ clustering, and a Gibbs-posterior Bayesian extension.</p>
+    <p>Simultaneous clustering of the rows and columns of a data matrix by block
+probabilistic distance clustering, with a Bayesian version for Gaussian
+blocks.</p>
     </div>
 
 
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>Main functions:</p><ul><li><p><code><a href="BPDQ.html">BPDQ()</a></code> fits BPD/BPDQ (<code>method = "PDBQ"</code> or <code>"PDBQJ"</code>) and
-Bayesian BPDQ (<code>method = "BBPDQ"</code>).</p></li>
-<li><p><code><a href="bpdq_strategy.html">bpdq_strategy()</a></code> sets initialization, multi-start (xem/XEM) and
-stopping rules.</p></li>
-<li><p><code><a href="bayes_control.html">bayes_control()</a></code> sets priors, learning rate and sampler for BBPDQ.</p></li>
-<li><p><code><a href="cari.html">cari()</a></code> computes the co-clustering adjusted Rand index.</p></li>
-<li><p><code><a href="rblocknorm.html">rblocknorm()</a></code>, <code><a href="rblockpois.html">rblockpois()</a></code> simulate Gaussian and Poisson block
-data.</p></li>
+
+<ul><li><p><code><a href="BPDQ.html">BPDQ()</a></code> fits block PD and PDQ clustering with six block distances.</p></li>
+<li><p><code><a href="BBPDQ.html">BBPDQ()</a></code> fits the Bayesian version for Gaussian blocks.</p></li>
+<li><p><code><a href="cari.html">cari()</a></code> compares two block partitions.</p></li>
+<li><p><code><a href="rblocknorm.html">rblocknorm()</a></code> and <code><a href="rblockpois.html">rblockpois()</a></code> simulate Gaussian and Poisson
+block data.</p></li>
 </ul></div>
-    <div class="section level2">
-    <h2 id="block-collapse">Block collapse<a class="anchor" aria-label="anchor" href="#block-collapse"></a></h2>
-
-
-<p>With fuzzy memberships following the PD principle exactly (<code>gamma = 1</code>,
-<code>assign = "cluster"</code>), the extremal function is minimized by a partition in
-which all block centers coincide once the algorithm runs to convergence on
-matrices with many columns (the high-dimensional fuzzy c-means effect of
-Winkler, Klawonn and Kruse, 2011). The default therefore uses hard
-memberships inside the iterations (<code>assign = "classify"</code>, a CEM-type
-version) and returns PD membership probabilities at the solution.
-<code>assign = "cluster"</code> reproduces the original fuzzy algorithm; with it,
-<code>gamma &gt; 1</code> sharpens memberships and reduces the collapse.</p>
-    </div>
-    <div class="section level2">
-    <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>Winkler, R., Klawonn, F. and Kruse, R. (2011). Fuzzy c-means in high
-dimensional spaces. <em>International Journal of Fuzzy System
-Applications</em>, 1(1), 1–16.</p>
-    </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p>Useful links:</p><ul><li><p><a href="https://github.com/kskbhat/blockclusterPDQ" class="external-link">https://github.com/kskbhat/blockclusterPDQ</a></p></li>

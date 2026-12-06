@@ -1,8 +1,8 @@
-# Co-clustering Adjusted Rand Index
+# Co-clustering adjusted Rand index
 
-CARI of Robert, Vasseur and Brault (2021): the adjusted Rand index
-between two block partitions, where the block contingency table is the
-Kronecker product of the row and column contingency tables.
+The adjusted Rand index between two block partitions (Robert, Vasseur
+and Brault, 2021). The block contingency table is the Kronecker product
+of the row and column contingency tables.
 
 ## Usage
 
@@ -22,7 +22,7 @@ cari(row1, col1, row2, col2)
 
 ## Value
 
-The CARI value (1 for identical block partitions).
+The index: 1 for identical block partitions, about 0 for unrelated ones.
 
 ## References
 

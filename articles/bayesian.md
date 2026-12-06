@@ -10,92 +10,84 @@ sim <- rblocknorm(100, 60, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4),
 )
 ```
 
-## The Gibbs posterior
+## The model
 
-`method = "BBPDQ"` replaces the likelihood with the exponential of a
-loss (Bissiri et al. 2016). For block \\(k, l)\\ the loss is the
-weighted Gaussian negative log-likelihood \\ \ell\_{kl} = \sum\_{ij}
-w^{(kl)}\_{ij} \left\\\tfrac12\log\sigma^2\_{kl} + \tfrac12
-(x\_{ij}-\mu\_{kl})^2/\sigma^2\_{kl}\right\\, \qquad w^{(kl)}\_{ij} =
-\frac{p\_{ik}^2\\p\_{jl}^2}{q_k q_l}, \\ and the posterior is
-proportional to the prior times \\\exp(-\lambda\_{kl}\ell\_{kl})\\. With
-normal–inverse-gamma priors the block posteriors are conjugate.
+[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+first partitions the rows and columns with
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
+and the Gaussian distance. It then replaces the likelihood of every
+block with the exponential of a loss (a Gibbs posterior, Bissiri et al.
+2016). For block \\(k, l)\\ the loss is the Gaussian negative
+log-likelihood of its entries, weighted by the memberships, \\
+\ell\_{kl}(\mu\_{kl}, \sigma^2\_{kl}) = \sum\_{ij} w^{(kl)}\_{ij}
+\left\\\tfrac12\log\sigma^2\_{kl} +
+\frac{(x\_{ij}-\mu\_{kl})^2}{2\sigma^2\_{kl}}\right\\, \\ and the
+posterior is proportional to the prior times
+\\\exp(-\lambda\_{kl}\ell\_{kl})\\. The learning rate \\\lambda\_{kl}\\
+is set so that the total weight of the block equals its number of
+entries \\N\_{kl}\\. With normal–inverse-gamma priors, \\\sigma^2\_{kl}
+\sim \mathrm{Inv\text{-}Gamma}(\alpha, \beta\_{kl})\\ and \\\mu\_{kl}
+\mid \sigma^2\_{kl} \sim N(\xi, \sigma^2\_{kl}/\tau)\\, the posterior is
+the conjugate posterior of a Gaussian block with \\N\_{kl}\\ entries.
 
-Three settings make the posterior useful:
-
-- **Learning rate.** The block weights of size-adjusted memberships sum
-  to about one, so \\\lambda\_{kl} = 1\\ returns the prior. The default
-  `lambda = "auto"` sets \\\lambda\_{kl} = N\_{kl}/W\_{kl}\\, where
-  \\N\_{kl}\\ is the number of entries in the block and \\W\_{kl}\\ the
-  sum of its weights. With hard memberships the Gibbs posterior then
-  equals the conjugate posterior of the Gaussian latent block model
-  given the partition.
-- **Loss.** `loss = "likelihood"` keeps the log-variance term, without
-  which the posterior of the block variances does not concentrate.
-- **Sampler.** Memberships are functions of the block parameters, so
-  they are not sampled. The default `sampler = "cut"` holds them at the
-  BPDQ estimate (a cut posterior, Plummer 2015) and gives exact
-  independent draws.
+The partition is held at the
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
+estimate while the block parameters are drawn (a cut posterior, Plummer
+2015). The draws are therefore exact and independent, so no burn-in or
+thinning is needed.
 
 ## Fitting
 
 ``` r
 
-bfit <- BPDQ(sim$data, K = 3, L = 3, method = "BBPDQ",
-  strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
-  bayes = bayes_control(n_iter = 1000, burnin = 200, nchains = 2)
-)
+bfit <- BBPDQ(sim$data, K = 3, L = 3)
 bfit
-#> Block PDQ clustering (BBPDQ, gaussianpd distance, classify): 100 x 60 data, K = 3, L = 3
-#> Objective = 4.31878   JDF = 0.509973   iterations = 4   converged = TRUE
-#> Row cluster counts:     20 46 34 
-#> Column cluster counts:  26 15 19 
-#> Block centers (data scale):
+#> Bayesian block PDQ clustering, gaussian distance: 100 x 60 data, K = 3, L = 3
+#> Objective 4.32304 after 2 iterations (converged)
+#> Row cluster counts:    20 46 34 
+#> Column cluster counts: 26 15 19 
+#> Posterior mean block centers:
 #>         [,1]    [,2]    [,3]
-#> [1,]  0.0180 -3.5841  3.4524
-#> [2,] -3.1242  2.4501  0.4929
-#> [3,]  3.0469 -0.4376 -2.5381
-#> BBPDQ (cut sampler): 800 kept draws per chain, 2 chain(s)
-round(bfit$bayes$lambda, 1)
-#>       [,1]  [,2]  [,3]
-#> [1,] 600.7 456.3 513.5
-#> [2,] 911.0 692.0 778.8
-#> [3,] 783.2 594.9 669.5
+#> [1,]  0.0152 -3.5878  3.4516
+#> [2,] -3.1252  2.4507  0.4935
+#> [3,]  3.0491 -0.4373 -2.5390
+#> 4000 posterior draws in 2 chain(s)
 ```
 
 ## Posterior summaries
 
-[`summary()`](https://rdrr.io/r/base/summary.html) reports, for every
-block mean and variance, the posterior mean, standard deviation, 95%
-credible interval, effective sample size and split \\\widehat R\\, on
-the original data scale.
+[`summary()`](https://rdrr.io/r/base/summary.html) gives, for every
+block mean and variance, the posterior mean and standard deviation, the
+95% credible interval, the effective sample size and the split R-hat
+across chains, on the scale of the data.
 
 ``` r
 
 post <- summary(bfit)$posterior
 post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
-#>      parameter        mean        q2.5      q97.5      ess      rhat
-#> 1      mu[1,1]  0.01798604 -0.09893014  0.1260353 1544.004 0.9997035
-#> 2  sigma2[1,1]  1.77562082  1.56885000  2.0095630 1600.000 1.0007169
-#> 3      mu[1,2] -3.58411487 -3.74538970 -3.4227324 1586.491 1.0017157
-#> 4  sigma2[1,2]  2.04881746  1.74790479  2.3949926 1315.780 0.9990371
-#> 5      mu[1,3]  3.45242219  3.30193975  3.6015243 1277.316 1.0005629
-#> 6  sigma2[1,3]  2.24419765  1.96737766  2.6109078 1600.000 0.9996843
-#> 7      mu[2,1] -3.12419890 -3.20535411 -3.0424737 1495.300 0.9992279
-#> 8  sigma2[2,1]  2.05201207  1.90584105  2.2215725 1370.450 1.0008371
-#> 9      mu[2,2]  2.45010481  2.34293580  2.5556721 1561.085 1.0008743
-#> 10 sigma2[2,2]  1.99505840  1.80255415  2.2191108 1481.095 1.0011266
-#> 11     mu[2,3]  0.49294380  0.39847904  0.5869355 1517.042 0.9993306
-#> 12 sigma2[2,3]  2.03960695  1.85820728  2.2460255 1550.380 1.0024568
-#> 13     mu[3,1]  3.04685855  2.95220592  3.1385614 1595.016 0.9995376
-#> 14 sigma2[3,1]  2.02371428  1.84191408  2.2252215 1600.000 1.0012615
-#> 15     mu[3,2] -0.43755993 -0.55653332 -0.3192288 1600.000 0.9999522
-#> 16 sigma2[3,2]  1.91399074  1.68033664  2.1752297 1600.000 1.0007048
-#> 17     mu[3,3] -2.53812770 -2.64775173 -2.4259562 1600.000 1.0009804
-#> 18 sigma2[3,3]  2.06702176  1.85280722  2.3056048 1479.815 1.0005942
+#>      parameter        mean       q2.5      q97.5      ess      rhat
+#> 1      mu[1,1]  0.01522072 -0.1001079  0.1260073 3955.287 1.0004249
+#> 2  sigma2[1,1]  1.76671931  1.5644919  1.9992643 3710.943 0.9995933
+#> 3      mu[1,2] -3.58777665 -3.7541841 -3.4251679 4000.000 1.0002766
+#> 4  sigma2[1,2]  2.05803391  1.7529999  2.4138311 3709.195 0.9999072
+#> 5      mu[1,3]  3.45160293  3.2984108  3.5987302 3381.650 1.0012469
+#> 6  sigma2[1,3]  2.24363114  1.9573663  2.5925131 3925.911 1.0000587
+#> 7      mu[2,1] -3.12521776 -3.2064683 -3.0447121 4000.000 0.9995178
+#> 8  sigma2[2,1]  2.05178473  1.8963844  2.2236093 3561.104 1.0004286
+#> 9      mu[2,2]  2.45065681  2.3452934  2.5564894 3622.992 0.9995917
+#> 10 sigma2[2,2]  1.99033267  1.7963945  2.2065383 3787.742 0.9997602
+#> 11     mu[2,3]  0.49350203  0.3997720  0.5881684 4000.000 0.9995543
+#> 12 sigma2[2,3]  2.03987444  1.8571857  2.2451042 4000.000 0.9995797
+#> 13     mu[3,1]  3.04912018  2.9564761  3.1445568 3701.215 0.9995865
+#> 14 sigma2[3,1]  2.02017188  1.8427633  2.2239317 3843.920 1.0000725
+#> 15     mu[3,2] -0.43726986 -0.5578203 -0.3157534 4000.000 0.9999246
+#> 16 sigma2[3,2]  1.90901114  1.6944656  2.1570176 4000.000 0.9995497
+#> 17     mu[3,3] -2.53898443 -2.6494326 -2.4260838 3402.633 1.0001616
+#> 18 sigma2[3,3]  2.06979424  1.8521210  2.3272049 4000.000 0.9999959
 ```
 
-## Diagnostics
+The draws themselves are in `bfit$draws`, arrays of dimension draws
+\\\times\\ K \\\times\\ L.
 
 ``` r
 
@@ -104,36 +96,46 @@ plot(bfit, type = "trace")
 
 ![](bayesian_files/figure-html/unnamed-chunk-4-1.png)
 
-With the default classification step every row and column here is
-assigned with probability one. Under heavier overlap,
-`plot(bfit, type = "uncertainty")` shows which rows and columns have a
-maximum membership probability below one.
+## Assignment probabilities
 
-## The uncalibrated construction
-
-For comparison, a unit learning rate without the log-variance term gives
-a posterior that is essentially the prior. The chains still pass the
-usual convergence checks, which only confirm that the sampler has
-reached its target.
+For every draw, each row is assigned to the row cluster with the largest
+membership probability given the drawn block parameters, and each column
+likewise. `row_prob` and `col_prob` hold the proportion of draws in
+which each row and column falls in each cluster. Values below one mark
+rows and columns whose assignment depends on the uncertainty in the
+block parameters. In this example the blocks are well separated and
+every row is assigned to the same cluster in all draws:
 
 ``` r
 
-raw <- BPDQ(sim$data, K = 3, L = 3, method = "BBPDQ",
-  strategy = bpdq_strategy(nbtry = 1, nbxem = 3),
-  bayes = bayes_control(n_iter = 1000, burnin = 200, lambda = 1,
-    loss = "distance"
-  )
-)
-rp <- summary(raw)$posterior
-head(rp[, c("parameter", "mean", "q2.5", "q97.5")])
-#>     parameter       mean       q2.5      q97.5
-#> 1     mu[1,1]  2.8616892 -0.2259845  6.2312720
-#> 2 sigma2[1,1]  4.1441359  0.6527184 13.6391578
-#> 3     mu[1,2] -2.4529714 -6.0094848  0.7119412
-#> 4 sigma2[1,2]  2.9372047  0.5854568 11.0892657
-#> 5     mu[1,3] -0.5025266 -4.2239141  3.1894443
-#> 6 sigma2[1,3]  2.7961731  0.4941710 11.6622557
+summary(apply(bfit$row_prob, 1, max))
+#>    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+#>       1       1       1       1       1       1
 ```
+
+With more overlap, `plot(bfit, type = "uncertainty")` shows which rows
+and columns are uncertain.
+
+## Priors
+
+The defaults are weak: \\\alpha = 2\\, \\\beta\_{kl}\\ equal to the
+block variance of the
+[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
+fit (so that the prior mean of each variance is that estimate), \\\tau =
+0.05\\ and \\\xi\\ equal to the overall mean. They can be changed
+through `prior`, on the scale of the data.
+
+``` r
+
+strong <- BBPDQ(sim$data, K = 3, L = 3, prior = list(mean = 0, tau = 500))
+round(strong$params$mu - bfit$params$mu, 2)
+#>       [,1]  [,2]  [,3]
+#> [1,] -0.01  2.24 -1.96
+#> [2,]  0.92 -1.03 -0.18
+#> [3,] -1.10  0.22  1.11
+```
+
+A strong prior pulls the block means towards `mean`.
 
 ## References
 

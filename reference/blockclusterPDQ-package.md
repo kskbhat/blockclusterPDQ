@@ -1,47 +1,24 @@
 # blockclusterPDQ: Block Probabilistic Distance Clustering
 
-Simultaneous row and column clustering by block probabilistic distance
-(PD) and PDQ clustering, and a Gibbs-posterior Bayesian extension.
+Simultaneous clustering of the rows and columns of a data matrix by
+block probabilistic distance clustering, with a Bayesian version for
+Gaussian blocks.
 
 ## Details
 
-Main functions:
-
 - [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
-  fits BPD/BPDQ (`method = "PDBQ"` or `"PDBQJ"`) and Bayesian BPDQ
-  (`method = "BBPDQ"`).
+  fits block PD and PDQ clustering with six block distances.
 
-- [`bpdq_strategy()`](https://kskbhat.github.io/blockclusterPDQ/reference/bpdq_strategy.md)
-  sets initialization, multi-start (xem/XEM) and stopping rules.
-
-- [`bayes_control()`](https://kskbhat.github.io/blockclusterPDQ/reference/bayes_control.md)
-  sets priors, learning rate and sampler for BBPDQ.
+- [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
+  fits the Bayesian version for Gaussian blocks.
 
 - [`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md)
-  computes the co-clustering adjusted Rand index.
+  compares two block partitions.
 
-- [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md),
+- [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
+  and
   [`rblockpois()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockpois.md)
   simulate Gaussian and Poisson block data.
-
-## Block collapse
-
-With fuzzy memberships following the PD principle exactly (`gamma = 1`,
-`assign = "cluster"`), the extremal function is minimized by a partition
-in which all block centers coincide once the algorithm runs to
-convergence on matrices with many columns (the high-dimensional fuzzy
-c-means effect of Winkler, Klawonn and Kruse, 2011). The default
-therefore uses hard memberships inside the iterations
-(`assign = "classify"`, a CEM-type version) and returns PD membership
-probabilities at the solution. `assign = "cluster"` reproduces the
-original fuzzy algorithm; with it, `gamma > 1` sharpens memberships and
-reduces the collapse.
-
-## References
-
-Winkler, R., Klawonn, F. and Kruse, R. (2011). Fuzzy c-means in high
-dimensional spaces. *International Journal of Fuzzy System
-Applications*, 1(1), 1–16.
 
 ## See also
 

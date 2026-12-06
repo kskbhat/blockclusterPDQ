@@ -4,10 +4,10 @@ pkgdown_sha: ~
 articles:
   bayesian: bayesian.html
   blockclusterPDQ: blockclusterPDQ.html
+  distances: distances.html
   articles/gdp-case-study: gdp-case-study.html
   articles/plotting: plotting.html
-  strategies: strategies.html
-last_built: 2026-12-05T15:17Z
+last_built: 2026-12-06T06:24Z
 urls:
   reference: https://kskbhat.github.io/blockclusterPDQ/reference
   article: https://kskbhat.github.io/blockclusterPDQ/articles
