@@ -39,6 +39,8 @@ test_that("starts are renumbered to agree with the labels", {
   z <- c(2, 2, 1, 1, 3, 3)
   lab <- c(1, NA, 2, NA, NA, 3)
   expect_equal(.impose(z, lab), c(1, 1, 2, 2, 3, 3))
+  # A cluster without any known member leaves the start as it is
+  expect_equal(.nearest_group(matrix(1:6), c(1, NA, 2, NA, NA, NA), 3, z), z)
 })
 
 test_that("known clusters can be factors or used with a given start", {
