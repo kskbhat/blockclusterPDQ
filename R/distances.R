@@ -1,205 +1,139 @@
-# Block distances and block parameters ---------------------------------------
+# Block distances and block parameters ----------------------------------------
 #
-# Every block (k, l) has parameters theta_kl and a distance d_kl(x) between an
-# entry x and the block. Inside the iterations memberships are hard, so every
-# quantity is a sum over the entries of one block, or over the entries of one
-# row (or column) restricted to one column (or row) cluster. Nothing of size
-# n x d x K x L is ever stored.
+# Blocks are numbered g = k + (l - 1) K, the order in which R stores a K x L
+# matrix. A block distance is held as a list with one n x d matrix per block.
 
-.tiny <- 1e-10
+.tiny <- 1e-12
 
-.distances <- c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t",
-                "binomial")
+# Distances of the form ln{M(x) / f(x; theta_kl)}
+.probabilistic <- c("gaussian", "t", "binomial")
 
-# Distances for category codes 1, ..., m. For these, block (k, l) keeps a
-# table tab[k, l, c] = d_kl(c) of its distance to every category c, and the
-# distance of an entry is a lookup in that table.
+# Distances for category codes 1, ..., m
 .categorical <- "binomial"
 
-.var_floor <- function(X) max(1e-6 * stats::var(as.vector(X)), 1e-8)
+.var_floor <- function(X) max(1e-6 * stats::var(as.vector(X)), 1e-10)
 
-# Distance of the entries x (vector or matrix) to block (k, l).
-.block_dist <- function(x, k, l, theta, blockdist) {
-  if (blockdist %in% .categorical) {
-    out <- theta$tab[k, l, ][x]
-    dim(out) <- dim(x)
-    out[out < .tiny] <- .tiny
-    return(out)
-  }
-  mu <- theta$mu[k, l]
-  out <- switch(
-    blockdist,
-    sqeuclidean = (x - mu)^2,
-    euclidean   = abs(x - mu),
-    mahalanobis = abs(x - mu) / sqrt(theta$sigma2[k, l]),
-    # log of the density at its mode over the density at x
-    gaussian    = 0.5 * (x - mu)^2 / theta$sigma2[k, l],
-    t           = 0.5 * (theta$df[k, l] + 1) *
-      log1p((x - mu)^2 / (theta$df[k, l] * theta$sigma2[k, l]))
-  )
-  out[out < .tiny] <- .tiny
-  # Rule "exp" uses the full negative log-density: add the block's
-  # normalizing term (see .log_norm()).
-  if (!is.null(theta$offset)) out <- out + theta$offset[k, l]
-  out
+# -ln f(x_ij; theta_kl) for the probabilistic distances. For the squared
+# distances the distance itself is returned.
+.neg_log_density <- function(X, theta, blockdist) {
+  lapply(seq_along(theta$mu), function(g) {
+    switch(
+      blockdist,
+      sqeuclidean = (X - theta$mu[g])^2,
+      sqmahalanobis = (X - theta$mu[g])^2 / theta$sigma2[g],
+      gaussian = 0.5 * log(2 * pi * theta$sigma2[g]) +
+        (X - theta$mu[g])^2 / (2 * theta$sigma2[g]),
+      t = {
+        v <- theta$df[g]
+        s2 <- theta$sigma2[g]
+        lgamma(v / 2) - lgamma((v + 1) / 2) + 0.5 * log(pi * v * s2) +
+          (v + 1) / 2 * log1p((X - theta$mu[g])^2 / (v * s2))
+      },
+      binomial = {
+        m <- length(theta$levels) - 1
+        matrix(-stats::dbinom(0:m, m, theta$prob[g], log = TRUE)[X], nrow(X))
+      }
+    )
+  })
 }
 
-# Block normalizing terms that turn the distances into negative log-densities
-# under rule "exp": Gaussian 0.5 log(2 pi sigma2), Student-t its log
-# normalizing constant, and Mahalanobis (a Laplace density with scale sigma)
-# log(2 sigma). Distances without a block scale get none.
-.log_norm <- function(theta, blockdist) {
-  s2 <- theta$sigma2
-  switch(
-    blockdist,
-    gaussian = 0.5 * log(2 * pi * s2),
-    t = {
-      nu <- theta$df
-      -(lgamma((nu + 1) / 2) - lgamma(nu / 2) - 0.5 * log(nu * pi * s2))
-    },
-    mahalanobis = log(2 * sqrt(s2)),
-    NULL
-  )
-}
-
-# Index sets of the row and column clusters.
-.groups <- function(lab, G) split(seq_along(lab), factor(lab, levels = seq_len(G)))
-
-# Marginal row distances: d_ik = sum_l (1 / q_l) sum_{j in l} d_kl(x_ij).
-.row_dist <- function(X, cols, qc, theta, blockdist) {
-  K <- nrow(theta$mu)
-  out <- matrix(0, nrow(X), K)
-  for (l in seq_along(cols)) {
-    if (!length(cols[[l]])) next
-    Xl <- X[, cols[[l]], drop = FALSE]
-    for (k in seq_len(K)) {
-      out[, k] <- out[, k] + rowSums(.block_dist(Xl, k, l, theta, blockdist)) / qc[l]
-    }
-  }
-  out
-}
-
-# Marginal column distances: d_jl = sum_k (1 / q_k) sum_{i in k} d_kl(x_ij).
-.col_dist <- function(X, rows, qr, theta, blockdist) {
-  L <- ncol(theta$mu)
-  out <- matrix(0, ncol(X), L)
-  for (k in seq_along(rows)) {
-    if (!length(rows[[k]])) next
-    Xk <- X[rows[[k]], , drop = FALSE]
-    for (l in seq_len(L)) {
-      out[, l] <- out[, l] + colSums(.block_dist(Xk, k, l, theta, blockdist)) / qr[k]
-    }
-  }
-  out
-}
-
-# Extremal function. Rule "pd": F = sum_kl sum_{ij in block} d_kl(x_ij) /
-# (q_k q_l). Rule "exp": F = gamma sum_kl sum_{ij in block} d_kl(x_ij) -
-# sum_k n_k log q_k - sum_l d_l log q_l, the hard-membership form of the
-# entropy-smoothed principle (a classification log-likelihood, up to sign,
-# when d is a negative log-density and gamma = 1).
-.objective <- function(X, rows, cols, qr, qc, theta, blockdist, rule = "pd", gamma = 1) {
-  s <- 0
-  for (k in seq_along(rows)) for (l in seq_along(cols)) {
-    if (!length(rows[[k]]) || !length(cols[[l]])) next
-    x <- X[rows[[k]], cols[[l]]]
-    bd <- sum(.block_dist(x, k, l, theta, blockdist))
-    s <- s + if (rule == "exp") gamma * bd else bd / (qr[k] * qc[l])
-  }
+# Block distances d_kl(x_ij). Under rule "pd" the probabilistic distances are
+# ln M(x_ij) - ln f(x_ij; theta_kl), where M(x_ij) is the maximum density of
+# x_ij over all the blocks. Under rule "exp" M(x_ij) cancels from the
+# memberships, so -ln f(x_ij; theta_kl) is used directly. The squared
+# Mahalanobis distance then needs the term ln(2 pi sigma2_kl).
+.block_dist <- function(X, theta, blockdist, rule = "pd") {
+  D <- .neg_log_density(X, theta, blockdist)
   if (rule == "exp") {
-    s <- s - sum(lengths(rows) * log(qr)) - sum(lengths(cols) * log(qc))
+    if (blockdist == "sqmahalanobis") {
+      D <- Map(function(a, s2) a + log(2 * pi * s2), D, theta$sigma2)
+    }
+    return(D)
   }
-  s
+  if (blockdist %in% .probabilistic) {
+    lowest <- D[[1]]
+    for (a in D[-1]) {
+      i <- a < lowest
+      lowest[i] <- a[i]
+    }
+    D <- lapply(D, function(a) a - lowest)
+  }
+  D
 }
 
-# Block parameters ----------------------------------------------------------
-
-# Moment estimates used to start: block means and variances.
-.start_params <- function(X, rows, cols, blockdist, vfl) {
-  K <- length(rows)
-  L <- length(cols)
-  mu <- s2 <- matrix(0, K, L)
-  for (k in seq_len(K)) for (l in seq_len(L)) {
-    x <- X[rows[[k]], cols[[l]]]
-    if (!length(x)) next
-    mu[k, l] <- mean(x)
-    s2[k, l] <- max(mean((x - mu[k, l])^2), vfl)
+# Marginal row distances d_k.(x_i.) = sum_l sum_j B_jl d_kl(x_ij), where
+# B_jl = p_.l(x_.j)^2 / q_.l (or p_.l(x_.j) under rule "exp").
+.row_dist <- function(D, B, K) {
+  L <- ncol(B)
+  out <- matrix(0, nrow(D[[1]]), K)
+  for (l in seq_len(L)) for (k in seq_len(K)) {
+    out[, k] <- out[, k] + D[[k + (l - 1) * K]] %*% B[, l]
   }
-  s2[s2 < vfl] <- vfl
-  theta <- list(mu = mu)
-  if (blockdist %in% c("mahalanobis", "gaussian", "t")) theta$sigma2 <- s2
-  if (blockdist == "t") theta$df <- matrix(20, K, L)
-  if (blockdist %in% .categorical) {
-    m <- max(X)
-    theta$ncat <- m
-    theta$tab <- array(1, c(K, L, m))
-    if (blockdist == "binomial") theta$prob <- matrix(0.5, K, L)
+  out
+}
+
+# Marginal column distances d_.l(x_.j) = sum_k sum_i A_ik d_kl(x_ij).
+.col_dist <- function(D, A, L) {
+  K <- ncol(A)
+  out <- matrix(0, ncol(D[[1]]), L)
+  for (l in seq_len(L)) for (k in seq_len(K)) {
+    out[, l] <- out[, l] + crossprod(D[[k + (l - 1) * K]], A[, k])
+  }
+  out
+}
+
+# Block parameters: weighted estimates with weights
+# p_k.(x_i.)^2 p_.l(x_.j)^2 (or p_k.(x_i.) p_.l(x_.j) under rule "exp").
+# A block with no weight keeps its earlier parameters.
+.update_params <- function(X, P, R, theta, blockdist, rule, vfl) {
+  A <- .weight(P, rule)
+  B <- .weight(R, rule)
+  W <- outer(colSums(A), colSums(B))
+  ok <- W > .tiny
+  if (blockdist == "t" && !is.null(theta$df)) {
+    return(.update_t(X, A, B, W, ok, theta, vfl))
+  }
+  mu <- crossprod(A, X %*% B) / W
+  if (is.null(theta$mu)) theta$mu <- matrix(mean(X), ncol(P), ncol(R))
+  theta$mu[ok] <- mu[ok]
+  if (blockdist %in% c("sqmahalanobis", "gaussian", "t")) {
+    s2 <- crossprod(A, X^2 %*% B) / W - mu^2
+    if (is.null(theta$sigma2)) theta$sigma2 <- matrix(stats::var(as.vector(X)), ncol(P), ncol(R))
+    theta$sigma2[ok] <- pmax(s2[ok], vfl)
+  }
+  if (blockdist == "t") theta$df <- matrix(20, ncol(P), ncol(R))
+  if (blockdist == "binomial") {
+    m <- length(theta$levels) - 1
+    theta$prob <- pmin(pmax((theta$mu - 1) / m, 1e-6), 1 - 1e-6)
   }
   theta
 }
 
-# Minimizers of the within-block distance sum; empty blocks keep theta.
-.update_params <- function(X, rows, cols, theta, blockdist, vfl) {
-  new <- theta
-  for (k in seq_along(rows)) for (l in seq_along(cols)) {
-    x <- X[rows[[k]], cols[[l]]]
-    if (!length(x)) next
-    switch(
-      blockdist,
-      sqeuclidean = {
-        new$mu[k, l] <- mean(x)
-      },
-      gaussian = {
-        m <- mean(x)
-        new$mu[k, l] <- m
-        new$sigma2[k, l] <- max(mean((x - m)^2), vfl)
-      },
-      euclidean = {
-        new$mu[k, l] <- stats::median(x)
-      },
-      mahalanobis = {
-        m <- stats::median(x)
-        new$mu[k, l] <- m
-        new$sigma2[k, l] <- max(mean((x - m)^2), vfl)
-      },
-      t = {
-        p <- .t_step(x, theta$mu[k, l], theta$sigma2[k, l], theta$df[k, l], vfl)
-        new$mu[k, l] <- p[1]
-        new$sigma2[k, l] <- p[2]
-        new$df[k, l] <- p[3]
-      },
-      binomial = {
-        pr <- min(max((mean(x) - 1) / (theta$ncat - 1), 1e-6), 1 - 1e-6)
-        new$prob[k, l] <- pr
-        new$mu[k, l] <- 1 + (theta$ncat - 1) * pr
-        new$tab[k, l, ] <- -stats::dbinom(seq_len(theta$ncat) - 1, theta$ncat - 1, pr, log = TRUE)
-      }
-    )
+# Student-t block parameters: center and scale with the weights
+# w = (v + 1) / (v + delta), then the degrees of freedom v that solve the
+# digamma equation, found as the maximum of the weighted t log-likelihood.
+.update_t <- function(X, A, B, W, ok, theta, vfl) {
+  for (l in seq_len(ncol(B))) for (k in seq_len(ncol(A))) {
+    if (!ok[k, l]) next
+    i <- which(A[, k] > 0)
+    j <- which(B[, l] > 0)
+    a <- A[i, k]
+    b <- B[j, l]
+    x <- X[i, j, drop = FALSE]
+    v <- theta$df[k, l]
+    w <- (v + 1) / (v + (x - theta$mu[k, l])^2 / theta$sigma2[k, l]) * tcrossprod(a, b)
+    mu <- sum(w * x) / sum(w)
+    s2 <- max(sum(w * (x - mu)^2) / W[k, l], vfl)
+    delta <- (x - mu)^2 / s2
+    loglik <- function(lv) {
+      v <- exp(lv)
+      W[k, l] * (lgamma((v + 1) / 2) - lgamma(v / 2) - 0.5 * log(v)) -
+        (v + 1) / 2 * sum(a * (log1p(delta / v) %*% b))
+    }
+    theta$mu[k, l] <- mu
+    theta$sigma2[k, l] <- s2
+    theta$df[k, l] <- exp(stats::optimize(loglik, log(c(0.5, 200)), maximum = TRUE,
+                                          tol = 1e-3)$maximum)
   }
-  new
-}
-
-# Student-t block parameters (Tortora et al., 2020), by an ECME step: EM
-# iterations for the center and scale with weights u = (df + 1) / (df + delta)
-# at fixed df, then the df that maximizes the t log-likelihood. The outer
-# iterations of the algorithm repeat the step until the block parameters
-# settle.
-.t_step <- function(x, mu, s2, df, vfl, maxit = 50, tol = 1e-8) {
-  for (it in seq_len(maxit)) {
-    old <- c(mu, s2)
-    u <- (df + 1) / (df + (x - mu)^2 / s2)
-    mu <- sum(u * x) / sum(u)
-    s2 <- max(mean(u * (x - mu)^2), vfl)
-    if (max(abs(c(mu, s2) - old) / pmax(abs(old), 1)) < tol) break
-  }
-  z2 <- (x - mu)^2 / s2
-  n <- length(z2)
-  # t log-likelihood in log(df), up to a constant
-  loglik <- function(lnu) {
-    nu <- exp(lnu)
-    n * (lgamma((nu + 1) / 2) - lgamma(nu / 2) - 0.5 * log(nu)) -
-      (nu + 1) / 2 * sum(log1p(z2 / nu))
-  }
-  df <- exp(stats::optimize(loglik, log(c(0.5, 200)), maximum = TRUE, tol = 1e-4)$maximum)
-  c(mu, s2, df)
+  theta
 }

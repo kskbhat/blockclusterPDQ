@@ -7,8 +7,8 @@ test_that("BBPDQ returns posterior draws and assignment probabilities", {
   expect_equal(dim(fit$draws$sigma2), c(600, 2, 3))
   expect_equal(nrow(fit$posterior), 12)
   expect_true(all(fit$posterior$q2.5 < fit$posterior$q97.5))
-  expect_equal(rowSums(fit$row_prob), rep(1, 60))
-  expect_equal(rowSums(fit$col_prob), rep(1, 40))
+  expect_equal(unname(rowSums(fit$row_prob)), rep(1, 60))
+  expect_equal(unname(rowSums(fit$col_prob)), rep(1, 40))
   expect_equal(agree(sim, fit), 1)
   expect_true(all(fit$posterior$rhat < 1.05))
 })
@@ -17,10 +17,7 @@ test_that("credible intervals cover the true block means", {
   sim <- sim_easy(4)
   set.seed(1)
   fit <- BBPDQ(sim$data, 2, 3, ndraws = 1000, nchains = 1, nstart = 2)
-  truth <- matrix(c(-2, 2, 0, -2, 2, 0), nrow = 2)
-  ord_r <- vapply(1:2, function(k) which.max(tabulate(sim$rowclass[fit$row_mem == k], 2)), 1L)
-  ord_c <- vapply(1:3, function(l) which.max(tabulate(sim$colclass[fit$col_mem == l], 3)), 1L)
-  t_mu <- truth[ord_r, ord_c]
+  t_mu <- match_truth(sim, fit, matrix(c(-2, 2, 0, -2, 2, 0), nrow = 2))
   lo <- apply(fit$draws$mu, c(2, 3), stats::quantile, 0.005)
   hi <- apply(fit$draws$mu, c(2, 3), stats::quantile, 0.995)
   expect_true(all(lo < t_mu & t_mu < hi))
@@ -45,4 +42,20 @@ test_that("prior settings are checked", {
   expect_error(BBPDQ(sim$data, 2, 3, prior = list(shape = 2)), "Unknown")
   expect_error(BBPDQ(sim$data, 2, 3, prior = 2), "list")
   expect_error(BBPDQ(sim$data, 2, 3, ndraws = 0), "ndraws")
+})
+
+test_that("prior parameters are on the scale of the data", {
+  X <- sim_easy()$data * 3 + 10
+  b <- BBPDQ(X, 2, 3, prior = list(beta = 0.5, mean = 1), ndraws = 50, nstart = 1)
+  expect_equal(b$prior$beta, matrix(0.5, 2, 3))
+  expect_equal(b$prior$mean, matrix(1, 2, 3))
+  d <- BBPDQ(X, 2, 3, ndraws = 50, nstart = 1)
+  expect_equal(d$prior$mean, matrix(mean(X), 2, 3))
+})
+
+test_that("the chain diagnostics handle short and constant chains", {
+  expect_equal(.ess(c(1, 2, 3)), 3)
+  expect_equal(.ess(rep(2, 10)), 10)
+  expect_true(is.na(.rhat(matrix(1:2, 2, 1))))
+  expect_equal(.rhat(matrix(1, 10, 2)), 1)
 })

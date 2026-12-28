@@ -4,32 +4,46 @@
 \alias{summary.BPDQ}
 \alias{print.BPDQ}
 \alias{print.summary.BPDQ}
-\title{Print and summarize a block clustering}
+\title{Print and summarize BPDQ clustering}
 \usage{
-\method{print}{BPDQ}(x, ...)
+\method{print}{BPDQ}(x, digits = 4, ...)
 
 \method{summary}{BPDQ}(object, ...)
 
 \method{print}{summary.BPDQ}(x, digits = 4, ...)
 }
 \arguments{
-\item{x, object}{A fit from \code{\link[=BPDQ]{BPDQ()}}, or for \code{print.summary.BPDQ()}, its
-summary.}
+\item{x, object}{An object returned by \code{\link[=BPDQ]{BPDQ()}} or, for
+\code{print.summary.BPDQ()}, its summary.}
 
-\item{...}{Unused.}
+\item{digits}{Number of significant digits printed.}
 
-\item{digits}{Number of significant digits in the printed tables.}
+\item{...}{Not used.}
 }
 \value{
-\code{summary()} returns an object of class \code{"summary.BPDQ"}: a list with
-the settings, a table of the blocks (numbers of rows and columns and the
-block parameters) and the membership uncertainty of every row and column
-(one minus the largest membership probability). The \code{print()} methods
-return their argument invisibly.
+\code{summary()} returns an object of class \code{"summary.BPDQ"}, which is a
+list with the settings, \code{blocks} (a data frame with the size and the
+parameters of every block), \code{silhouette} (mean row width, mean column
+width and extended silhouette index), \code{jdf} (total JDF) and
+\code{row_uncertainty} and \code{col_uncertainty} (one minus the largest membership
+probability). The \code{print()} methods return their argument invisibly.
 }
 \description{
-Methods for fits from \code{\link[=BPDQ]{BPDQ()}}. For fits from \code{\link[=BBPDQ]{BBPDQ()}}, see
+Methods for the objects returned by \code{\link[=BPDQ]{BPDQ()}}. For \code{\link[=BBPDQ]{BBPDQ()}} see
 \code{\link[=summary.BBPDQ]{summary.BBPDQ()}}.
+}
+\details{
+The summary has the extended silhouette index of Bhat Kapu and Kiruthika
+(2025), which measures the quality of a block clustering when the true
+clusters are not known. The silhouette width of row \eqn{i} in row cluster
+\eqn{k} is
+\deqn{S(x_{i\cdot}) = \frac{p_{k\cdot}(x_{i\cdot}) - \max_{a \neq k}
+  p_{a\cdot}(x_{i\cdot})}{p_{k\cdot}(x_{i\cdot}) + \max_{a \neq k}
+  p_{a\cdot}(x_{i\cdot})},}
+and the width of a column is defined in the same way. The extended
+silhouette index is the average of the mean row width and the mean column
+width with weights \eqn{n} and \eqn{d}. A higher value indicates better
+separated block clusters.
 }
 \examples{
 set.seed(1)
@@ -39,6 +53,11 @@ sim <- rblocknorm(60, 30, c(0.5, 0.5), c(0.3, 0.3, 0.4),
 fit <- BPDQ(sim$data, K = 2, L = 3)
 fit
 summary(fit)
+}
+\references{
+Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance
+Clustering: A Unified Framework and Evaluation. Research Square, preprint.
+\doi{10.21203/rs.3.rs-6973596/v1}
 }
 \seealso{
 \code{\link[=plot.BPDQ]{plot.BPDQ()}}.

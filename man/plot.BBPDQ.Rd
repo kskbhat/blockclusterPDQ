@@ -2,39 +2,39 @@
 % Please edit documentation in R/methods-BBPDQ.R
 \name{plot.BBPDQ}
 \alias{plot.BBPDQ}
-\title{Plot a Bayesian block clustering}
+\title{Plot Bayesian BPDQ clustering}
 \usage{
 \method{plot}{BBPDQ}(
   x,
-  type = c("intervals", "density", "trace", "blocks", "distribution", "convergence",
-    "uncertainty"),
+  type = c("intervals", "density", "trace", "blockcluster", "distribution",
+    "convergence", "uncertainty"),
   ...
 )
 }
 \arguments{
-\item{x}{A fit from \code{\link[=BBPDQ]{BBPDQ()}}.}
+\item{x}{An object returned by \code{\link[=BBPDQ]{BBPDQ()}}.}
 
 \item{type}{Type of plot:
 \describe{
-\item{\code{"intervals"}}{posterior means and 95\\% credible intervals of the
-block means and variances (default);}
-\item{\code{"density"}}{a histogram of the posterior draws of every block
-mean;}
-\item{\code{"trace"}}{the posterior draws of every block mean and variance in
-the order drawn;}
-\item{\code{"blocks"}, \code{"distribution"}, \code{"convergence"},
-\code{"uncertainty"}}{as in \code{\link[=plot.BPDQ]{plot.BPDQ()}}; \code{"uncertainty"} shows the
-assignment probabilities over the posterior draws.}
+\item{\code{"intervals"}}{Posterior means and 95\\% credible intervals of the
+block means and variances (default).}
+\item{\code{"density"}}{Histograms of the posterior draws of the block
+means.}
+\item{\code{"trace"}}{Posterior draws of the block means and variances in the
+order in which they are drawn.}
+\item{\code{"blockcluster"}, \code{"distribution"}, \code{"convergence"},
+\code{"uncertainty"}}{The plots of \code{\link[=plot.BPDQ]{plot.BPDQ()}}. The \code{"uncertainty"} plot
+uses the assignment probabilities.}
 }}
 
 \item{...}{Further arguments passed to \code{\link[=plot.BPDQ]{plot.BPDQ()}}.}
 }
 \value{
-Called for its side effect; returns \code{x} invisibly.
+\code{x}, invisibly. The function is called for the plot.
 }
 \description{
-Plots of the posterior draws of a fit from \code{\link[=BBPDQ]{BBPDQ()}}, together with all the
-plots of \code{\link[=plot.BPDQ]{plot.BPDQ()}}.
+Plots of the posterior distribution obtained by \code{\link[=BBPDQ]{BBPDQ()}}. All the plots of
+\code{\link[=plot.BPDQ]{plot.BPDQ()}} are also available.
 }
 \examples{
 set.seed(1)
@@ -45,7 +45,7 @@ bfit <- BBPDQ(sim$data, K = 2, L = 3, ndraws = 500)
 plot(bfit)
 plot(bfit, type = "density")
 plot(bfit, type = "trace")
-plot(bfit, type = "blocks")
+plot(bfit, type = "blockcluster")
 }
 \seealso{
 \code{\link[=summary.BBPDQ]{summary.BBPDQ()}}, \code{\link[=plot.BPDQ]{plot.BPDQ()}}.

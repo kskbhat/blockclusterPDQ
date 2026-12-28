@@ -2,7 +2,7 @@
 % Please edit documentation in R/BBPDQ.R
 \name{BBPDQ}
 \alias{BBPDQ}
-\title{Bayesian block probabilistic distance clustering}
+\title{Bayesian Block PDQ clustering}
 \usage{
 BBPDQ(
   X,
@@ -12,10 +12,10 @@ BBPDQ(
   ndraws = 2000,
   nchains = 2,
   prior = list(),
-  init = c("kmeanspp", "kmeans"),
+  init = c("pdq", "kmeanspp", "kmeans"),
   nstart = 10,
   maxit = 200,
-  tol = 1e-06,
+  tol = 0.001,
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
@@ -26,105 +26,119 @@ BBPDQ(
 )
 }
 \arguments{
-\item{X}{Numeric data matrix, or an object coercible with \code{\link[=as.matrix]{as.matrix()}}.}
+\item{X}{A numeric data matrix, or an object that can be converted to one.
+For \code{"binomial"}, the category codes \eqn{1, \ldots, m} or factors with
+common levels.}
 
-\item{K}{Number of row clusters (at least 2).}
+\item{K, L}{Numbers of row clusters and column clusters (at least 2).}
 
-\item{L}{Number of column clusters (at least 2).}
+\item{size_adjust}{Logical. If \code{TRUE} (default) the cluster sizes are
+estimated. If \code{FALSE} they are kept equal.}
 
-\item{size_adjust}{Logical. \code{TRUE} (default) estimates the row and column
-cluster sizes (BPDQ); \code{FALSE} keeps them equal (BPD).}
+\item{ndraws}{Number of posterior draws in each chain.}
 
-\item{ndraws}{Number of posterior draws per chain.}
+\item{nchains}{Number of chains.}
 
-\item{nchains}{Number of chains. With two or more, the summary reports the
-split R-hat across chains.}
-
-\item{prior}{Named list of prior settings, on the scale of the data:
+\item{prior}{A named list of the prior parameters, on the scale of the data:
 \describe{
-\item{\code{alpha}}{Inverse-gamma shape (default 2; must exceed 1).}
-\item{\code{beta}}{Inverse-gamma scale; by default \eqn{(\alpha-1)} times
-the block variance of the BPDQ fit, so the prior mean of each variance
-is that estimate.}
-\item{\code{tau}}{Prior precision multiplier of the means (default 0.05, a
-weak prior).}
-\item{\code{mean}}{Prior mean \eqn{\xi} of the block means (default: the
-overall mean of the data).}
+\item{\code{alpha}}{Shape \eqn{\alpha} of the inverse-gamma prior, greater
+than 1. Default is 2.}
+\item{\code{beta}}{Scale \eqn{\beta_{kl}} of the inverse-gamma prior. By
+default \eqn{(\alpha - 1)} times the block variance of the BPDQ
+solution.}
+\item{\code{tau}}{Precision parameter \eqn{\tau} of the prior of the means.
+Default is 0.05.}
+\item{\code{mean}}{Prior mean \eqn{\xi}. By default the overall mean of the
+data.}
 }}
 
-\item{init}{Starting partitions: \code{"kmeanspp"} (default; k-means++ seeding of
-the rows and of the columns) or \code{"kmeans"} (k-means on the rows and on the
-columns). Ignored when \code{row_mem} and \code{col_mem} are given.}
+\item{init}{Method for the starting partitions, applied to the rows and to
+the columns separately: \code{"pdq"} (default, one-way PDQ clustering),
+\code{"kmeanspp"} (k-means++ seeding) or \code{"kmeans"}. The partition obtained is
+improved by the algorithm with hard memberships before the fuzzy
+memberships are used.}
 
-\item{nstart}{Number of starts.}
+\item{nstart}{Number of starts. The start with the largest classification
+log-likelihood (smallest extremal function for \code{rule = "exp"}) is
+returned.}
 
-\item{maxit}{Maximum number of iterations of each start.}
+\item{maxit}{Maximum number of iterations.}
 
-\item{tol}{Relative tolerance on the change of the block centers.}
+\item{tol}{The iterations stop when the extremal function changes by less
+than \code{tol}. With hard memberships the partition should also remain the
+same. By default 0.5 for \code{rule = "pd"} with fuzzy memberships, and 0.001
+otherwise.}
 
-\item{std}{Logical. If \code{TRUE} (default), continuous data are centered and
-scaled by the overall mean and standard deviation of the matrix before
-fitting; the block parameters are reported on the original scale. One
-global transformation keeps the block structure intact. Not used with
-\code{"binomial"}.}
+\item{std}{Logical. If \code{TRUE} (default) the data are centered and scaled by
+the overall mean and standard deviation of the matrix. The block
+parameters are returned on the original scale. Not used for \code{"binomial"}.}
 
-\item{row_mem, col_mem}{Optional starting row and column partitions, as label
-vectors or as membership matrices (one row per object). Both must be given
-together; a single start is then run from them.}
+\item{row_mem, col_mem}{Optional starting partitions of the rows and the
+columns, as label vectors or membership matrices. Both should be given
+together, and the algorithm is then run once from them.}
 
-\item{row_labels, col_labels}{Optional known row and column clusters for
-semi-supervised clustering: whole numbers from 1 to \code{K} (or \code{L}), or a
-factor, with \code{NA} for unknown. See \emph{Semi-supervised clustering}.}
+\item{row_labels, col_labels}{Optional known clusters of the rows and the
+columns: whole numbers or a factor, with \code{NA} for unknown. See \emph{Known
+clusters}.}
 
-\item{trust}{Reliability of the known labels, between 0 and 1. \code{1}
-(default) fixes them; smaller values let the data overrule them.}
+\item{trust}{A number between 0 and 1, the reliability of the known
+clusters. Default is 1.}
 
-\item{verbose}{Logical; report the progress of each start.}
+\item{verbose}{Logical. If \code{TRUE} the progress of each start is reported.}
 }
 \value{
-An object of class \code{c("BBPDQ", "BPDQ")}: the components of
-\code{\link[=BPDQ]{BPDQ()}}, with \code{params} holding posterior means, \code{row_prob} and
-\code{col_prob} holding assignment probabilities, and in addition
-\item{draws}{List with arrays \code{mu} and \code{sigma2} of dimension
-(draws x K x L) on the data scale, and the vector \code{chain}.}
-\item{posterior}{Data frame with the posterior mean, standard deviation,
-95\\% credible interval, effective sample size and R-hat of every block
-mean and variance.}
-\item{prior}{The prior settings used, on the data scale.}
+An object of class \code{c("BBPDQ", "BPDQ")}. It has the components of
+\code{\link[=BPDQ]{BPDQ()}}, where \code{params} has the posterior means and \code{row_prob} and
+\code{col_prob} have the assignment probabilities, and in addition:
+\item{draws}{A list with the arrays \code{mu} and \code{sigma2} (draws \eqn{\times K
+  \times L}) and the vector \code{chain}.}
+\item{posterior}{A data frame with the posterior mean, standard deviation,
+95\\% credible interval, effective sample size and split R-hat of every
+block mean and variance.}
+\item{prior}{The prior parameters used.}
 }
 \description{
-Bayesian version of \code{\link[=BPDQ]{BPDQ()}} for Gaussian blocks. The rows and columns are
-first partitioned by \code{\link[=BPDQ]{BPDQ()}} with the Gaussian distance; the block means and
-variances are then drawn from a calibrated Gibbs posterior, and the
-uncertainty of the block parameters is carried to the row and column
-assignments.
+Performs Bayesian BPDQ clustering for Gaussian blocks. The rows and the
+columns are clustered by \code{\link[=BPDQ]{BPDQ()}} with the Gaussian distance and hard
+memberships. The block means and variances are then drawn from their Gibbs
+posterior distribution, which gives credible intervals for the block
+parameters and assignment probabilities for the rows and the columns.
 }
-\details{
-The Gibbs posterior (Bissiri, Holmes and Walker, 2016) of block \eqn{(k, l)}
-is proportional to the prior times \eqn{\exp(-\lambda_{kl}\ell_{kl})}, where
-\eqn{\ell_{kl}} is the Gaussian negative log-likelihood of the block entries
-weighted by the BPDQ memberships. The learning rate \eqn{\lambda_{kl}} is set
-so that the total weight of the block equals its number of entries
-\eqn{N_{kl}}; the posterior is then the normal-inverse-gamma posterior of a
-Gaussian block given the partition:
-\deqn{\sigma^2_{kl} \mid X \sim \mathrm{Inv\text{-}Gamma}(\alpha + N_{kl}/2,\;
-  \tilde\beta_{kl}), \qquad
-  \mu_{kl} \mid \sigma^2_{kl}, X \sim N(\tilde\mu_{kl},\;
-  \sigma^2_{kl}/(\tau + N_{kl})),}
-with \eqn{\tilde\mu_{kl} = (\tau\xi + N_{kl}\bar x_{kl})/(\tau + N_{kl})} and
-\eqn{\tilde\beta_{kl} = \beta_{kl} + \{\tau\xi^2 + \sum x^2 -
-(\tau + N_{kl})\tilde\mu_{kl}^2\}/2}. The partition is held at the BPDQ
-estimate while the parameters are drawn, as in a cut posterior (Plummer,
-2015), so the draws are exact and independent: no burn-in or thinning is
-needed.
+\section{Gibbs posterior}{
 
-For every draw, each row is assigned to the row cluster with the largest
-membership probability given the drawn parameters and the estimated column
-partition, and each column likewise given the estimated row partition. The
-proportions of draws give the assignment probabilities \code{row_prob} and
-\code{col_prob}. Known labels (\code{row_labels}, \code{col_labels}) are used in the point
-estimate and in every posterior assignment draw, as in \code{\link[=BPDQ]{BPDQ()}}.
+For given \eqn{M(x_{ij})}, the part of the extremal function of \code{\link[=BPDQ]{BPDQ()}}
+that depends on the parameters of block \eqn{(k, l)} is
+\deqn{\ell_{kl}(\mu_{kl}, \sigma^2_{kl}) = \sum_{i,j} w_{ij}^{(kl)}
+  \left\{\frac{1}{2} \ln \sigma^2_{kl} + \frac{(x_{ij} - \mu_{kl})^2}{2
+  \sigma^2_{kl}}\right\}, \qquad w_{ij}^{(kl)} =
+  \frac{p_{k\cdot}(x_{i\cdot})^2\, p_{\cdot l}(x_{\cdot j})^2}{q_{k\cdot}\,
+  q_{\cdot l}}.}
+It is taken as the loss function, and the Gibbs posterior is proportional to
+the prior times \eqn{\exp(-\sum_{k,l} \lambda_{kl} \ell_{kl})}. The learning
+rate \eqn{\lambda_{kl}} is chosen such that the total weight of the block is
+equal to its number of entries \eqn{N_{kl}}. With the priors
+\eqn{\sigma^2_{kl} \sim \mathrm{IG}(\alpha, \beta_{kl})} and
+\eqn{\mu_{kl} \mid \sigma^2_{kl} \sim N(\xi, \sigma^2_{kl} / \tau)}, the
+posterior is
+\deqn{\sigma^2_{kl} \mid X \sim \mathrm{IG}(\alpha + N_{kl}/2,\,
+  \tilde\beta_{kl}), \qquad \mu_{kl} \mid \sigma^2_{kl}, X \sim
+  N\left(\tilde\mu_{kl},\, \frac{\sigma^2_{kl}}{\tau + N_{kl}}\right),}
+where \eqn{\tilde\mu_{kl} = (\tau \xi + N_{kl} \bar x_{kl}) / (\tau +
+N_{kl})} and \eqn{\tilde\beta_{kl} = \beta_{kl} + \{\tau \xi^2 + \sum
+x_{ij}^2 - (\tau + N_{kl}) \tilde\mu_{kl}^2\} / 2}. The row and column
+clusters are kept at the BPDQ solution while the parameters are drawn. The
+draws are therefore exact and independent, and no burn-in is needed.
 }
+
+\section{Assignment probabilities}{
+
+For a posterior draw of the block parameters, every row is assigned to the
+row cluster with the largest membership probability, given the column
+clusters, and every column is assigned in the same way. The proportions of
+the draws are returned in \code{row_prob} and \code{col_prob}. At most 1000 draws,
+equally spaced over all the draws, are used for this purpose.
+}
+
 \examples{
 set.seed(1)
 sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
@@ -132,17 +146,14 @@ sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
 )
 bfit <- BBPDQ(sim$data, K = 2, L = 3, ndraws = 500)
 bfit
-head(summary(bfit)$posterior)
+summary(bfit)$posterior
 }
 \references{
-Bissiri, P. G., Holmes, C. C. and Walker, S. G. (2016). A general framework
-for updating belief distributions. \emph{Journal of the Royal Statistical
-Society: Series B}, 78(5), 1103--1130.
-
-Plummer, M. (2015). Cuts in Bayesian graphical models. \emph{Statistics and
-Computing}, 25(1), 37--43.
+Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance
+Clustering: A Unified Framework and Evaluation. Research Square, preprint.
+\doi{10.21203/rs.3.rs-6973596/v1}
 }
 \seealso{
-\code{\link[=summary.BBPDQ]{summary.BBPDQ()}} and \code{\link[=plot.BBPDQ]{plot.BBPDQ()}} for posterior summaries and
-plots; \code{\link[=BPDQ]{BPDQ()}} for the point estimate.
+\code{\link[=summary.BBPDQ]{summary.BBPDQ()}} and \code{\link[=plot.BBPDQ]{plot.BBPDQ()}} for the posterior summaries
+and plots, \code{\link[=BPDQ]{BPDQ()}} for BPDQ clustering without a prior.
 }

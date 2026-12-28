@@ -2,45 +2,44 @@
 % Please edit documentation in R/methods-BPDQ.R
 \name{plot.BPDQ}
 \alias{plot.BPDQ}
-\title{Plot a block clustering}
+\title{Plot BPDQ clustering}
 \usage{
 \method{plot}{BPDQ}(
   x,
-  type = c("blocks", "distribution", "convergence", "uncertainty"),
+  type = c("blockcluster", "distribution", "convergence", "uncertainty"),
   grayscale = TRUE,
   digits = 2,
   ...
 )
 }
 \arguments{
-\item{x}{A fit from \code{\link[=BPDQ]{BPDQ()}}.}
+\item{x}{An object returned by \code{\link[=BPDQ]{BPDQ()}}.}
 
 \item{type}{Type of plot:
 \describe{
-\item{\code{"blocks"}}{the data before and after reordering the rows and
-columns by cluster (default);}
-\item{\code{"distribution"}}{a histogram of the entries of every block, with
-its center;}
-\item{\code{"convergence"}}{the extremal function at every iteration of the
-selected start;}
-\item{\code{"uncertainty"}}{histograms of one minus the largest membership
+\item{\code{"blockcluster"}}{Blockcluster plot (default): the data matrix
+before and after arranging the rows and the columns by cluster.}
+\item{\code{"distribution"}}{Distribution plot: histogram of the entries of
+every block with its center.}
+\item{\code{"convergence"}}{Extremal function at every iteration.}
+\item{\code{"uncertainty"}}{Histograms of one minus the largest membership
 probability of the rows and of the columns.}
 }}
 
-\item{grayscale}{Logical; gray (default) or color scale in the \code{"blocks"}
+\item{grayscale}{Logical. If \code{TRUE} (default) the blockcluster plot is in
+gray, otherwise in color.}
+
+\item{digits}{Number of decimals of the block centers in the distribution
 plot.}
 
-\item{digits}{Number of decimals of the block center in the
-\code{"distribution"} plot.}
-
-\item{...}{Further graphical arguments for the \code{"convergence"} plot.}
+\item{...}{Further graphical parameters for the \code{"convergence"} plot.}
 }
 \value{
-Called for its side effect; returns \code{x} invisibly.
+\code{x}, invisibly. The function is called for the plot.
 }
 \description{
-Plots for fits from \code{\link[=BPDQ]{BPDQ()}}. Fits from \code{\link[=BBPDQ]{BBPDQ()}} have further plots of the
-posterior draws; see \code{\link[=plot.BBPDQ]{plot.BBPDQ()}}.
+Plots of the block clusters obtained by \code{\link[=BPDQ]{BPDQ()}}. For the plots of the
+posterior draws of \code{\link[=BBPDQ]{BBPDQ()}} see \code{\link[=plot.BBPDQ]{plot.BBPDQ()}}.
 }
 \examples{
 set.seed(1)

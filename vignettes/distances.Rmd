@@ -1,10 +1,10 @@
 ---
-title: "Block distances and fitting options"
+title: "Block distances and options"
 output:
   rmarkdown::html_vignette:
     toc: true
 vignette: >
-  %\VignetteIndexEntry{Block distances and fitting options}
+  %\VignetteIndexEntry{Block distances and options}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 bibliography: references.bib
@@ -13,7 +13,7 @@ bibliography: references.bib
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE, comment = "#>",
-  fig.width = 7, fig.height = 4, dpi = 96, out.width = "100%"
+  fig.width = 7, fig.height = 4, dpi = 72, out.width = "100%"
 )
 ```
 
@@ -21,96 +21,109 @@ knitr::opts_chunk$set(
 library(blockclusterPDQ)
 ```
 
-## The algorithm
+This vignette explains the block distances of `BPDQ()` and the other options:
+cluster sizes, hard memberships and the exponential membership rule. The
+methods are given in @Kapu2025.
 
-Each block $(k, l)$ has a center $\mu_{kl}$ (and, for some distances, a scale)
-and a distance $d_{kl}(x)$ from an entry $x$. The distance of row $i$ from row
-cluster $k$ adds the distances of its entries to the blocks of that row
-cluster, $d_{ik} = \sum_l q_l^{-1} \sum_{j \in l} d_{kl}(x_{ij})$, and the
-probability that row $i$ belongs to row cluster $k$ is proportional to
-$q_k / d_{ik}$, where $q_k$ is the size of the cluster. Columns are treated in
-the same way. `BPDQ()` alternates a row step, a column step and a step that
-updates the block parameters, assigning every row and column to its most
-probable cluster, until the partition no longer changes. The membership
-probabilities are returned at the end.
+## Block distances
 
-## Choosing a distance
+| `blockdist`       | Distance $d_{kl}(x_{ij})$ | Block parameters |
+|-------------------|---------------------------|------------------|
+| `"gaussian"`      | $\ln\{M(x_{ij}) / f(x_{ij}; \mu_{kl}, \sigma^2_{kl})\}$, $f$ Gaussian | $\mu_{kl}$, $\sigma^2_{kl}$ |
+| `"t"`             | $\ln\{M(x_{ij}) / f(x_{ij}; \mu_{kl}, \sigma^2_{kl}, v_{kl})\}$, $f$ location-scale $t$ | $\mu_{kl}$, $\sigma^2_{kl}$, $v_{kl}$ |
+| `"sqeuclidean"`   | $(x_{ij} - \mu_{kl})^2$ | $\mu_{kl}$ |
+| `"sqmahalanobis"` | $(x_{ij} - \mu_{kl})^2 / \sigma^2_{kl}$ | $\mu_{kl}$, $\sigma^2_{kl}$ |
+| `"binomial"`      | $\ln\{M(x_{ij}) / f(x_{ij}; \pi_{kl})\}$, $f$ binomial | $\pi_{kl}$ |
 
-| `blockdist`     | $d_{kl}(x)$                                    | Use for |
-|-----------------|------------------------------------------------|---------|
-| `"sqeuclidean"` | $(x-\mu)^2$                                     | continuous data, equal block variances |
-| `"euclidean"`   | $\lvert x-\mu\rvert$ (center = block median)    | continuous data with some outliers |
-| `"mahalanobis"` | $\lvert x-\mu\rvert/\sigma$                     | blocks with different spreads |
-| `"gaussian"`    | $(x-\mu)^2/(2\sigma^2)$ [@Tortora2020]          | Gaussian blocks with different variances |
-| `"t"`           | $\tfrac{\nu+1}{2}\log\{1+(x-\mu)^2/(\nu\sigma^2)\}$ [@Tortora2020] | heavy-tailed data |
-| `"binomial"`    | $-\log P(x-1)$, $x-1\sim\mathrm{Bin}(m-1,\pi)$  | ordered categories, one peak per block |
+In the probabilistic distances, $M(x_{ij})$ is the maximum of the density of
+$x_{ij}$ over all the blocks. The block in which $x_{ij}$ has the highest
+density has distance zero, and the other blocks have positive distances. The
+variance is a part of the density. So a block with a large variance has a small
+density and a large distance, and it does not absorb the other blocks.
 
-In the next example, column clusters 1 and 3 have the same block means and
-differ only in their variances. Only the Gaussian distance, which estimates a
-variance for every block, can separate them. The other distances leave one
-column cluster empty (with a warning, suppressed here) or split the columns
-arbitrarily.
+The squared distances do not have this property. In the next example the four
+distances are compared for increasing block standard deviations.
 
 ```{r}
-set.seed(11)
-mu <- rbind(c(0, 2, 0), c(2, 0, 2))
-sdev <- rbind(c(0.5, 3, 1), c(3, 0.5, 1))
-sim <- rblocknorm(100, 60, c(0.5, 0.5), c(0.3, 0.3, 0.4), meanmat = mu, sigmamat = sdev)
-dists <- c("sqeuclidean", "euclidean", "mahalanobis", "gaussian")
-sapply(dists, function(b) {
-  set.seed(1)
-  f <- suppressWarnings(BPDQ(sim$data, K = 2, L = 3, blockdist = b))
-  cari(sim$rowclass, sim$colclass, f$row_mem, f$col_mem)
-})
+mu <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3), c(-3.5, 3.5, 0))
+compare <- function(sd, distances, ...) {
+  set.seed(21)
+  sim <- rblocknorm(100, 100, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4), mu, sd)
+  sapply(distances, function(b) {
+    fit <- suppressWarnings(BPDQ(sim$data, K = 3, L = 3, blockdist = b, nstart = 3, ...))
+    round(cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem), 2)
+  })
+}
+distances <- c("gaussian", "t", "sqeuclidean", "sqmahalanobis")
+rbind("sd = 1" = compare(1, distances), "sd = 3" = compare(3, distances))
 ```
 
-With heavy tails, the Student-t distance keeps outlying entries from pulling
-the blocks apart, and estimates the degrees of freedom of every block.
+When the standard deviation is 1 all the distances find the true blocks. When it
+is 3, the squared distances suffer from Block Cluster Collapse, while the
+Gaussian and $t$ distances still find the true blocks.
+
+## Data with outliers
+
+The $t$ distance has degrees of freedom $v_{kl}$ for every block. A small value
+of $v_{kl}$ gives a small weight to the outliers.
 
 ```{r}
 set.seed(5)
 z <- sample(1:2, 100, TRUE)
 w <- sample(1:3, 60, TRUE)
 X <- rbind(c(0, 3, -3), c(3, 0, -3))[z, w] + matrix(rt(100 * 60, df = 2), 100)
-set.seed(1)
-ft <- BPDQ(X, K = 2, L = 3, blockdist = "t")
-fg <- BPDQ(X, K = 2, L = 3, blockdist = "gaussian")
-c(t = cari(z, w, ft$row_mem, ft$col_mem), gaussian = cari(z, w, fg$row_mem, fg$col_mem))
-round(ft$params$df, 1)
+fit <- BPDQ(X, K = 2, L = 3, blockdist = "t", membership = "hard", nstart = 3)
+cari(z, w, fit$row_mem, fit$col_mem)
+round(fit$params$df, 1)
+```
+
+## Hard memberships
+
+With `membership = "hard"` every row and column is assigned to its most probable
+cluster inside the iterations. The membership probabilities are calculated at
+the solution. This version is stable when the blocks overlap strongly.
+
+```{r}
+rbind(
+  "sd = 3" = compare(3, distances, membership = "hard"),
+  "sd = 6" = compare(6, distances, membership = "hard")
+)
 ```
 
 ## Cluster sizes
 
-`size_adjust = TRUE` (the default, BPDQ) estimates the cluster sizes
-$q_k \propto \sqrt{\sum_{i \in k} d_{ik}}$; `size_adjust = FALSE` (BPD) keeps
-them equal. When the blocks overlap heavily, the size update favors large
-clusters and can absorb the small ones, so BPD is the safer choice there. In
-this example BPDQ empties a row cluster and warns about it; BPD recovers the
-blocks.
+With `size_adjust = TRUE` (BPDQ) the cluster sizes are estimated, and with
+`size_adjust = FALSE` (BPD) they are kept equal. BPD clustering can be used when
+the clusters have approximately equal sizes. With hard memberships the size
+update can make a cluster empty. In that case the BPD solution is returned and
+the result has `size_adjust = FALSE`.
+
+## Exponential membership rule
+
+In BPDQ clustering the membership probability is inversely proportional to the
+distance. With `rule = "exp"` it decreases exponentially with the distance,
+
+$$
+p_{k\cdot}(\mathbf{x}_{i\cdot}) \propto q_{k\cdot}
+\exp\{-\gamma\, d_{k\cdot}(\mathbf{x}_{i\cdot})\},
+$$
+
+and the cluster size $q_{k\cdot}$ is the mean membership probability of the
+cluster. This rule keeps the clusters separate even with fuzzy memberships.
 
 ```{r}
-set.seed(21)
-mu3 <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3), c(-3.5, 3.5, 0))
-hard <- rblocknorm(100, 60, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4),
-  meanmat = mu3, sigmamat = matrix(sqrt(32), 3, 3)
-)
-set.seed(1)
-pdq <- suppressWarnings(BPDQ(hard$data, K = 3, L = 3, blockdist = "gaussian"))
-pd <- BPDQ(hard$data, K = 3, L = 3, blockdist = "gaussian", size_adjust = FALSE)
-c(
-  BPDQ = cari(hard$rowclass, hard$colclass, pdq$row_mem, pdq$col_mem),
-  BPD = cari(hard$rowclass, hard$colclass, pd$row_mem, pd$col_mem)
+rbind(
+  "sd = 3" = compare(3, distances[1:2], rule = "exp"),
+  "sd = 6" = compare(6, distances[1:2], rule = "exp")
 )
 ```
 
-## Ordered categorical data
+## Ordered categories
 
-For ordered categories, such as Likert answers, `X` holds category codes
-$1, \ldots, m$ or factors with common levels; `std` is not used. The
-`"binomial"` distance models the codes of a block as $1 + \mathrm{Bin}(m-1,
-\pi)$, and the distance of an entry is $-\log P(x-1)$. The estimate of
-$\pi$ is the block mean code minus 1, divided by $m-1$. `rblockbinom()`
-simulates such data.
+For ordered categories $1, \ldots, m$, such as the answers to Likert items, the
+binomial distance can be used. In block $(k, l)$, $x_{ij} - 1$ is binomial with
+$m - 1$ trials and probability $\pi_{kl}$. The data can be category codes or
+factors with common levels.
 
 ```{r}
 set.seed(4)
@@ -122,78 +135,28 @@ cari(likert$rowclass, likert$colclass, fit$row_mem, fit$col_mem)
 round(fit$params$prob, 2)
 ```
 
-```{r, fig.height = 4}
+```{r}
 plot(fit, type = "distribution")
 ```
 
-A binomial block has a single peak, so it does not suit polarized blocks in
-which most answers sit at the two ends of the scale. The distance is also
-bounded, so the size update of BPDQ can let one cluster absorb the others.
-When it empties a cluster, the equal-size (BPD) solution of that start is
-kept, and the fit reports `size_adjust = FALSE`.
+## Known clusters
 
-## Membership rules
-
-`rule` sets how a membership probability depends on the distance $d_{ik}$ of
-row $i$ to row cluster $k$ and on the cluster size $q_k$ (likewise for
-columns):
-
-- `rule = "pd"` (default): $p_{ik} \propto q_k / d_{ik}^{\gamma}$, the power
-  principle of @Iyigun2008thesis; $\gamma = 1$ is PD clustering, and the
-  sizes are $q_k \propto (\sum_{i\in k} d_{ik}^{\gamma})^{1/2}$.
-- `rule = "exp"`: $p_{ik} \propto q_k \exp(-\gamma d_{ik})$, the exponential
-  principle of @Iyigun2008thesis with cluster sizes. Minimizing
-  $\sum p_{ik} d_{ik} + \sum p_{ik}\log(p_{ik}/q_k)$ subject to
-  $\sum_k q_k = 1$ gives $q_k = \sum_i p_{ik}/n$, the share of rows in
-  cluster $k$.
-
-With hard memberships and the `"pd"` sizes, the extremal function at the
-optimal sizes is $(\sum_k \sqrt{S_k})^2/n$, where $S_k$ is the distance sum
-of cluster $k$. Merging two clusters lowers it when
-$S_{ab} < S_a + S_b + 2\sqrt{S_a S_b}$, that is, when merging less than
-doubles their distance sum. Overlapping clusters therefore tend to merge
-under the `"pd"` size update; the fit then keeps the equal-size solution and
-reports `size_adjust = FALSE`. The `"exp"` rule has no such tendency.
+When the clusters of some rows or columns are known, they are given in
+`row_labels` or `col_labels`, with `NA` for the unknown. Here the clusters of
+eight columns are known.
 
 ```{r}
-set.seed(4)
-sim <- rblocknorm(150, 40, c(0.2, 0.3, 0.5), c(0.3, 0.7),
-  meanmat = matrix(c(0, 1, 2, 2, 0, 1), 3),
-  sigmamat = matrix(c(0.5, 1, 2, 2, 0.5, 1), 3)
+set.seed(2)
+sim <- rblocknorm(150, 40, c(0.3, 0.3, 0.4), c(0.5, 0.5),
+  meanmat = matrix(c(0, 1, 2, 2, 0, 1), 3)
 )
-pd <- BPDQ(sim$data, K = 3, L = 2, blockdist = "gaussian")
-ex <- BPDQ(sim$data, K = 3, L = 2, blockdist = "gaussian", rule = "exp")
-rbind(
-  pd = c(cari = cari(sim$rowclass, sim$colclass, pd$row_mem, pd$col_mem),
-         size_adjust = pd$size_adjust),
-  exp = c(cari = cari(sim$rowclass, sim$colclass, ex$row_mem, ex$col_mem),
-          size_adjust = ex$size_adjust)
-)
+known <- rep(NA, 40)
+known[1:8] <- sim$colclass[1:8]
+fit <- BPDQ(sim$data, K = 3, L = 2, col_labels = known)
+all(fit$col_mem[1:8] == known[1:8])
+cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 ```
 
-`gamma` sharpens (`> 1`) or softens (`< 1`) the memberships. Under `"pd"`
-with equal sizes it changes the probabilities but not the partition.
-
-## Starts and stopping
-
-Each fit runs `nstart` starts (10 by default) and keeps the best one: the one
-with the smallest extremal function for the `"sqeuclidean"` and
-`"euclidean"` distances, and the one with the largest classification
-log-likelihood otherwise. A start that leaves a row or column cluster empty is
-discarded and drawn again. Every start is first run with equal cluster sizes
-and, under BPDQ, then continued with the size update.
-
-- `init = "kmeanspp"` (default) seeds the rows and the columns with the
-  k-means++ rule; `init = "kmeans"` uses k-means.
-- A start stops when the partition no longer changes and the block centers
-  change by less than `tol` (relative), or after `maxit` iterations.
-- `row_mem` and `col_mem` give a starting partition, for example from another
-  co-clustering method; a single start is then run from it.
-
-```{r, fig.height = 3.5}
-fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian", nstart = 20)
-c(iterations = fit$iterations, converged = fit$converged)
-plot(fit, type = "convergence")
-```
+With `trust` less than one, the data can change the known clusters.
 
 ## References

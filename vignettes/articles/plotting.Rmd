@@ -1,92 +1,83 @@
 ---
-title: "Plotting BPDQ fits"
+title: "Plots of BPDQ clustering"
 output:
   rmarkdown::html_vignette:
     toc: true
+bibliography: ../references.bib
 ---
 
 ```{r, include = FALSE}
+options(rmarkdown.html_vignette.check_title = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE, comment = "#>",
   fig.width = 7, fig.height = 4.5, dpi = 96, out.width = "100%"
 )
 ```
 
-`plot()` has four types for fits from `BPDQ()`, and three more for fits from
-`BBPDQ()`. This article shows each of
-them on simulated data.
-
-```{r}
+```{r setup}
 library(blockclusterPDQ)
 set.seed(5)
 mu <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3))
-sim <- rblocknorm(80, 50, c(0.5, 0.5), c(0.3, 0.3, 0.4),
-  meanmat = mu, sigmamat = matrix(1.5, 2, 3)
-)
-fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian")
+sim <- rblocknorm(80, 50, c(0.5, 0.5), c(0.3, 0.3, 0.4), meanmat = mu, sigmamat = 1.5)
+fit <- BPDQ(sim$data, K = 2, L = 3)
 ```
 
-## Original and reordered data
+## Blockcluster plot
 
-`type = "blocks"` (the default) shows the data before and after reordering the rows
-and columns by cluster. `grayscale = FALSE` uses a color scale.
+The blockcluster plot shows the original data and the data arranged by the row
+and column clusters. The lines separate the clusters.
 
 ```{r}
 plot(fit)
+```
+
+With `grayscale = FALSE` the plot is in color.
+
+```{r}
 plot(fit, grayscale = FALSE)
 ```
 
-## Distribution of each block
+## Distribution plot
 
-`type = "distribution"` draws a histogram of the entries in each block with
-its fitted center.
+The distribution plot has the histogram of the entries of every block with its
+center.
 
 ```{r, fig.height = 5}
 plot(fit, type = "distribution")
 ```
 
-## Convergence
+## Convergence plot
 
-`type = "convergence"` traces the extremal principle over the iterations of
-the final run.
+This plot shows the extremal function at every iteration. Here a small `tol` is
+used to get more iterations.
 
 ```{r, fig.height = 3.5}
-plot(fit, type = "convergence")
+fit2 <- BPDQ(sim$data, K = 2, L = 3, tol = 1e-6)
+plot(fit2, type = "convergence")
 ```
 
-## Membership uncertainty
+## Uncertainty plot
 
-`type = "uncertainty"` shows one minus the largest membership probability of
-each row and column.
+One minus the largest membership probability measures the uncertainty of the
+cluster of a row or column.
 
 ```{r, fig.height = 3.5}
 plot(fit, type = "uncertainty")
 ```
 
-## Posterior draws
+## Plots of Bayesian BPDQ clustering
 
-A fit from `BBPDQ()` has three more plot types. The default, `"intervals"`,
-shows the posterior mean and 95% credible interval of every block mean and
-variance.
+For `BBPDQ()` the default plot has the posterior means and the 95% credible
+intervals of the block parameters.
 
 ```{r, fig.height = 4}
 bfit <- BBPDQ(sim$data, K = 2, L = 3)
 plot(bfit)
 ```
 
-`"density"` shows the posterior draws of every block mean, with the limits of
-the 95% credible interval.
+The posterior draws are shown by histograms and by trace plots.
 
 ```{r, fig.height = 5}
 plot(bfit, type = "density")
-```
-
-`"trace"` shows the draws in the order they were made.
-
-```{r, fig.height = 5}
 plot(bfit, type = "trace")
 ```
-
-All the plots of `BPDQ()` fits also work for `BBPDQ()` fits. For example,
-`type = "uncertainty"` then shows the assignment probabilities over the
-posterior draws.

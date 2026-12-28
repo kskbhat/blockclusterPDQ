@@ -12,22 +12,20 @@
 -->
 <!-- badges: end -->
 
-An R package for block probabilistic distance clustering and its Bayesian extension.
+An [R](https://www.r-project.org/) package for block probabilistic distance clustering.
 
-Clusters the **rows and the columns** of a data matrix at the same time, so that the matrix is divided into homogeneous blocks. Implements block probabilistic distance (BPD) clustering and its cluster-size adjusted version (BPDQ) by [Bhat Kapu & Kiruthika (2025)](https://doi.org/10.21203/rs.3.rs-6973596/v1), which extend the probabilistic distance clustering of [Ben-Israel & Iyigun (2008)](https://doi.org/10.1007/s00357-008-9002-z) and [Iyigun & Ben-Israel (2008)](https://doi.org/10.1017/S0269964808000351) to two-way data, with the Gaussian and Student-t distances of [Tortora et al. (2020)](https://doi.org/10.1007/s42979-020-0067-z). A Bayesian version for Gaussian blocks uses a calibrated Gibbs posterior following [Bissiri, Holmes & Walker (2016)](https://doi.org/10.1111/rssb.12158) and a cut posterior ([Plummer, 2015](https://doi.org/10.1007/s11222-014-9503-z)). Rows and columns are assigned to their most probable cluster inside the iterations, as in the classification versions of the block EM algorithm of [Govaert & Nadif (2008)](https://doi.org/10.1016/j.csda.2007.09.007).
+Clusters the **rows and the columns** of a data matrix simultaneously into homogeneous blocks. Implements the Block Probabilistic Distance (BPD) and Block PDQ (BPDQ) clustering algorithms proposed by [Bhat Kapu & Kiruthika (2025)](https://doi.org/10.21203/rs.3.rs-6973596/v1), and their Bayesian and exponential versions. The membership probabilities of the rows and the columns are obtained from block distances and block cluster sizes, so the algorithm can be used with both distances and densities.
 
 ------------------------------------------------------------------------
 
 ## ✅ Why This Package?
 
--   **Two functions**: `BPDQ()` clusters the rows and columns; `BBPDQ()` adds posterior distributions of the block means and variances.
--   **Six block distances**: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and binomial, for continuous, heavy-tailed and ordered categorical data.
--   **Two membership rules**: the classical power rule (`rule = "pd"`) and an exponential rule (`rule = "exp"`) with cluster sizes estimated as proportions, which keeps overlapping or unequally spread blocks apart.
--   **Semi-supervised**: known row or column clusters (`row_labels`, `col_labels`) guide the starts and are used in every iteration, fixed or, with `trust` below 1, open to correction.
--   **Stable and fast**: Rows and columns are assigned to their most probable cluster inside the iterations, several starts are compared, and every computation works block by block, so large matrices fit in seconds.
--   **Uncertainty**: `BBPDQ()` gives posterior means, credible intervals and assignment probabilities from exact independent draws.
--   **Evaluation**: The co-clustering adjusted Rand index (`cari()`) and simulators for Gaussian and binomial block data (`rblocknorm()`, `rblockbinom()`).
--   **Visualization**: Plots of the reordered data, block distributions, convergence, membership uncertainty and posterior draws.
+-   **Block clustering with distances**: `BPDQ()` implements BPD and BPDQ clustering with Gaussian, *t*, squared Euclidean, squared Mahalanobis and binomial distances.
+-   **Uncertainty**: `BBPDQ()` performs Bayesian BPDQ clustering and gives credible intervals of the block means and variances, and assignment probabilities of the rows and the columns.
+-   **Overlapping blocks**: Hard memberships (`membership = "hard"`) and the exponential rule (`rule = "exp"`) avoid Block Cluster Collapse when the blocks overlap strongly.
+-   **Known clusters**: Known clusters of some rows or columns can be used in the clustering (`row_labels`, `col_labels`).
+-   **Evaluation**: Provides the co-clustering adjusted Rand index (`cari()`) and the extended silhouette index (`summary()`).
+-   **Visualization**: Blockcluster plot, distribution plot, convergence plot and plots of the posterior draws.
 
 ------------------------------------------------------------------------
 
@@ -42,7 +40,7 @@ if (!requireNamespace("devtools", quietly = TRUE)) {
 }
 
 # Install from GitHub
-devtools::install_github("kskbhat/blockclusterPDQ", build_vignettes = TRUE)
+devtools::install_github("kskbhat/blockclusterPDQ")
 ```
 
 ------------------------------------------------------------------------
@@ -56,12 +54,13 @@ sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
   meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2)
 )
 
-# Block PDQ clustering with the Gaussian distance
-fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian")
-cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
+# BPDQ clustering with the Gaussian distance
+fit <- BPDQ(sim$data, K = 2, L = 3)
+summary(fit)
 plot(fit)
+cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 
-# Bayesian block PDQ clustering
+# Bayesian BPDQ clustering
 bfit <- BBPDQ(sim$data, K = 2, L = 3)
 summary(bfit)
 plot(bfit)
@@ -70,12 +69,20 @@ plot(bfit)
 The package has three vignettes:
 
 - [Getting started](https://kskbhat.github.io/blockclusterPDQ/articles/blockclusterPDQ.html): `vignette("blockclusterPDQ")`
-- [Block distances and fitting options](https://kskbhat.github.io/blockclusterPDQ/articles/distances.html): `vignette("distances", package = "blockclusterPDQ")`
-- [Bayesian block PDQ clustering](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html): `vignette("bayesian", package = "blockclusterPDQ")`
+- [Block distances and options](https://kskbhat.github.io/blockclusterPDQ/articles/distances.html): `vignette("distances", package = "blockclusterPDQ")`
+- [Bayesian BPDQ clustering](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html): `vignette("bayesian", package = "blockclusterPDQ")`
 
-The [package website](https://kskbhat.github.io/blockclusterPDQ/) has two further articles:
-a guide to [plotting fits](https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html),
-and a [case study](https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html) clustering fifteen economies and 24 years by GDP growth.
+The [package website](https://kskbhat.github.io/blockclusterPDQ/) has further articles on
+[exponential BPDQ clustering](https://kskbhat.github.io/blockclusterPDQ/articles/membership-rules.html),
+[known row and column clusters](https://kskbhat.github.io/blockclusterPDQ/articles/semi-supervised.html),
+[plots](https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html), and
+[GDP growth of fifteen economies](https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html).
+
+------------------------------------------------------------------------
+
+## Citation
+
+Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance Clustering: A Unified Framework and Evaluation. Research Square, preprint. <https://doi.org/10.21203/rs.3.rs-6973596/v1>
 
 ------------------------------------------------------------------------
 

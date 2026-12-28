@@ -11,7 +11,7 @@ bibentry(
   title = paste0("blockclusterPDQ: ", meta$Title),
   author = c(
     person(
-      given = "Shrikrishna", family = "Bhat Kapu",
+      given = "Shrikrishna", family = "Bhat K",
       email = "skbhat.in@gmail.com",
       role = c("aut", "cre", "cph"),
       comment = c(ORCID = "0009-0000-6180-5783")
@@ -28,13 +28,13 @@ bibentry(
 )
 
 bibentry(
-  bibtype = "Article",
-  title = "Block probabilistic distance clustering: A unified framework and evaluation",
+  bibtype = "Misc",
+  title = "Block Probabilistic Distance Clustering: A Unified Framework and Evaluation",
   author = c(
     person(given = "Shrikrishna", family = "Bhat Kapu"),
     person(given = "C", family = "Kiruthika")
   ),
-  journal = "Research Square (preprint)",
   year = "2025",
+  note = "Research Square, preprint",
   doi = "10.21203/rs.3.rs-6973596/v1"
 )

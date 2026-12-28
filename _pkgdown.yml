@@ -32,36 +32,28 @@ home:
           [![CRAN total downloads](https://cranlogs.r-pkg.org/badges/grand-total/blockclusterPDQ?color=blue)](https://r-pkg.org/pkg/blockclusterPDQ)
 
 authors:
-  Shrikrishna Bhat Kapu:
+  Shrikrishna Bhat K:
     href: "https://github.com/kskbhat"
   Kiruthika C:
     href: "https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/"
 
 reference:
   - title: Block clustering
-    desc: >
-      Block probabilistic distance clustering of the rows and columns of a
-      data matrix, and its Bayesian version for Gaussian blocks.
     contents:
       - BPDQ
       - BBPDQ
-  - title: Results
-    desc: >
-      Printing, summaries and plots of a block clustering.
+  - title: Methods for BPDQ()
     contents:
       - summary.BPDQ
       - plot.BPDQ
-  - title: Bayesian results
-    desc: >
-      Posterior summaries and credible intervals, and plots of the posterior
-      draws, for fits from BBPDQ().
+  - title: Methods for BBPDQ()
     contents:
       - summary.BBPDQ
       - plot.BBPDQ
-  - title: Evaluation
+  - title: Comparison of block clusterings
     contents:
       - cari
-  - title: Simulating block data
+  - title: Simulation of block data
     contents:
       - rblocknorm
       - rblockbinom
@@ -70,13 +62,13 @@ reference:
       - blockclusterPDQ-package
 
 articles:
-  - title: Using blockclusterPDQ
-    navbar: Using blockclusterPDQ
+  - title: Vignettes
+    navbar: Vignettes
     contents:
       - distances
       - bayesian
-  - title: More
-    navbar: More
+  - title: Articles
+    navbar: Articles
     contents:
       - articles/membership-rules
       - articles/semi-supervised

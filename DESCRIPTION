@@ -1,43 +1,41 @@
 Package: blockclusterPDQ
-Title: Block Probabilistic Distance Clustering with a Bayesian Extension
+Title: Block Probabilistic Distance Clustering
 Version: 0.1.0
 Authors@R: c(
-    person("Shrikrishna", "Bhat Kapu", , "skbhat.in@gmail.com", role = c("aut", "cre", "cph"),
+    person("Shrikrishna", "Bhat K", , "skbhat.in@gmail.com", role = c("aut", "cre", "cph"),
            comment = c(ORCID = "0009-0000-6180-5783")),
     person("Kiruthika", "C", role = "aut",
            comment = c(ORCID = "0000-0001-9655-702X"))
   )
-Description: Simultaneous clustering of the rows and columns of a data matrix
-    by block probabilistic distance clustering and its cluster-size adjusted
-    version, extending the probabilistic distance clustering of Ben-Israel
-    and Iyigun (2008) <doi:10.1007/s00357-008-9002-z> and Iyigun and
-    Ben-Israel (2008) <doi:10.1017/S0269964808000351> to two-way data.
-    Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and
-    chi-square block distances are available. Rows and columns are assigned
-    to their most probable cluster inside the iterations, as in the
-    classification versions of the block expectation-maximization algorithm
-    of Govaert and Nadif (2008) <doi:10.1016/j.csda.2007.09.007>, and several
-    starts are compared. A Bayesian version for Gaussian blocks draws the
-    block means and variances from a calibrated Gibbs posterior, following
-    Bissiri, Holmes and Walker (2016) <doi:10.1111/rssb.12158>, given the
-    estimated partition as in a cut posterior (Plummer, 2015)
-    <doi:10.1007/s11222-014-9503-z>. The co-clustering adjusted Rand index
-    is provided for evaluation.
+Description: Performs block clustering, that is, simultaneous clustering of the
+    rows and the columns of a data matrix. Implements the Block Probabilistic
+    Distance (BPD) and Block PDQ (BPDQ) clustering algorithms of Bhat Kapu and
+    Kiruthika (2025) <doi:10.21203/rs.3.rs-6973596/v1>, in which the
+    membership probabilities of the rows and the columns are obtained from
+    block distances and block cluster sizes. The Gaussian and Student's t
+    probabilistic distances, the squared Euclidean and squared Mahalanobis
+    distances, and a binomial distance for ordered categories are available.
+    Bayesian BPDQ clustering gives credible intervals for the block parameters
+    of Gaussian blocks, and exponential BPDQ clustering uses an exponential
+    membership rule. Known clusters of some rows or columns can be supplied.
+    Provides summaries, plots, the extended silhouette index, the
+    co-clustering adjusted Rand index, and functions to simulate block data.
+License: GPL (>= 3)
 URL: https://github.com/kskbhat/blockclusterPDQ,
     https://kskbhat.github.io/blockclusterPDQ/
 BugReports: https://github.com/kskbhat/blockclusterPDQ/issues
-License: GPL (>= 3)
 Encoding: UTF-8
 Language: en-US
 Roxygen: list(markdown = TRUE)
 RoxygenNote: 7.3.1
 Depends: 
     R (>= 3.5.0)
-Imports:
+Imports: 
     graphics,
     grDevices,
-    stats
-Suggests:
+    stats,
+    utils
+Suggests: 
     knitr,
     rmarkdown,
     spelling,
