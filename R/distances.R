@@ -51,11 +51,7 @@
     return(D)
   }
   if (blockdist %in% .probabilistic) {
-    lowest <- D[[1]]
-    for (a in D[-1]) {
-      i <- a < lowest
-      lowest[i] <- a[i]
-    }
+    lowest <- do.call(pmin.int, D)
     D <- lapply(D, function(a) a - lowest)
   }
   D

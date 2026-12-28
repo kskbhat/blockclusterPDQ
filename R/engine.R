@@ -28,9 +28,13 @@
 # Membership probabilities: proportional to q / d^gamma (rule "pd") or to
 # q exp(-gamma d) (rule "exp").
 .update_prob <- function(dist, q, rule = "pd", gamma = 1) {
-  lw <- if (rule == "exp") -gamma * dist else -gamma * log(pmax(dist, .tiny))
-  lw <- sweep(lw, 2, log(q), "+")
-  p <- exp(lw - apply(lw, 1, max))
+  if (rule == "pd") {
+    dist[dist < .tiny] <- .tiny
+    dist <- log(dist)
+  }
+  lw <- rep(log(q), each = nrow(dist)) - gamma * dist
+  largest <- lw[cbind(seq_len(nrow(lw)), .labels(lw))]
+  p <- exp(lw - largest)
   p / rowSums(p)
 }
 
