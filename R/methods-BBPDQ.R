@@ -1,18 +1,19 @@
-#' Print and summarize a Bayesian block clustering
+#' Print and summarize Bayesian BPDQ clustering
 #'
-#' Methods for fits from [BBPDQ()].
+#' Methods for the objects returned by [BBPDQ()].
 #'
-#' @param x,object A fit from [BBPDQ()], or for `print.summary.BBPDQ()`, its
-#'   summary.
-#' @param digits Number of significant digits in the printed tables.
-#' @param ... Unused.
+#' @param x,object An object returned by [BBPDQ()] or, for
+#'   `print.summary.BBPDQ()`, its summary.
+#' @param digits Number of significant digits printed.
+#' @param ... Further arguments passed to the methods of [BPDQ()].
 #' @return `summary()` returns an object of class
 #'   `c("summary.BBPDQ", "summary.BPDQ")`: the components of
-#'   [summary.BPDQ()], with the block table holding posterior means, and
+#'   [summary.BPDQ()], where the block parameters are posterior means and the
+#'   silhouette is calculated from the assignment probabilities, and
 #'   `posterior`, a data frame with the posterior mean, standard deviation,
 #'   95\% credible interval, effective sample size and split R-hat of every
-#'   block mean and variance on the data scale. The `print()` methods return
-#'   their argument invisibly.
+#'   block mean and variance. The `print()` methods return their argument
+#'   invisibly.
 #' @seealso [plot.BBPDQ()].
 #' @examples
 #' set.seed(1)
@@ -29,7 +30,7 @@ NULL
 #' @export
 print.BBPDQ <- function(x, ...) {
   NextMethod()
-  cat(sprintf("%d posterior draws in %d chain(s); see summary() for credible intervals\n",
+  cat(sprintf("%d posterior draws in %d chain(s); summary() gives the credible intervals\n",
               length(x$draws$chain), max(x$draws$chain)))
   invisible(x)
 }
@@ -49,32 +50,32 @@ summary.BBPDQ <- function(object, ...) {
 #' @export
 print.summary.BBPDQ <- function(x, digits = 4, ...) {
   NextMethod()
-  cat(sprintf("\nPosterior summary (%d draws in %d chain(s), data scale):\n",
+  cat(sprintf("\nPosterior summary (%d draws in %d chain(s)):\n",
               x$ndraws, x$nchains))
   print(format(x$posterior, digits = digits), row.names = FALSE)
   invisible(x)
 }
 
-#' Plot a Bayesian block clustering
+#' Plot Bayesian BPDQ clustering
 #'
-#' Plots of the posterior draws of a fit from [BBPDQ()], together with all the
-#' plots of [plot.BPDQ()].
+#' Plots of the posterior distribution obtained by [BBPDQ()]. All the plots of
+#' [plot.BPDQ()] are also available.
 #'
-#' @param x A fit from [BBPDQ()].
+#' @param x An object returned by [BBPDQ()].
 #' @param type Type of plot:
 #'   \describe{
-#'     \item{`"intervals"`}{posterior means and 95\% credible intervals of the
-#'       block means and variances (default);}
-#'     \item{`"density"`}{a histogram of the posterior draws of every block
-#'       mean;}
-#'     \item{`"trace"`}{the posterior draws of every block mean and variance in
-#'       the order drawn;}
-#'     \item{`"blocks"`, `"distribution"`, `"convergence"`,
-#'       `"uncertainty"`}{as in [plot.BPDQ()]; `"uncertainty"` shows the
-#'       assignment probabilities over the posterior draws.}
+#'     \item{`"intervals"`}{Posterior means and 95\% credible intervals of the
+#'       block means and variances (default).}
+#'     \item{`"density"`}{Histograms of the posterior draws of the block
+#'       means.}
+#'     \item{`"trace"`}{Posterior draws of the block means and variances in the
+#'       order in which they are drawn.}
+#'     \item{`"blockcluster"`, `"distribution"`, `"convergence"`,
+#'       `"uncertainty"`}{The plots of [plot.BPDQ()]. The `"uncertainty"` plot
+#'       uses the assignment probabilities.}
 #'   }
 #' @param ... Further arguments passed to [plot.BPDQ()].
-#' @return Called for its side effect; returns `x` invisibly.
+#' @return `x`, invisibly. The function is called for the plot.
 #' @seealso [summary.BBPDQ()], [plot.BPDQ()].
 #' @examples
 #' set.seed(1)
@@ -85,9 +86,9 @@ print.summary.BBPDQ <- function(x, digits = 4, ...) {
 #' plot(bfit)
 #' plot(bfit, type = "density")
 #' plot(bfit, type = "trace")
-#' plot(bfit, type = "blocks")
+#' plot(bfit, type = "blockcluster")
 #' @export
-plot.BBPDQ <- function(x, type = c("intervals", "density", "trace", "blocks",
+plot.BBPDQ <- function(x, type = c("intervals", "density", "trace", "blockcluster",
                                    "distribution", "convergence", "uncertainty"),
                        ...) {
   type <- match.arg(type)

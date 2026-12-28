@@ -39,6 +39,19 @@ test_that("starts are renumbered to agree with the labels", {
   z <- c(2, 2, 1, 1, 3, 3)
   lab <- c(1, NA, 2, NA, NA, 3)
   expect_equal(.impose(z, lab), c(1, 1, 2, 2, 3, 3))
+  # A cluster without any known member leaves the start as it is
+  expect_equal(.nearest_group(matrix(1:6), c(1, NA, 2, NA, NA, NA), 3, z), z)
+})
+
+test_that("known clusters can be factors or used with a given start", {
+  expect_equal(.as_known(factor(c("x", NA, "y")), 3, 2, "lab"), c(1L, NA, 2L))
+  expect_error(.as_known(c("a", "b", "c"), 3, 2, "lab"), "numeric labels or a factor")
+  sim <- sim_easy()
+  rl <- rep(NA, 60)
+  rl[1:5] <- sim$rowclass[1:5]
+  fit <- BPDQ(sim$data, 2, 3, row_mem = sim$rowclass, col_mem = sim$colclass, row_labels = rl)
+  expect_equal(fit$row_mem[1:5], rl[1:5])
+  expect_equal(agree(sim, fit), 1)
 })
 
 test_that("BBPDQ uses the labels in every draw", {
@@ -57,4 +70,13 @@ test_that("labels are checked", {
   expect_error(BPDQ(X, 3, 2, row_labels = rep(1, 150), trust = 2), "trust")
   fit <- BPDQ(X, 3, 2, row_labels = rep(NA, 150), nstart = 1)
   expect_null(fit$row_labels)
+})
+
+test_that("known clusters of the columns alone can be used", {
+  sim <- sim_easy()
+  cl <- rep(NA, 40)
+  cl[1:12] <- sim$colclass[1:12]
+  fit <- BPDQ(sim$data, 2, 3, col_labels = cl, nstart = 2)
+  expect_equal(fit$col_mem[1:12], cl[1:12])
+  expect_equal(agree(sim, fit), 1)
 })

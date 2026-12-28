@@ -1,337 +1,267 @@
-# Estimation engine -----------------------------------------------------------
+# BPDQ algorithm ---------------------------------------------------------------
 #
-# Notation:
-#   z (n), w (d)   row and column cluster labels
-#   qr (K), qc (L) row and column cluster sizes (sum to n and d under PDQ,
-#                  all equal to 1 under PD)
-#   theta          block parameters (mu, and sigma2 / df where relevant)
+# Notation, as in Bhat Kapu and Kiruthika (2025):
+#   P (n x K), R (d x L)   membership probabilities of the rows and columns
+#   qr (K), qc (L)         row and column cluster sizes
+#   theta                  block parameters
+#   D                      block distances, see .block_dist()
 
-# Cluster sizes. Rule "pd": q_g proportional to sqrt(sum_{i in g} d_ig^gamma),
-# summing to m, with every size kept at least `min_size * m / G`. Rule "exp":
-# q_g = n_g / m, the proportion of objects in cluster g.
-.update_q <- function(lab, dist, m, min_size, rule = "pd", gamma = 1) {
-  G <- ncol(dist)
-  if (rule == "exp") return(pmax(tabulate(lab, G), 1e-3) / m)
-  s <- sqrt(vapply(seq_len(G), function(g) sum(dist[lab == g, g]^gamma), numeric(1)))
-  q <- pmax(s / max(sum(s), .tiny), 1e-6)
-  q <- m * q / sum(q)
-  if (min_size > 0) {
-    fl <- min_size * m / G
-    for (it in seq_len(G)) {
-      low <- q < fl
-      if (!any(low)) break
-      q[low] <- fl
-      q[!low] <- (m - sum(q[low])) * q[!low] / sum(q[!low])
-    }
+# Weight of a membership probability in the extremal function: p^2 under rule
+# "pd" and p under rule "exp".
+.weight <- function(P, rule) if (rule == "exp") P else P^2
+
+# Weights of the columns (rows) in the marginal row (column) distances. Rule
+# "pd" divides by the cluster size.
+.dist_weight <- function(P, q, rule) {
+  if (rule == "exp") P else sweep(P^2, 2, q, "/")
+}
+
+# Cluster sizes. Rule "pd": q_k = m sqrt(S_k) / sum_a sqrt(S_a) with
+# S_k = sum_i p_ik^2 d_ik^gamma. Rule "exp": the mean membership probability.
+.update_size <- function(P, dist, rule = "pd", gamma = 1) {
+  if (rule == "exp") return(pmax(colMeans(P), 1e-10))
+  s <- sqrt(colSums(P^2 * pmax(dist, 0)^gamma))
+  s <- pmax(s, max(s, .tiny) * 1e-8)
+  nrow(P) * s / sum(s)
+}
+
+# Membership probabilities: proportional to q / d^gamma (rule "pd") or to
+# q exp(-gamma d) (rule "exp").
+.update_prob <- function(dist, q, rule = "pd", gamma = 1) {
+  if (rule == "pd") {
+    dist[dist < .tiny] <- .tiny
+    dist <- log(dist)
   }
-  q
+  lw <- rep(log(q), each = nrow(dist)) - gamma * dist
+  largest <- lw[cbind(seq_len(nrow(lw)), .labels(lw))]
+  p <- exp(lw - largest)
+  p / rowSums(p)
 }
 
-# Log membership weights: log q_g - gamma log d_ig (rule "pd", p proportional
-# to q / d^gamma) or log q_g - gamma d_ig (rule "exp", p proportional to
-# q exp(-gamma d)).
-.log_weights <- function(dist, q, rule = "pd", gamma = 1) {
-  ld <- if (rule == "exp") gamma * dist else gamma * log(pmax(dist, .tiny))
-  sweep(-ld, 2, log(q), "+")
-}
+.labels <- function(P) max.col(P, ties.method = "first")
 
-# Hard assignment: the cluster with the largest membership weight.
-.assign <- function(dist, q, rule = "pd", gamma = 1) {
-  max.col(.log_weights(dist, q, rule, gamma), ties.method = "first")
-}
-
-# Semi-supervised clustering -------------------------------------------------
-#
-# Known labels (NA = unknown) enter every assignment through the extremal
-# principle of Iyigun (2008, Ch. 10): for a labeled object with label
-# indicator r and reliability `trust` (theta), minimizing
-# (1 - theta) sum_g d_g p_g^2 + theta sum_g d_g (p_g - r_g)^2 gives
-# p = theta r + (1 - theta) p_unsupervised. With theta = 1 the labels are fixed
-# throughout, as in the semi-supervised latent block models of blockcluster.
-
+# 0-1 membership matrix of a label vector.
 .label_matrix <- function(lab, G) {
   R <- matrix(0, length(lab), G)
   R[cbind(seq_along(lab), lab)] <- 1
   R
 }
 
-# Membership probabilities, moved towards the known labels.
-.probs_known <- function(dist, q, rule, gamma, lab = NULL, trust = 1) {
-  p <- .probs(dist, q, rule, gamma)
-  k <- which(!is.na(lab))
-  if (length(k)) p[k, ] <- trust * .label_matrix(lab[k], ncol(p)) + (1 - trust) * p[k, , drop = FALSE]
-  p
-}
+.harden <- function(P) .label_matrix(.labels(P), ncol(P))
 
-# Hard assignment with known labels.
-.assign_known <- function(dist, q, rule, gamma, lab = NULL, trust = 1) {
-  z <- .assign(dist, q, rule, gamma)
-  k <- which(!is.na(lab))
-  if (!length(k)) return(z)
-  if (trust >= 1) {
-    z[k] <- lab[k]
-  } else {
-    p <- .probs_known(dist[k, , drop = FALSE], q, rule, gamma, lab[k], trust)
-    z[k] <- max.col(p, ties.method = "first")
-  }
-  z
-}
-
-# Starting labels that agree with the known labels: labeled objects take
-# their label; if every cluster has a labeled object, the others join the
-# cluster whose labeled objects are nearest on average (squared Euclidean on
-# the rows of M), otherwise they keep `z`.
-.label_start <- function(M, lab, G, z) {
-  if (is.null(lab) || all(is.na(lab))) return(z)
-  k <- which(!is.na(lab))
-  z[k] <- lab[k]
-  if (all(seq_len(G) %in% lab[k])) {
-    cen <- rowsum(M[k, , drop = FALSE], lab[k]) / as.vector(table(factor(lab[k], seq_len(G))))
-    u <- which(is.na(lab))
-    if (length(u)) {
-      d2 <- vapply(seq_len(G), function(g) colSums((t(M[u, , drop = FALSE]) - cen[g, ])^2),
-                   numeric(length(u)))
-      z[u] <- max.col(-matrix(d2, length(u)), ties.method = "first")
+# Extremal function. Rule "pd":
+# sum_ijkl p_ik^2 p_jl^2 d_kl(x_ij) / (q_k q_l). Rule "exp":
+# gamma sum_ijkl p_ik p_jl d_kl(x_ij) + sum_ik p_ik ln(p_ik / q_k) +
+# sum_jl p_jl ln(p_jl / q_l).
+.extremal <- function(D, P, R, qr, qc, rule = "pd", gamma = 1) {
+  dr <- .row_dist(D, .dist_weight(R, qc, rule), ncol(P))
+  if (rule == "exp") {
+    entropy <- function(P, q) {
+      i <- P > 0
+      sum((P * (log(P) - rep(log(q), each = nrow(P))))[i])
     }
+    return(gamma * sum(P * dr) + entropy(P, qr) + entropy(R, qc))
   }
-  z
+  sum(sweep(P^2, 2, qr, "/") * dr)
 }
 
-# Labeled objects take their label. The clusters of `z` are first renumbered
-# to agree best with the known labels (greedy matching on their cross
-# table), so that a start is not forced against its own grouping.
-.impose <- function(z, lab) {
-  k <- which(!is.na(lab))
-  if (!length(k)) return(z)
-  G <- max(z, lab, na.rm = TRUE)
-  tab <- table(factor(z[k], seq_len(G)), factor(lab[k], seq_len(G)))
-  perm <- rep(NA_integer_, G)
-  for (it in seq_len(G)) {
-    tab[!is.na(perm), ] <- -1
-    if (any(!is.na(perm))) tab[, perm[!is.na(perm)]] <- -1
-    m <- which(tab == max(tab), arr.ind = TRUE)[1, ]
-    perm[m[1]] <- m[2]
-  }
-  z <- perm[z]
-  z[k] <- lab[k]
-  z
-}
-
-# Label-guided starts. Start 1: the labeled side by its labels, the other
-# side by its profile over those groups. Start 2: unlabeled objects joined to
-# the nearest labeled group. Without labels the start is returned unchanged.
-.labeled_start <- function(X, lab, s, K, L, rl, cl) {
-  if (is.null(rl) && is.null(cl)) return(lab)
-  if (s == 2) {
-    return(list(z = .label_start(X, rl, K, lab$z), w = .label_start(t(X), cl, L, lab$w)))
-  }
-  if (!is.null(cl)) {
-    w <- .impose(.label_start(t(X), cl, L, lab$w), cl)
-    return(list(z = .cross_start(t(X), w, K), w = w))
-  }
-  z <- .impose(.label_start(X, rl, K, lab$z), rl)
-  list(z = z, w = .cross_start(X, z, L))
-}
-
-# Column (row) start from a row (column) partition: columns grouped by their
-# means over the row clusters, by k-means++ seeding.
-.cross_start <- function(X, z, G) {
-  M <- rowsum(X, z) / as.vector(table(z))
-  .seed_labels(t(M), G)
-}
-
-# Membership probabilities.
-.probs <- function(dist, q, rule = "pd", gamma = 1) {
-  lp <- .log_weights(dist, q, rule, gamma)
-  lp <- lp - apply(lp, 1, max)
-  p <- exp(lp)
-  p / rowSums(p)
-}
-
-.start_sizes <- function(lab, G, m, size_adjust, rule = "pd") {
+# Sizes at the start: the cluster counts, or equal sizes (1 under rule "pd",
+# 1 / G under rule "exp") when the sizes are not adjusted.
+.start_size <- function(P, size_adjust, rule) {
+  G <- ncol(P)
   if (!size_adjust) return(rep(if (rule == "exp") 1 / G else 1, G))
-  q <- pmax(tabulate(lab, G), 1e-3)
-  if (rule == "exp") q / sum(q) else m * q / sum(q)
+  q <- pmax(colSums(P), 1e-3)
+  if (rule == "exp") q / sum(q) else nrow(P) * q / sum(q)
 }
 
-# Column (row) cluster weights in the marginal row (column) distances: 1 / q
-# under rule "pd", plain sums under rule "exp".
-.dist_w <- function(q, rule) if (rule == "exp") rep(1, length(q)) else q
-
-# Alternating algorithm from starting labels: row step, column step, block
-# parameter step. Stops when the partition no longer changes and the block
-# centers change by less than `tol` (relative), or after `maxit` iterations.
-.run <- function(X, z, w, K, L, blockdist, size_adjust, maxit, tol, vfl,
-                 rule = "pd", gamma = 1, rl = NULL, cl = NULL, trust = 1) {
-  n <- nrow(X)
-  d <- ncol(X)
-  min_size <- if (size_adjust) 0.25 else 0
-  rows <- .groups(z, K)
-  cols <- .groups(w, L)
-  qr <- .start_sizes(z, K, n, size_adjust, rule)
-  qc <- .start_sizes(w, L, d, size_adjust, rule)
-  theta <- .start_params(X, rows, cols, blockdist, vfl)
-  if (blockdist != "t") theta <- .update_params(X, rows, cols, theta, blockdist, vfl)
-  if (rule == "exp") theta$offset <- .log_norm(theta, blockdist)
-  trace <- numeric(maxit)
+# The algorithm from starting memberships P and R. Every iteration updates the
+# marginal row distances, row sizes and row memberships, then the same for the
+# columns, then the block parameters and block distances. It stops when the
+# extremal function changes by less than tol (with hard memberships, also only
+# when the partition no longer changes).
+.run <- function(X, P, R, set, size_adjust = set$size_adjust) {
+  K <- ncol(P)
+  L <- ncol(R)
+  rule <- set$rule
+  gamma <- set$gamma
+  hard <- set$membership == "hard"
+  member <- function(dist, q, lab) {
+    p <- .use_labels(.update_prob(dist, q, rule, gamma), lab, set$trust)
+    if (hard) .harden(p) else p
+  }
+  qr <- .start_size(P, size_adjust, rule)
+  qc <- .start_size(R, size_adjust, rule)
+  theta <- .update_params(X, P, R, list(levels = set$levels), set$blockdist, rule, set$vfl)
+  D <- .block_dist(X, theta, set$blockdist, rule)
+  old <- .extremal(D, P, R, qr, qc, rule, gamma)
+  trace <- numeric(set$maxit)
   converged <- FALSE
-  it <- 0
-  for (it in seq_len(maxit)) {
-    dr <- .row_dist(X, cols, .dist_w(qc, rule), theta, blockdist)
-    if (size_adjust) qr <- .update_q(z, dr, n, min_size, rule, gamma)
-    z_new <- .assign_known(dr, qr, rule, gamma, rl, trust)
-    rows <- .groups(z_new, K)
-    dc <- .col_dist(X, rows, .dist_w(qr, rule), theta, blockdist)
-    if (size_adjust) qc <- .update_q(w, dc, d, min_size, rule, gamma)
-    w_new <- .assign_known(dc, qc, rule, gamma, cl, trust)
-    cols <- .groups(w_new, L)
-    if (size_adjust && rule == "exp") {
-      qr <- .update_q(z_new, dr, n, 0, rule)
-      qc <- .update_q(w_new, dc, d, 0, rule)
-    }
-    theta_new <- .update_params(X, rows, cols, theta, blockdist, vfl)
-    if (rule == "exp") theta_new$offset <- .log_norm(theta_new, blockdist)
-    trace[it] <- .objective(X, rows, cols, qr, qc, theta_new, blockdist, rule, gamma)
-    stable <- identical(z_new, z) && identical(w_new, w) &&
-      sum(abs(theta_new$mu - theta$mu)) <= tol * max(sum(abs(theta$mu)), 1e-8)
-    z <- z_new
-    w <- w_new
-    theta <- theta_new
-    if (stable) {
+  for (it in seq_len(set$maxit)) {
+    P_old <- P
+    R_old <- R
+    dr <- .row_dist(D, .dist_weight(R, qc, rule), K)
+    if (size_adjust && rule == "pd") qr <- .update_size(P, dr, rule, gamma)
+    P <- member(dr, qr, set$rl)
+    if (size_adjust && rule == "exp") qr <- .update_size(P, dr, rule)
+    dc <- .col_dist(D, .dist_weight(P, qr, rule), L)
+    if (size_adjust && rule == "pd") qc <- .update_size(R, dc, rule, gamma)
+    R <- member(dc, qc, set$cl)
+    if (size_adjust && rule == "exp") qc <- .update_size(R, dc, rule)
+    theta <- .update_params(X, P, R, theta, set$blockdist, rule, set$vfl)
+    D <- .block_dist(X, theta, set$blockdist, rule)
+    trace[it] <- .extremal(D, P, R, qr, qc, rule, gamma)
+    stable <- !hard || (identical(P, P_old) && identical(R, R_old))
+    if (stable && abs(trace[it] - old) < set$tol) {
       converged <- TRUE
       break
     }
+    old <- trace[it]
   }
-  list(z = z, w = w, qr = qr, qc = qc, theta = theta,
+  list(P = P, R = R, z = .labels(P), w = .labels(R), qr = qr, qc = qc,
+       theta = theta, D = D, size_adjust = size_adjust,
        objective = trace[it], objective_trace = trace[seq_len(it)],
        iterations = it, converged = converged)
 }
 
-# Starting labels -------------------------------------------------------------
+# Block Cluster Collapse: an empty row or column cluster, or two row (column)
+# clusters with the same block centers.
+.collapsed <- function(fit, scale) {
+  same <- function(M) min(stats::dist(M, method = "maximum")) < 1e-3 * scale
+  .has_empty(fit) || same(fit$theta$mu) || same(t(fit$theta$mu))
+}
 
-# k-means++ seeding (Arthur and Vassilvitskii, 2007): G spread-out rows of M
-# are drawn as prototypes and every row joins its nearest prototype.
-.seed_labels <- function(M, G) {
-  m <- nrow(M)
-  tM <- t(M)
-  sqd <- function(i) colSums((tM - M[i, ])^2)
-  for (a in 1:10) {
-    idx <- sample.int(m, 1)
-    dmin <- sqd(idx)
-    for (g in seq_len(G - 1)) {
-      pr <- if (sum(dmin) > 0) dmin / sum(dmin) else NULL
-      idx <- c(idx, sample.int(m, 1, prob = pr))
-      dmin <- pmin(dmin, sqd(idx[g + 1]))
+.has_empty <- function(fit) {
+  length(unique(fit$z)) < ncol(fit$P) || length(unique(fit$w)) < ncol(fit$R)
+}
+
+# Score of a start: minus the extremal function under rule "exp", otherwise
+# the classification log-likelihood of the partition under the block model of
+# the distance (common variance for the squared Euclidean distance).
+.score <- function(X, fit, set) {
+  if (set$rule == "exp") return(-fit$objective)
+  Z <- .label_matrix(fit$z, ncol(fit$P))
+  W <- .label_matrix(fit$w, ncol(fit$R))
+  N <- outer(colSums(Z), colSums(W))
+  prop <- sum(colSums(Z) * log(colMeans(Z))) + sum(colSums(W) * log(colMeans(W)))
+  mu <- crossprod(Z, X %*% W) / N
+  ss <- pmax(crossprod(Z, X^2 %*% W) - N * mu^2, 0)
+  ll <- switch(
+    set$blockdist,
+    sqeuclidean = -length(X) / 2 * log(max(sum(ss) / length(X), set$vfl)),
+    sqmahalanobis = ,
+    gaussian = -sum(N / 2 * log(pmax(ss / N, set$vfl))),
+    t = ,
+    binomial = {
+      nld <- .neg_log_density(X, fit$theta, set$blockdist)
+      -sum(Z * .row_dist(nld, W, ncol(Z)))
     }
-    dd <- vapply(idx, sqd, numeric(m))
-    z <- max.col(-dd, ties.method = "first")
-    if (length(unique(z)) == G) return(z)
-  }
-  sample(rep_len(seq_len(G), m))
+  )
+  ll + prop
 }
 
-.start_labels <- function(X, K, L, init) {
-  if (init == "kmeans") {
-    z <- stats::kmeans(X, K, iter.max = 50)$cluster
-    w <- stats::kmeans(t(X), L, iter.max = 50)$cluster
-  } else {
-    z <- .seed_labels(X, K)
-    w <- .seed_labels(t(X), L)
-  }
-  list(z = z, w = w)
-}
-
-# Selection among starts ------------------------------------------------------
-
-# Classification log-likelihood of the partition, including the log mixing
-# proportions: Gaussian blocks with block-specific variances, or for the t
-# distance, Student-t blocks with the fitted centers, scales and degrees of
-# freedom (so that isolating an outlier is not rewarded).
-.class_loglik <- function(X, fit, K, L, blockdist, vfl) {
-  nk <- tabulate(fit$z, K)
-  dl <- tabulate(fit$w, L)
-  ll <- sum(nk * log(nk / nrow(X))) + sum(dl * log(dl / ncol(X)))
-  rows <- .groups(fit$z, K)
-  cols <- .groups(fit$w, L)
-  th <- fit$theta
-  for (k in seq_len(K)) for (l in seq_len(L)) {
-    x <- X[rows[[k]], cols[[l]]]
-    if (blockdist == "binomial") {
-      ll <- ll - sum(.block_dist(x, k, l, th, blockdist))
-    } else if (blockdist == "t") {
-      nu <- th$df[k, l]
-      s2 <- th$sigma2[k, l]
-      ll <- ll + length(x) * (lgamma((nu + 1) / 2) - lgamma(nu / 2) -
-                                0.5 * log(nu * pi * s2)) -
-        (nu + 1) / 2 * sum(log1p((x - th$mu[k, l])^2 / (nu * s2)))
-    } else {
-      s2 <- max(mean((x - mean(x))^2), vfl)
-      ll <- ll - 0.5 * length(x) * (log(2 * pi * s2) + 1)
+# One start from the labels z and w. The algorithm with hard memberships is
+# run first with equal sizes and then with the size update. If the size
+# update empties a cluster, the equal-size (BPD) solution is kept. With fuzzy
+# memberships the hard partition is the starting partition; a partition given
+# by the user (improve = FALSE) is used as it is.
+.one_start <- function(X, z, w, set, improve = TRUE) {
+  P <- .label_matrix(z, set$K)
+  R <- .label_matrix(w, set$L)
+  fuzzy <- set$membership == "fuzzy"
+  if (improve || !fuzzy) {
+    hard <- utils::modifyList(set, list(membership = "hard"))
+    fit <- .run(X, P, R, hard, size_adjust = FALSE)
+    if (set$size_adjust && !.has_empty(fit)) {
+      sized <- .run(X, fit$P, fit$R, hard)
+      if (!.has_empty(sized)) fit <- sized
     }
+    if (!fuzzy) return(fit)
+    P <- fit$P
+    R <- fit$R
   }
-  ll
+  .run(X, P, R, set)
 }
 
-.has_empty <- function(fit, K, L) {
-  anyNA(match(seq_len(K), fit$z)) || anyNA(match(seq_len(L), fit$w))
-}
-
-.score <- function(X, fit, K, L, blockdist, vfl, rule = "pd") {
-  if (.has_empty(fit, K, L)) return(-Inf)
-  if (rule == "exp" || blockdist %in% c("sqeuclidean", "euclidean")) {
-    -fit$objective
-  } else {
-    .class_loglik(X, fit, K, L, blockdist, vfl)
-  }
-}
-
-# Multi-start fit. Every start is first run with equal cluster sizes until
-# the partition settles and, for PDQ, then continued with the size update; this
-# avoids drifting into the size-driven collapse that PDQ updates can produce
-# from a poor start. Starts are drawn until `nstart` of them end with every row
-# and column cluster non-empty (at most 5 * nstart draws); the best of these
-# is kept. A start that empties a cluster is discarded rather than repaired,
-# since a repaired cluster of one or two objects scores spuriously well.
-.fit <- function(X, K, L, blockdist, size_adjust, init, nstart, maxit, tol,
-                 z0 = NULL, w0 = NULL, verbose = FALSE, rule = "pd", gamma = 1,
-                 rl = NULL, cl = NULL, trust = 1) {
-  vfl <- .var_floor(X)
-  max_draws <- if (is.null(z0)) 5 * nstart else 1
+# Several starts; the start with the best score is kept. A start that ends in
+# Block Cluster Collapse is drawn again, up to 3 * nstart starts in all, and
+# is kept only when every start collapses.
+.fit <- function(X, set, z0 = NULL, w0 = NULL) {
+  scale <- stats::sd(as.vector(X))
+  given <- !is.null(z0)
   best <- NULL
-  best_score <- -Inf
   scores <- numeric(0)
-  for (s in seq_len(max_draws)) {
-    lab <- if (is.null(z0)) .start_labels(X, K, L, init) else list(z = z0, w = w0)
-    if (is.null(z0) && s <= 2) lab <- .labeled_start(X, lab, s, K, L, rl, cl)
-    lab$z <- .impose(lab$z, rl)
-    lab$w <- .impose(lab$w, cl)
-    fit <- .run(X, lab$z, lab$w, K, L, blockdist, FALSE, maxit, tol, vfl, rule, gamma,
-                rl, cl, trust)
-    if (size_adjust) {
-      stage1 <- fit
-      fit <- .run(X, fit$z, fit$w, K, L, blockdist, TRUE, maxit, tol, vfl, rule, gamma,
-                  rl, cl, trust)
-      fit$objective_trace <- c(stage1$objective_trace, fit$objective_trace)
-      fit$iterations <- stage1$iterations + fit$iterations
-      # If the size update empties a cluster that the equal-size stage kept,
-      # keep the equal-size solution for this start.
-      if (.has_empty(fit, K, L) && !.has_empty(stage1, K, L)) {
-        stage1$size_fallback <- TRUE
-        fit <- stage1
-      }
+  for (s in seq_len(if (given) 1 else 3 * set$nstart)) {
+    lab <- if (given) {
+      list(z = z0, w = w0)
+    } else {
+      .labeled_start(X, .start_labels(X, set$K, set$L, set$init), s, set)
     }
-    sc <- .score(X, fit, K, L, blockdist, vfl, rule)
-    if (verbose) {
-      message(sprintf("start %d: %d iterations, score %.6g", s, fit$iterations, sc))
+    fit <- .one_start(X, .impose(lab$z, set$rl), .impose(lab$w, set$cl), set, !given)
+    fit$collapsed <- .collapsed(fit, scale)
+    fit$score <- if (.has_empty(fit)) -Inf else .score(X, fit, set)
+    if (set$verbose) {
+      message(sprintf("start %d: %d iterations, score %.6g%s", s, fit$iterations, fit$score,
+                      if (fit$collapsed) " (collapsed)" else ""))
     }
-    if (is.finite(sc)) scores <- c(scores, sc)
-    if (is.null(best) || sc > best_score) {
-      best <- fit
-      best_score <- sc
-    }
-    if (length(scores) == nstart) break
+    if (!fit$collapsed) scores <- c(scores, fit$score)
+    better <- is.null(best) || (best$collapsed && !fit$collapsed) ||
+      (best$collapsed == fit$collapsed && fit$score > best$score)
+    if (better) best <- fit
+    if (length(scores) == set$nstart) break
   }
   best$scores <- scores
-  best$draws <- s
   best
+}
+
+# Starting partitions ----------------------------------------------------------
+
+.start_labels <- function(X, K, L, init) {
+  f <- switch(init, pdq = .pdq_labels, kmeanspp = .seed_labels, kmeans = .kmeans_labels)
+  list(z = f(X, K), w = f(t(X), L))
+}
+
+.kmeans_labels <- function(M, G) stats::kmeans(M, G, iter.max = 50)$cluster
+
+.sq_dist <- function(M, centers) {
+  tM <- t(M)
+  vapply(seq_len(nrow(centers)), function(g) colSums((tM - centers[g, ])^2), numeric(nrow(M)))
+}
+
+# k-means++ seeding: rows of M far from each other are drawn as centers.
+.seed_centers <- function(M, G) {
+  idx <- sample.int(nrow(M), 1)
+  low <- .sq_dist(M, M[idx, , drop = FALSE])[, 1]
+  for (g in seq_len(G - 1)) {
+    i <- sample.int(nrow(M), 1, prob = if (sum(low) > 0) low else NULL)
+    idx <- c(idx, i)
+    low <- pmin(low, .sq_dist(M, M[i, , drop = FALSE])[, 1])
+  }
+  M[idx, , drop = FALSE]
+}
+
+.seed_labels <- function(M, G) {
+  for (a in 1:10) {
+    z <- max.col(-.sq_dist(M, .seed_centers(M, G)), ties.method = "first")
+    if (length(unique(z)) == G) return(z)
+  }
+  sample(rep_len(seq_len(G), nrow(M)))
+}
+
+# One-way PDQ clustering of the rows of M with the Euclidean distance.
+# k-means++ seeding is used when a cluster comes out empty.
+.pdq_labels <- function(M, G, maxit = 100) {
+  centers <- .seed_centers(M, G)
+  q <- rep(nrow(M) / G, G)
+  for (it in seq_len(maxit)) {
+    dist <- pmax(sqrt(.sq_dist(M, centers)), 1e-8)
+    P <- .update_prob(dist, q)
+    q <- .update_size(P, dist)
+    U <- P^2 / dist
+    new <- crossprod(U, M) / colSums(U)
+    done <- max(abs(new - centers)) < 1e-4 * stats::sd(as.vector(M))
+    centers <- new
+    if (done) break
+  }
+  z <- .labels(P)
+  if (length(unique(z)) == G) z else .seed_labels(M, G)
 }

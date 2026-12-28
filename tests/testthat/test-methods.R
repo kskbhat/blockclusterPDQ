@@ -1,50 +1,85 @@
-test_that("print, summary and plot work for BPDQ fits", {
-  sim <- sim_easy()
-  set.seed(1)
-  fit <- BPDQ(sim$data, 2, 3, nstart = 2)
-  pdf(NULL)
-  on.exit(dev.off())
-  expect_output(print(fit), "Block PDQ clustering")
+plot_types <- c("blockcluster", "distribution", "convergence", "uncertainty")
+
+test_that("print, summary and plot work for BPDQ()", {
+  fit <- BPDQ(sim_easy()$data, 2, 3, nstart = 1)
+  expect_output(print(fit), "BPDQ")
   s <- summary(fit)
   expect_s3_class(s, "summary.BPDQ")
-  expect_output(print(s), "Blocks")
-  for (tp in c("blocks", "distribution", "convergence", "uncertainty")) {
-    expect_invisible(plot(fit, type = tp))
-  }
+  expect_equal(nrow(s$blocks), 6)
+  expect_output(print(s), "Extended silhouette index")
+  expect_output(print(s), "Total JDF")
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  for (tp in plot_types) expect_invisible(plot(fit, type = tp))
+  expect_silent(plot(fit, grayscale = FALSE))
   expect_error(plot(fit, type = "trace"))
+  fit$row_mem[] <- 1L
+  expect_silent(plot(fit, type = "distribution"))
+  b <- BPDQ(sim_binom()$data, 2, 2, blockdist = "binomial", nstart = 1)
+  for (tp in plot_types) expect_invisible(plot(b, type = tp))
 })
 
-test_that("print, summary and plot work for BBPDQ fits", {
+test_that("the settings are printed", {
   sim <- sim_easy()
-  set.seed(1)
-  bfit <- BBPDQ(sim$data, 2, 3, ndraws = 100, nstart = 2)
-  pdf(NULL)
-  on.exit(dev.off())
+  fit <- BPDQ(sim$data, 2, 3, size_adjust = FALSE, nstart = 1)
+  fit$converged <- FALSE
+  expect_output(print(fit), "BPD\\) clustering")
+  expect_output(print(summary(fit)), "not converged")
+  ex <- BPDQ(sim$data, 2, 3, rule = "exp", nstart = 1)
+  expect_output(print(ex), "Exponential")
+  expect_true(is.na(ex$jdf))
+  expect_equal(sum(ex$row_size), 1)
+})
+
+test_that("the extended silhouette index is the weighted mean of the PAC widths", {
+  P <- rbind(c(0.7, 0.2, 0.1), c(0.1, 0.5, 0.4))
+  R <- rbind(c(0.9, 0.1), c(0.2, 0.8), c(0.5, 0.5))
+  s <- .ext_silhouette(P, c(1, 2), R, c(1, 2, 1))
+  row <- mean(c(0.5 / 0.9, 0.1 / 0.9))
+  col <- mean(c(0.8, 0.6, 0))
+  expect_equal(s[["row"]], row)
+  expect_equal(s[["col"]], col)
+  expect_equal(s[["extended"]], (2 * row + 3 * col) / 5)
+})
+
+test_that("print, summary and plot work for BBPDQ()", {
+  bfit <- BBPDQ(sim_easy()$data, 2, 3, ndraws = 60, nstart = 1)
   expect_output(print(bfit), "posterior draws")
   s <- summary(bfit)
   expect_s3_class(s, c("summary.BBPDQ", "summary.BPDQ"))
   expect_equal(nrow(s$posterior), 12)
   expect_output(print(s), "Posterior summary")
-  for (tp in c("intervals", "density", "trace", "blocks", "distribution",
-               "convergence", "uncertainty")) {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  for (tp in c("intervals", "density", "trace", plot_types)) {
     expect_invisible(plot(bfit, type = tp))
   }
 })
 
-test_that("cari behaves as an adjusted Rand index", {
+test_that("cari is an adjusted Rand index of the blocks", {
   r <- c(1, 1, 2, 2, 3)
   cc <- c(1, 2, 2, 1)
   expect_equal(cari(r, cc, r, cc), 1)
   expect_equal(cari(r, cc, c(3, 3, 1, 1, 2), c(2, 1, 1, 2)), 1)
   expect_lt(cari(r, cc, c(1, 2, 1, 2, 1), c(1, 1, 2, 2)), 1)
-  expect_error(cari(r, cc, r[-1], cc), "lengths")
+  expect_equal(cari(rep(1, 5), rep(1, 4), rep(1, 5), rep(1, 4)), 1)
+  expect_error(cari(r, cc, r[-1], cc), "same numbers")
 })
 
-test_that("simulators return data and classes of the right size", {
+test_that("block data are simulated", {
   set.seed(1)
   s <- rblocknorm(30, 20, c(0.5, 0.5), c(0.5, 0.5), matrix(0, 2, 2))
   expect_equal(dim(s$data), c(30, 20))
   expect_length(s$rowclass, 30)
-  expect_output(print(s), "30 x 20")
-  expect_error(rblocknorm(10, 10, c(0.5, 0.5), c(1), matrix(0, 2, 2)), "Block parameter")
+  expect_output(print(s), "30 rows, 20 columns")
+  s <- rblocknorm(200, 200, c(0.5, 0.5), c(0.5, 0.5), matrix(0, 2, 2), matrix(c(1, 2, 3, 4), 2))
+  expect_equal(sd(s$data[s$rowclass == 2, s$colclass == 1]), 2, tolerance = 0.05)
+  expect_error(rblocknorm(10, 10, c(0.5, 0.5), 1, matrix(0, 2, 2)), "block parameters")
+  expect_error(rblocknorm(10, 10, 1, 1, matrix(0), -1), "negative")
+  b <- sim_binom()
+  expect_s3_class(b, "rblockbinom")
+  expect_true(all(b$data %in% 1:5))
+  expect_output(print(b), "Simulated block data")
+  expect_error(rblockbinom(10, 10, 1, 1, matrix(2), m = 3), "between 0 and 1")
+  expect_error(rblockbinom(10, 10, 1, 1, matrix(0.5), m = 1), "at least 2")
 })

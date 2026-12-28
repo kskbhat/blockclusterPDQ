@@ -4,7 +4,7 @@
 \alias{summary.BBPDQ}
 \alias{print.BBPDQ}
 \alias{print.summary.BBPDQ}
-\title{Print and summarize a Bayesian block clustering}
+\title{Print and summarize Bayesian BPDQ clustering}
 \usage{
 \method{print}{BBPDQ}(x, ...)
 
@@ -13,24 +13,25 @@
 \method{print}{summary.BBPDQ}(x, digits = 4, ...)
 }
 \arguments{
-\item{x, object}{A fit from \code{\link[=BBPDQ]{BBPDQ()}}, or for \code{print.summary.BBPDQ()}, its
-summary.}
+\item{x, object}{An object returned by \code{\link[=BBPDQ]{BBPDQ()}} or, for
+\code{print.summary.BBPDQ()}, its summary.}
 
-\item{...}{Unused.}
+\item{...}{Further arguments passed to the methods of \code{\link[=BPDQ]{BPDQ()}}.}
 
-\item{digits}{Number of significant digits in the printed tables.}
+\item{digits}{Number of significant digits printed.}
 }
 \value{
 \code{summary()} returns an object of class
 \code{c("summary.BBPDQ", "summary.BPDQ")}: the components of
-\code{\link[=summary.BPDQ]{summary.BPDQ()}}, with the block table holding posterior means, and
+\code{\link[=summary.BPDQ]{summary.BPDQ()}}, where the block parameters are posterior means and the
+silhouette is calculated from the assignment probabilities, and
 \code{posterior}, a data frame with the posterior mean, standard deviation,
 95\\% credible interval, effective sample size and split R-hat of every
-block mean and variance on the data scale. The \code{print()} methods return
-their argument invisibly.
+block mean and variance. The \code{print()} methods return their argument
+invisibly.
 }
 \description{
-Methods for fits from \code{\link[=BBPDQ]{BBPDQ()}}.
+Methods for the objects returned by \code{\link[=BBPDQ]{BBPDQ()}}.
 }
 \examples{
 set.seed(1)

@@ -1,5 +1,5 @@
 ---
-title: "Case study: GDP growth of fifteen economies"
+title: "GDP growth of fifteen economies"
 output:
   rmarkdown::html_vignette:
     toc: true
@@ -7,32 +7,38 @@ bibliography: ../references.bib
 ---
 
 ```{r, include = FALSE}
+options(rmarkdown.html_vignette.check_title = FALSE)
 knitr::opts_chunk$set(
   collapse = TRUE, comment = "#>",
   fig.width = 7, fig.height = 4.5, dpi = 96, out.width = "100%"
 )
 ```
 
-This article clusters fifteen economies and the years 2000--2023 by their
-annual growth rate of real GDP [World Development Indicators, indicator
-NY.GDP.MKTP.KD.ZG, @WDI; licensed CC BY 4.0]. Row clusters group economies with
-similar growth paths; column clusters group years in which the economies
-moved together.
+```{r setup}
+library(blockclusterPDQ)
+```
+
+The data have the annual GDP growth rates of fifteen economies from 2000 to 2023
+[@WDI]. The rows are the economies and the columns are the years. A row cluster
+has economies with similar growth, and a column cluster has years with similar
+growth.
 
 ```{r}
-library(blockclusterPDQ)
 gdp <- read.csv("data/gdp_growth.csv", check.names = FALSE)
 X <- as.matrix(gdp[, as.character(2000:2023)])
 rownames(X) <- gdp$Country
 dim(X)
-range(X)
 ```
 
-## Block PDQ with the Gaussian distance
+## BPDQ clustering
+
+The data matrix is small, and the solution from ten starts can depend on the
+seed. Therefore 100 starts are used.
 
 ```{r}
 set.seed(1)
-fit <- BPDQ(X, K = 2, L = 3, blockdist = "gaussian")
+fit <- BPDQ(X, K = 2, L = 3, nstart = 100)
+fit
 split(rownames(X), fit$row_mem)
 split(colnames(X), fit$col_mem)
 ```
@@ -41,37 +47,36 @@ split(colnames(X), fit$col_mem)
 plot(fit)
 ```
 
-The first row cluster holds the advanced and the other emerging economies;
-the second holds four fast-growing Asian economies and Türkiye. The column
-clusters are ordinary years, expansion and rebound years, and the two global
-crisis years 2009 and 2020.
+One of the column clusters has the years 2009 and 2020, which are the years of
+the global financial crisis and the COVID-19 pandemic.
 
-## Bayesian block PDQ
+```{r, fig.height = 5}
+plot(fit, type = "distribution")
+```
 
-The Bayesian fit gives credible intervals for the mean growth and its
-variance in each block.
+## Bayesian BPDQ clustering
+
+`BBPDQ()` gives the credible intervals of the mean growth and its variance in
+every block.
 
 ```{r}
 set.seed(1)
-bfit <- BBPDQ(X, K = 2, L = 3, ndraws = 5000)
-post <- summary(bfit)$posterior
-post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
+bfit <- BBPDQ(X, K = 2, L = 3, ndraws = 5000, nstart = 100)
+split(rownames(X), bfit$row_mem)
+split(colnames(X), bfit$col_mem)
+print(bfit$posterior, digits = 3)
 ```
-
-In the crisis years the first cluster contracted, while the mean growth of
-the fast-growing cluster has a wide interval that includes zero and the
-largest variance of all blocks: these economies reacted to the crises very
-differently.
-
-```{r, fig.height = 5}
-plot(bfit, type = "trace")
-```
-
-The posterior membership probabilities show which assignments are firm.
 
 ```{r}
-row_p <- setNames(apply(bfit$row_prob, 1, max), rownames(X))
-col_p <- setNames(apply(bfit$col_prob, 1, max), colnames(X))
+plot(bfit)
+```
+
+The assignment probabilities show the economies and the years whose clusters are
+less certain.
+
+```{r}
+row_p <- apply(bfit$row_prob, 1, max)
+col_p <- apply(bfit$col_prob, 1, max)
 round(head(sort(row_p), 4), 3)
 round(head(sort(col_p), 4), 3)
 ```

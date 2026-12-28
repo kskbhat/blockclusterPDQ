@@ -1,10 +1,10 @@
 ---
-title: "Bayesian block PDQ clustering"
+title: "Bayesian BPDQ clustering"
 output:
   rmarkdown::html_vignette:
     toc: true
 vignette: >
-  %\VignetteIndexEntry{Bayesian block PDQ clustering}
+  %\VignetteIndexEntry{Bayesian BPDQ clustering}
   %\VignetteEngine{knitr::rmarkdown}
   %\VignetteEncoding{UTF-8}
 bibliography: references.bib
@@ -13,67 +13,75 @@ bibliography: references.bib
 ```{r, include = FALSE}
 knitr::opts_chunk$set(
   collapse = TRUE, comment = "#>",
-  fig.width = 7, fig.height = 4, dpi = 96, out.width = "100%"
+  fig.width = 7, fig.height = 4, dpi = 72, out.width = "100%"
 )
 ```
 
 ```{r setup}
 library(blockclusterPDQ)
+```
+
+BPDQ clustering [@Kapu2025] gives point estimates of the block parameters.
+Bayesian BPDQ clustering also gives their posterior distribution, from which
+credible intervals and assignment probabilities are obtained. It is available
+for Gaussian blocks in the function `BBPDQ()`.
+
+## Model
+
+For given $M(x_{ij})$, the part of the extremal function that depends on the
+parameters of block $(k, l)$ is
+
+$$
+\ell_{kl}(\mu_{kl}, \sigma^2_{kl}) = \sum_{i,j} w^{(kl)}_{ij}
+\left\{\frac{1}{2}\ln\sigma^2_{kl} +
+\frac{(x_{ij}-\mu_{kl})^2}{2\sigma^2_{kl}}\right\}, \qquad
+w^{(kl)}_{ij} = \frac{p_{k\cdot}(\mathbf{x}_{i\cdot})^2\,
+p_{\cdot l}(\mathbf{x}_{\cdot j})^2}{q_{k\cdot}\, q_{\cdot l}}.
+$$
+
+This is the loss function of the Gibbs posterior, which is proportional to the
+prior times $\exp(-\sum_{k,l} \lambda_{kl} \ell_{kl})$. The learning rate
+$\lambda_{kl}$ is chosen such that the total weight of a block is equal to its
+number of entries $N_{kl}$. The priors are
+
+$$
+\sigma^2_{kl} \sim \mathrm{IG}(\alpha, \beta_{kl}), \qquad
+\mu_{kl} \mid \sigma^2_{kl} \sim N(\xi, \sigma^2_{kl}/\tau),
+$$
+
+and the posterior is of the same form. The row and column clusters are first
+obtained by `BPDQ()` with hard memberships and are kept fixed when the
+parameters are drawn. Hence the draws are independent and no burn-in is needed.
+
+## Example
+
+```{r}
 set.seed(3)
 mu <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3), c(-3.5, 3.5, 0))
 sim <- rblocknorm(100, 60, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4),
-  meanmat = mu, sigmamat = matrix(sqrt(2), 3, 3)
+  meanmat = mu, sigmamat = 1.5
 )
-```
-
-## The model
-
-`BBPDQ()` first partitions the rows and columns with `BPDQ()` and the
-Gaussian distance. It then replaces the likelihood of every block with the
-exponential of a loss [a Gibbs posterior, @Bissiri2016]. For block $(k, l)$ the
-loss is the Gaussian negative log-likelihood of its entries, weighted by the
-memberships,
-$$
-\ell_{kl}(\mu_{kl}, \sigma^2_{kl}) = \sum_{ij} w^{(kl)}_{ij}
-\left\{\tfrac12\log\sigma^2_{kl} + \frac{(x_{ij}-\mu_{kl})^2}{2\sigma^2_{kl}}\right\},
-$$
-and the posterior is proportional to the prior times
-$\exp(-\lambda_{kl}\ell_{kl})$. The learning rate $\lambda_{kl}$ is set so
-that the total weight of the block equals its number of entries $N_{kl}$.
-With normal--inverse-gamma priors,
-$\sigma^2_{kl} \sim \mathrm{Inv\text{-}Gamma}(\alpha, \beta_{kl})$ and
-$\mu_{kl} \mid \sigma^2_{kl} \sim N(\xi, \sigma^2_{kl}/\tau)$, the posterior
-is the conjugate posterior of a Gaussian block with $N_{kl}$ entries.
-
-The partition is held at the `BPDQ()` estimate while the block parameters are
-drawn [a cut posterior, @Plummer2015]. The draws are therefore exact and
-independent, so no burn-in or thinning is needed.
-
-## Fitting
-
-```{r}
 bfit <- BBPDQ(sim$data, K = 3, L = 3)
 bfit
 ```
 
-## Posterior summaries
-
-`summary()` gives, for every block mean and variance, the posterior mean and
-standard deviation, the 95% credible interval, the effective sample size and
-the split R-hat across chains, on the scale of the data.
+`summary()` gives the posterior mean, the standard deviation, the 95% credible
+interval, the effective sample size and the split R-hat of every block mean and
+variance.
 
 ```{r}
 post <- summary(bfit)$posterior
-post[, c("parameter", "mean", "q2.5", "q97.5", "ess", "rhat")]
+print(post, digits = 3)
 ```
 
-The draws themselves are in `bfit$draws`, arrays of dimension
-draws $\times$ K $\times$ L. `plot()` shows the credible intervals by
-default, and the posterior draws with `type = "density"` or `type = "trace"`.
+The default plot shows the posterior means and the credible intervals.
 
-```{r, fig.height = 4}
+```{r}
 plot(bfit)
 ```
+
+The posterior draws are in `bfit$draws`, and they can be plotted with
+`type = "density"` or `type = "trace"`.
 
 ```{r, fig.height = 5}
 plot(bfit, type = "trace")
@@ -81,33 +89,28 @@ plot(bfit, type = "trace")
 
 ## Assignment probabilities
 
-For every draw, each row is assigned to the row cluster with the largest
-membership probability given the drawn block parameters, and each column
-likewise. `row_prob` and `col_prob` hold the proportion of draws in which
-each row and column falls in each cluster. Values below one mark rows and
-columns whose assignment depends on the uncertainty in the block parameters.
-In this example the blocks are well separated and every row is assigned to
-the same cluster in all draws:
+For a posterior draw of the block parameters, every row is assigned to the most
+probable row cluster and every column to the most probable column cluster. The
+proportions of the draws are in `row_prob` and `col_prob`. If the largest
+probability of a row is less than one, its assignment depends on the
+uncertainty of the block parameters.
 
 ```{r}
 summary(apply(bfit$row_prob, 1, max))
 ```
 
-With more overlap, `plot(bfit, type = "uncertainty")` shows which rows and
-columns are uncertain.
+## Prior parameters
 
-## Priors
-
-The defaults are weak: $\alpha = 2$, $\beta_{kl}$ equal to the block variance
-of the `BPDQ()` fit (so that the prior mean of each variance is that
-estimate), $\tau = 0.05$ and $\xi$ equal to the overall mean. They can be
-changed through `prior`, on the scale of the data.
+By default $\alpha = 2$, $\beta_{kl}$ is the block variance of the BPDQ solution
+multiplied by $\alpha - 1$, $\tau = 0.05$ and $\xi$ is the overall mean of the
+data. This is a weak prior. The parameters can be changed by the argument
+`prior`, on the scale of the data. A large `tau` moves the block means towards
+the prior mean.
 
 ```{r}
 strong <- BBPDQ(sim$data, K = 3, L = 3, prior = list(mean = 0, tau = 500))
-round(strong$params$mu - bfit$params$mu, 2)
+round(bfit$params$mu, 2)
+round(strong$params$mu, 2)
 ```
-
-A strong prior pulls the block means towards `mean`.
 
 ## References
