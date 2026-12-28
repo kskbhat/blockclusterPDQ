@@ -351,12 +351,12 @@ fit
 #> Block PDQ (BPDQ) clustering, gaussian distance, hard memberships
 #> Data: 60 rows, 40 columns; K = 2, L = 3
 #> Extremal function: 0.888063 after 2 iterations (converged)
-#> Rows in each row cluster:        35 25 
-#> Columns in each column cluster:  15 16 9 
+#> Rows in each row cluster:        25 35 
+#> Columns in each column cluster:  9 16 15 
 #> Block means:
 #>          col 1  col 2    col 3
-#> row 1  2.96433 -2.986  0.09013
-#> row 2 -0.05384  2.913 -2.96121
+#> row 1 -2.96121  2.913 -0.05384
+#> row 2  0.09013 -2.986  2.96433
 cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 #> [1] 1
 
@@ -389,10 +389,10 @@ BPDQ(sim$data, K = 2, L = 3, membership = "fuzzy")
 #> Block PDQ (BPDQ) clustering, gaussian distance, fuzzy memberships
 #> Data: 60 rows, 40 columns; K = 2, L = 3
 #> Extremal function: 0.815753 after 1 iterations (converged)
-#> Rows in each row cluster:        25 35 
-#> Columns in each column cluster:  15 9 16 
+#> Rows in each row cluster:        35 25 
+#> Columns in each column cluster:  9 16 15 
 #> Block means:
-#>          col 1    col 2  col 3
-#> row 1 -0.05737 -2.96003  2.912
-#> row 2  2.95707  0.09482 -2.984
+#>          col 1  col 2    col 3
+#> row 1  0.09482 -2.984  2.95707
+#> row 2 -2.96003  2.912 -0.05737
 ```

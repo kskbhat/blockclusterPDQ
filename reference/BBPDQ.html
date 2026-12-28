@@ -37,12 +37,6 @@ parameters and assignment probabilities for the rows and the columns."><meta pro
     <li><h6 class="dropdown-header" data-toc-skip>Vignettes</h6></li>
     <li><a class="dropdown-item" href="../articles/distances.html">Block distances and options</a></li>
     <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian BPDQ clustering</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Articles</h6></li>
-    <li><a class="dropdown-item" href="../articles/membership-rules.html">Exponential BPDQ clustering</a></li>
-    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Known row and column clusters</a></li>
-    <li><a class="dropdown-item" href="../articles/plotting.html">Plots of BPDQ clustering</a></li>
-    <li><a class="dropdown-item" href="../articles/gdp-case-study.html">GDP growth of fifteen economies</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -276,40 +270,40 @@ and plots, <code><a href="BPDQ.html">BPDQ()</a></code> for BPDQ clustering witho
 <span class="r-out co"><span class="r-pr">#&gt;</span> Bayesian Block PDQ (BPDQ) clustering, gaussian distance, hard memberships</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Data: 60 rows, 40 columns; K = 2, L = 3</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Extremal function: 0.888063 after 2 iterations (converged)</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Rows in each row cluster:        35 25 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Columns in each column cluster:  15 16 9 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Rows in each row cluster:        25 35 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Columns in each column cluster:  9 16 15 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Block means (posterior mean):</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>          col 1  col 2    col 3</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> row 1  2.96416 -2.986  0.08654</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> row 2 -0.05574  2.913 -2.96072</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> row 1 -2.96029  2.912 -0.05735</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> row 2  0.08828 -2.985  2.96378</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 1000 posterior draws in 2 chain(s); summary() gives the credible intervals</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span><span class="op">$</span><span class="va">posterior</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      parameter        mean         sd        q2.5       q97.5       ess</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      mu[1,1]  2.96415558 0.04255833  2.87842107  3.04439098  842.2649</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  sigma2[1,1]  1.07695830 0.06655900  0.96304992  1.22344315  484.9337</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      mu[1,2] -2.98633583 0.04458395 -3.06953714 -2.89971521  941.3354</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  sigma2[1,2]  1.12427046 0.06735779  1.00575276  1.26474773  907.8664</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5      mu[1,3]  0.08654476 0.05673011 -0.02112482  0.20002976  894.5127</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  sigma2[1,3]  1.07410507 0.08644686  0.91336650  1.25021654  986.0921</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7      mu[2,1] -0.05573518 0.05561978 -0.16232426  0.05092683 1000.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  sigma2[2,1]  1.11558323 0.08128082  0.96421112  1.27696618 1000.0000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9      mu[2,2]  2.91316081 0.04901380  2.82106950  3.00911950  983.2264</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 sigma2[2,2]  1.00521014 0.06996098  0.88239859  1.15759075  871.5075</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11     mu[2,3] -2.96071520 0.06687769 -3.08459220 -2.82404674  921.8006</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 sigma2[2,3]  0.99439298 0.09144465  0.84114761  1.18930265 1000.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      mu[1,1] -2.96028644 0.06228749 -3.08418601 -2.83889414  931.9766</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  sigma2[1,1]  0.99076451 0.09365118  0.83585080  1.20471461  504.5421</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3      mu[1,2]  2.91216917 0.04980653  2.81947824  3.01038759  946.7060</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  sigma2[1,2]  1.00395210 0.07106847  0.88132310  1.15362673  922.5759</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5      mu[1,3] -0.05734999 0.05296647 -0.15906238  0.05028351  897.2961</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  sigma2[1,3]  1.11460804 0.08224145  0.96058002  1.28109337  986.5514</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7      mu[2,1]  0.08828046 0.05969780 -0.02463979  0.20760763 1000.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  sigma2[2,1]  1.07491914 0.08559259  0.91710803  1.24579678 1000.0000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9      mu[2,2] -2.98521451 0.04385520 -3.07032512 -2.89707012  988.3183</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 sigma2[2,2]  1.12639080 0.06660790  1.00928724  1.27203499  873.2818</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11     mu[2,3]  2.96378431 0.04573242  2.87909853  3.05557598  916.4470</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 sigma2[2,3]  1.07918644 0.06464757  0.96649381  1.21299467  902.6562</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         rhat</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.9980772</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.0017991</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.9982243</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4  0.9999442</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.9984236</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.9996356</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.9988676</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8  0.9998097</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1.0009000</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1.0001199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11 0.9982691</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 12 0.9984634</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  0.9980763</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  1.0004014</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  0.9982225</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  1.0008253</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  0.9983635</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  0.9997270</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  0.9985304</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8  1.0000657</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 9  1.0000627</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10 1.0003741</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11 0.9982506</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12 0.9983227</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
