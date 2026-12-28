@@ -67,13 +67,12 @@ articles:
     contents:
       - distances
       - bayesian
-  - title: Articles
-    navbar: Articles
-    contents:
-      - articles/membership-rules
-      - articles/semi-supervised
-      - articles/plotting
-      - articles/gdp-case-study
+
+redirects:
+  - ["articles/membership-rules.html", "reference/BPDQ.html"]
+  - ["articles/semi-supervised.html", "reference/BPDQ.html"]
+  - ["articles/plotting.html", "reference/plot.BPDQ.html"]
+  - ["articles/gdp-case-study.html", "index.html"]
 
 navbar:
   structure:

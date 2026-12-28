@@ -72,11 +72,7 @@ The package has three vignettes:
 - [Block distances and options](https://kskbhat.github.io/blockclusterPDQ/articles/distances.html): `vignette("distances", package = "blockclusterPDQ")`
 - [Bayesian BPDQ clustering](https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html): `vignette("bayesian", package = "blockclusterPDQ")`
 
-The [package website](https://kskbhat.github.io/blockclusterPDQ/) has further articles on
-[exponential BPDQ clustering](https://kskbhat.github.io/blockclusterPDQ/articles/membership-rules.html),
-[known row and column clusters](https://kskbhat.github.io/blockclusterPDQ/articles/semi-supervised.html),
-[plots](https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html), and
-[GDP growth of fifteen economies](https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html).
+All the help pages are also on the [package website](https://kskbhat.github.io/blockclusterPDQ/).
 
 ------------------------------------------------------------------------
 

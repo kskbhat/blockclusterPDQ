@@ -11,5 +11,4 @@
 ^\.github$
 ^inst/paper$
 ^tools$
-^vignettes/articles$
 ^codecov\.yml$
