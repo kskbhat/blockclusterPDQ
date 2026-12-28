@@ -135,6 +135,7 @@ test_that("starting partitions have no empty cluster", {
   expect_setequal(.seed_labels(matrix(1, 6, 2), 3), 1:3)
   M <- rbind(matrix(0, 5, 2), matrix(9, 5, 2))
   expect_setequal(.pdq_labels(M, 2), 1:2)
+  expect_setequal(.pdq_labels(matrix(1, 6, 2), 3), 1:3)
   expect_setequal(.pdq_labels(matrix(rnorm(400), 8), 4), 1:4)
 })
 
