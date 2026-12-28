@@ -129,9 +129,12 @@ head(bfit$posterior)
 
 - Use the Gaussian distance (default) in general, and `blockdist = "t"` when the
   data have outliers.
-- When the blocks overlap strongly, the algorithm can converge to a smaller
-  number of clusters. This is called Block Cluster Collapse, and a warning is
-  given. In that case use `membership = "hard"` or `rule = "exp"`.
+- When the block variances are very large, use the exponential rule
+  (`rule = "exp"`).
+- The default is `membership = "hard"`, in which every row and column is assigned
+  to its most probable cluster inside the iterations. With
+  `membership = "fuzzy"` the algorithm can converge to a smaller number of
+  clusters when the blocks overlap. This is called Block Cluster Collapse.
 - Use `blockdist = "binomial"` for ordered categories such as Likert items.
 
 These options are explained in

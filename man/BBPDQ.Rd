@@ -54,9 +54,8 @@ data.}
 
 \item{init}{Method for the starting partitions, applied to the rows and to
 the columns separately: \code{"pdq"} (default, one-way PDQ clustering),
-\code{"kmeanspp"} (k-means++ seeding) or \code{"kmeans"}. The partition obtained is
-improved by the algorithm with hard memberships before the fuzzy
-memberships are used.}
+\code{"kmeanspp"} (k-means++ seeding) or \code{"kmeans"}. With fuzzy memberships the
+partition is first improved by the algorithm with hard memberships.}
 
 \item{nstart}{Number of starts. The start with the largest classification
 log-likelihood (smallest extremal function for \code{rule = "exp"}) is
@@ -100,7 +99,7 @@ block mean and variance.}
 \description{
 Performs Bayesian BPDQ clustering for Gaussian blocks. The rows and the
 columns are clustered by \code{\link[=BPDQ]{BPDQ()}} with the Gaussian distance and hard
-memberships. The block means and variances are then drawn from their Gibbs
+memberships, so that Block Cluster Collapse is avoided. The block means and variances are then drawn from their Gibbs
 posterior distribution, which gives credible intervals for the block
 parameters and assignment probabilities for the rows and the columns.
 }

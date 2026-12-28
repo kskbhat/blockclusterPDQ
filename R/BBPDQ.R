@@ -2,7 +2,7 @@
 #'
 #' Performs Bayesian BPDQ clustering for Gaussian blocks. The rows and the
 #' columns are clustered by [BPDQ()] with the Gaussian distance and hard
-#' memberships. The block means and variances are then drawn from their Gibbs
+#' memberships, so that Block Cluster Collapse is avoided. The block means and variances are then drawn from their Gibbs
 #' posterior distribution, which gives credible intervals for the block
 #' parameters and assignment probabilities for the rows and the columns.
 #'

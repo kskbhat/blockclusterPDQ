@@ -48,11 +48,14 @@ plot(fit, type = "distribution")
 
 ## Convergence plot
 
-This plot shows the extremal function at every iteration. Here a small `tol` is
-used to get more iterations.
+This plot shows the extremal function at every iteration. Here the
+algorithm is started from a random partition to get more iterations.
 
 ```{r, fig.height = 3.5}
-fit2 <- BPDQ(sim$data, K = 2, L = 3, tol = 1e-6)
+fit2 <- BPDQ(sim$data,
+  K = 2, L = 3, rule = "exp", membership = "fuzzy",
+  row_mem = rep_len(1:2, 80), col_mem = rep_len(1:3, 50)
+)
 plot(fit2, type = "convergence")
 ```
 

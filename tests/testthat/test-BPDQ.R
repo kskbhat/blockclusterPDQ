@@ -106,7 +106,7 @@ test_that("Block Cluster Collapse is reported", {
   set.seed(1)
   X <- matrix(rnorm(30 * 20), 30)
   expect_warning(
-    fit <- BPDQ(X, 3, 3, blockdist = "sqeuclidean", tol = 1e-8, nstart = 1),
+    fit <- BPDQ(X, 3, 3, blockdist = "sqeuclidean", membership = "fuzzy", tol = 1e-8, nstart = 1),
     "Block Cluster Collapse"
   )
   expect_true(fit$collapsed)
@@ -117,6 +117,18 @@ test_that("Block Cluster Collapse is reported", {
   expect_message(
     suppressWarnings(BPDQ(Y, 3, 2, nstart = 1, std = FALSE, verbose = TRUE)), "collapsed"
   )
+})
+
+test_that("the corrections avoid Block Cluster Collapse for large variances", {
+  mu <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3), c(-3.5, 3.5, 0))
+  set.seed(9001)
+  sim <- rblocknorm(100, 100, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4), mu, 8)
+  set.seed(1)
+  expect_gt(agree(sim, BPDQ(sim$data, 3, 3, nstart = 5)), 0.85)
+  expect_gt(agree(sim, BPDQ(sim$data, 3, 3, rule = "exp", nstart = 5)), 0.85)
+  expect_gt(agree(sim, BPDQ(sim$data, 3, 3, rule = "exp", membership = "fuzzy", nstart = 5)), 0.85)
+  fuzzy <- suppressWarnings(BPDQ(sim$data, 3, 3, membership = "fuzzy", nstart = 2))
+  expect_lt(agree(sim, fuzzy), 0.5)
 })
 
 test_that("the equal-size solution is kept when the size update empties a cluster", {

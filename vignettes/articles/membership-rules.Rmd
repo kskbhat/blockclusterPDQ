@@ -115,9 +115,8 @@ mean_cari <- function(st, rule) {
 round(t(sapply(settings, function(st) c(pd = mean_cari(st, "pd"), exp = mean_cari(st, "exp")))), 2)
 ```
 
-The exponential rule is suitable when the blocks overlap, and the BPDQ rule when
-the blocks are well separated and memberships inversely proportional to the
-distances are required.
+The exponential rule is suitable when the blocks overlap strongly or have unequal
+variances.
 
 ## The value of gamma
 
@@ -129,7 +128,7 @@ set.seed(2)
 sim <- rblocknorm(100, 30, c(0.5, 0.5), c(0.5, 0.5), matrix(c(0, 1, 1, 0), 2))
 gammas <- c(0.5, 1, 2, 4)
 uncertainty <- sapply(gammas, function(g) {
-  fit <- BPDQ(sim$data, 2, 2, membership = "hard", size_adjust = FALSE, gamma = g)
+  fit <- BPDQ(sim$data, 2, 2, size_adjust = FALSE, gamma = g)
   mean(1 - apply(fit$row_prob, 1, max))
 })
 barplot(uncertainty,

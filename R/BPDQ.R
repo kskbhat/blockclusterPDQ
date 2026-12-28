@@ -65,24 +65,29 @@
 #' \eqn{m - 1} trials.
 #'
 #' @section Block Cluster Collapse:
-#' When the blocks overlap strongly, the algorithm can converge to fewer
-#' clusters than requested, or to clusters with the same block centers. This is
-#' called Block Cluster Collapse. It affects the squared Euclidean and squared
-#' Mahalanobis distances more than the probabilistic distances. A collapsed
-#' start is discarded and drawn again, and a warning is given when every start
-#' collapses. In that case the following can be used:
+#' When the blocks overlap, the algorithm with fuzzy memberships can converge
+#' to fewer clusters than requested, or to clusters with the same block
+#' centers. This is called Block Cluster Collapse. It affects the squared
+#' Euclidean and squared Mahalanobis distances more than the probabilistic
+#' distances. The package has two corrections:
 #' \itemize{
-#'   \item `membership = "hard"`, which assigns every row and column to its
-#'     most probable cluster inside the iterations. The algorithm is run first
+#'   \item `membership = "hard"` (default). Every row and column is assigned to
+#'     its most probable cluster inside the iterations, and the membership
+#'     probabilities are calculated at the solution. The algorithm is run first
 #'     with equal sizes and then with the size update. If the size update
 #'     empties a cluster, the equal-size solution is kept and the result has
-#'     `size_adjust = FALSE`;
-#'   \item `rule = "exp"`, the exponential rule given below;
-#'   \item `size_adjust = FALSE`.
+#'     `size_adjust = FALSE`.
+#'   \item `rule = "exp"`, the exponential rule given below, with hard or fuzzy
+#'     memberships. It is suitable when the block variances are very large.
 #' }
-#' With fuzzy memberships and strong overlap, a small `tol` allows more
-#' iterations towards the collapsed solution. For this reason the default of
-#' `tol` is not very small.
+#' `membership = "fuzzy"` with `rule = "pd"` is the algorithm as given in Bhat
+#' Kapu and Kiruthika (2025). It starts from the partition obtained with hard
+#' memberships, and it should be used when the blocks are well separated. A
+#' small `tol` then allows more iterations towards the collapsed solution, and
+#' for this reason its default is not very small.
+#'
+#' A start that collapses is discarded and drawn again. A warning is given
+#' when every start collapses.
 #'
 #' @section Membership rules:
 #' \describe{
@@ -117,18 +122,18 @@
 #'   `"sqeuclidean"`, `"sqmahalanobis"` or `"binomial"`. See *Block distances*.
 #' @param size_adjust Logical. If `TRUE` (default) the cluster sizes are
 #'   estimated (BPDQ). If `FALSE` they are kept equal (BPD).
-#' @param membership `"fuzzy"` (default) uses the membership probabilities in
-#'   the iterations. `"hard"` assigns every row and column to its most probable
-#'   cluster. See *Block Cluster Collapse*.
+#' @param membership `"hard"` (default) assigns every row and column to its most
+#'   probable cluster inside the iterations, which avoids Block Cluster
+#'   Collapse. `"fuzzy"` uses the membership probabilities. See *Block Cluster
+#'   Collapse*.
 #' @param rule Membership rule, `"pd"` (default) or `"exp"`. See *Membership
 #'   rules*.
 #' @param gamma A positive number, the exponent (`"pd"`) or the rate (`"exp"`)
 #'   of the membership rule. Default is 1.
 #' @param init Method for the starting partitions, applied to the rows and to
 #'   the columns separately: `"pdq"` (default, one-way PDQ clustering),
-#'   `"kmeanspp"` (k-means++ seeding) or `"kmeans"`. The partition obtained is
-#'   improved by the algorithm with hard memberships before the fuzzy
-#'   memberships are used.
+#'   `"kmeanspp"` (k-means++ seeding) or `"kmeans"`. With fuzzy memberships the
+#'   partition is first improved by the algorithm with hard memberships.
 #' @param nstart Number of starts. The start with the largest classification
 #'   log-likelihood (smallest extremal function for `rule = "exp"`) is
 #'   returned.
@@ -202,10 +207,13 @@
 #'
 #' # Exponential BPDQ clustering
 #' BPDQ(sim$data, K = 2, L = 3, rule = "exp")
+#'
+#' # Fuzzy memberships
+#' BPDQ(sim$data, K = 2, L = 3, membership = "fuzzy")
 BPDQ <- function(X, K, L,
                  blockdist = c("gaussian", "t", "sqeuclidean", "sqmahalanobis",
                                "binomial"),
-                 size_adjust = TRUE, membership = c("fuzzy", "hard"),
+                 size_adjust = TRUE, membership = c("hard", "fuzzy"),
                  rule = c("pd", "exp"), gamma = 1,
                  init = c("pdq", "kmeanspp", "kmeans"),
                  nstart = 10, maxit = 200, tol = NULL, std = TRUE,
@@ -233,8 +241,11 @@ BPDQ <- function(X, K, L,
   rule <- set$rule
   if (fit$collapsed) {
     warning("Block Cluster Collapse: fewer distinct clusters than requested. ",
-            "Try membership = \"hard\", rule = \"exp\", size_adjust = FALSE, ",
-            "or smaller K and L.", call. = FALSE)
+            if (set$membership == "fuzzy" && rule == "pd") {
+              "Use membership = \"hard\" or rule = \"exp\"."
+            } else {
+              "Try more starts or smaller K and L."
+            }, call. = FALSE)
   }
   dr <- .row_dist(fit$D, .dist_weight(fit$R, fit$qc, rule), set$K)
   dc <- .col_dist(fit$D, .dist_weight(fit$P, fit$qr, rule), set$L)

@@ -22,7 +22,7 @@ Clusters the **rows and the columns** of a data matrix simultaneously into homog
 
 -   **Block clustering with distances**: `BPDQ()` implements BPD and BPDQ clustering with Gaussian, *t*, squared Euclidean, squared Mahalanobis and binomial distances.
 -   **Uncertainty**: `BBPDQ()` performs Bayesian BPDQ clustering and gives credible intervals of the block means and variances, and assignment probabilities of the rows and the columns.
--   **Overlapping blocks**: Hard memberships (`membership = "hard"`) and the exponential rule (`rule = "exp"`) avoid Block Cluster Collapse when the blocks overlap strongly.
+-   **Overlapping blocks**: Block Cluster Collapse is corrected by hard memberships (`membership = "hard"`, default) and by the exponential rule (`rule = "exp"`), so the clusters are recovered even when the block variances are large.
 -   **Known clusters**: Known clusters of some rows or columns can be used in the clustering (`row_labels`, `col_labels`).
 -   **Evaluation**: Provides the co-clustering adjusted Rand index (`cari()`) and the extended silhouette index (`summary()`).
 -   **Visualization**: Blockcluster plot, distribution plot, convergence plot and plots of the posterior draws.

@@ -10,7 +10,7 @@ BPDQ(
   L,
   blockdist = c("gaussian", "t", "sqeuclidean", "sqmahalanobis", "binomial"),
   size_adjust = TRUE,
-  membership = c("fuzzy", "hard"),
+  membership = c("hard", "fuzzy"),
   rule = c("pd", "exp"),
   gamma = 1,
   init = c("pdq", "kmeanspp", "kmeans"),
@@ -39,9 +39,10 @@ common levels.}
 \item{size_adjust}{Logical. If \code{TRUE} (default) the cluster sizes are
 estimated (BPDQ). If \code{FALSE} they are kept equal (BPD).}
 
-\item{membership}{\code{"fuzzy"} (default) uses the membership probabilities in
-the iterations. \code{"hard"} assigns every row and column to its most probable
-cluster. See \emph{Block Cluster Collapse}.}
+\item{membership}{\code{"hard"} (default) assigns every row and column to its most
+probable cluster inside the iterations, which avoids Block Cluster
+Collapse. \code{"fuzzy"} uses the membership probabilities. See \emph{Block Cluster
+Collapse}.}
 
 \item{rule}{Membership rule, \code{"pd"} (default) or \code{"exp"}. See \emph{Membership
 rules}.}
@@ -51,9 +52,8 @@ of the membership rule. Default is 1.}
 
 \item{init}{Method for the starting partitions, applied to the rows and to
 the columns separately: \code{"pdq"} (default, one-way PDQ clustering),
-\code{"kmeanspp"} (k-means++ seeding) or \code{"kmeans"}. The partition obtained is
-improved by the algorithm with hard memberships before the fuzzy
-memberships are used.}
+\code{"kmeanspp"} (k-means++ seeding) or \code{"kmeans"}. With fuzzy memberships the
+partition is first improved by the algorithm with hard memberships.}
 
 \item{nstart}{Number of starts. The start with the largest classification
 log-likelihood (smallest extremal function for \code{rule = "exp"}) is
@@ -183,24 +183,29 @@ categories \eqn{1, \ldots, m}, with \eqn{x_{ij} - 1} binomial with
 
 \section{Block Cluster Collapse}{
 
-When the blocks overlap strongly, the algorithm can converge to fewer
-clusters than requested, or to clusters with the same block centers. This is
-called Block Cluster Collapse. It affects the squared Euclidean and squared
-Mahalanobis distances more than the probabilistic distances. A collapsed
-start is discarded and drawn again, and a warning is given when every start
-collapses. In that case the following can be used:
+When the blocks overlap, the algorithm with fuzzy memberships can converge
+to fewer clusters than requested, or to clusters with the same block
+centers. This is called Block Cluster Collapse. It affects the squared
+Euclidean and squared Mahalanobis distances more than the probabilistic
+distances. The package has two corrections:
 \itemize{
-\item \code{membership = "hard"}, which assigns every row and column to its
-most probable cluster inside the iterations. The algorithm is run first
+\item \code{membership = "hard"} (default). Every row and column is assigned to
+its most probable cluster inside the iterations, and the membership
+probabilities are calculated at the solution. The algorithm is run first
 with equal sizes and then with the size update. If the size update
 empties a cluster, the equal-size solution is kept and the result has
-\code{size_adjust = FALSE};
-\item \code{rule = "exp"}, the exponential rule given below;
-\item \code{size_adjust = FALSE}.
+\code{size_adjust = FALSE}.
+\item \code{rule = "exp"}, the exponential rule given below, with hard or fuzzy
+memberships. It is suitable when the block variances are very large.
 }
-With fuzzy memberships and strong overlap, a small \code{tol} allows more
-iterations towards the collapsed solution. For this reason the default of
-\code{tol} is not very small.
+\code{membership = "fuzzy"} with \code{rule = "pd"} is the algorithm as given in Bhat
+Kapu and Kiruthika (2025). It starts from the partition obtained with hard
+memberships, and it should be used when the blocks are well separated. A
+small \code{tol} then allows more iterations towards the collapsed solution, and
+for this reason its default is not very small.
+
+A start that collapses is discarded and drawn again. A warning is given
+when every start collapses.
 }
 
 \section{Membership rules}{
@@ -248,6 +253,9 @@ BPDQ(sim$data, K = 2, L = 3, blockdist = "sqeuclidean", size_adjust = FALSE)
 
 # Exponential BPDQ clustering
 BPDQ(sim$data, K = 2, L = 3, rule = "exp")
+
+# Fuzzy memberships
+BPDQ(sim$data, K = 2, L = 3, membership = "fuzzy")
 }
 \references{
 Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance

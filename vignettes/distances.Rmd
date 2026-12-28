@@ -22,7 +22,8 @@ library(blockclusterPDQ)
 ```
 
 This vignette explains the block distances of `BPDQ()` and the other options:
-cluster sizes, hard memberships and the exponential membership rule. The
+Block Cluster Collapse and its correction, cluster sizes, the exponential
+membership rule, ordered categories and known clusters. The
 methods are given in @Kapu2025.
 
 ## Block distances
@@ -41,12 +42,17 @@ density has distance zero, and the other blocks have positive distances. The
 variance is a part of the density. So a block with a large variance has a small
 density and a large distance, and it does not absorb the other blocks.
 
-The squared distances do not have this property. In the next example the four
-distances are compared for increasing block standard deviations.
+## Block Cluster Collapse
+
+In the BPDQ algorithm with fuzzy memberships, all the blocks can move towards the
+same center when the blocks overlap. The algorithm then converges to fewer
+clusters than requested, which is called Block Cluster Collapse. In the next
+example the fuzzy algorithm is used with different block standard deviations.
 
 ```{r}
 mu <- rbind(c(-0.5, -2.5, 3), c(2.5, 0.5, -3), c(-3.5, 3.5, 0))
-compare <- function(sd, distances, ...) {
+distances <- c("gaussian", "t", "sqeuclidean", "sqmahalanobis")
+compare <- function(sd, ...) {
   set.seed(21)
   sim <- rblocknorm(100, 100, c(0.4, 0.4, 0.2), c(0.3, 0.3, 0.4), mu, sd)
   sapply(distances, function(b) {
@@ -54,13 +60,28 @@ compare <- function(sd, distances, ...) {
     round(cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem), 2)
   })
 }
-distances <- c("gaussian", "t", "sqeuclidean", "sqmahalanobis")
-rbind("sd = 1" = compare(1, distances), "sd = 3" = compare(3, distances))
+rbind(
+  "sd = 1" = compare(1, membership = "fuzzy"),
+  "sd = 3" = compare(3, membership = "fuzzy"),
+  "sd = 6" = compare(6, membership = "fuzzy")
+)
 ```
 
-When the standard deviation is 1 all the distances find the true blocks. When it
-is 3, the squared distances suffer from Block Cluster Collapse, while the
-Gaussian and $t$ distances still find the true blocks.
+The squared distances collapse first. The probabilistic distances collapse
+later, because the variance is a part of the distance.
+
+The collapse is corrected with hard memberships, which are the default. Every
+row and column is assigned to its most probable cluster inside the iterations,
+and the membership probabilities are calculated at the solution.
+
+```{r}
+rbind(
+  "sd = 1" = compare(1),
+  "sd = 3" = compare(3),
+  "sd = 6" = compare(6),
+  "sd = 8" = compare(8)
+)
+```
 
 ## Data with outliers
 
@@ -72,29 +93,16 @@ set.seed(5)
 z <- sample(1:2, 100, TRUE)
 w <- sample(1:3, 60, TRUE)
 X <- rbind(c(0, 3, -3), c(3, 0, -3))[z, w] + matrix(rt(100 * 60, df = 2), 100)
-fit <- BPDQ(X, K = 2, L = 3, blockdist = "t", membership = "hard", nstart = 3)
+fit <- BPDQ(X, K = 2, L = 3, blockdist = "t", nstart = 3)
 cari(z, w, fit$row_mem, fit$col_mem)
 round(fit$params$df, 1)
-```
-
-## Hard memberships
-
-With `membership = "hard"` every row and column is assigned to its most probable
-cluster inside the iterations. The membership probabilities are calculated at
-the solution. This version is stable when the blocks overlap strongly.
-
-```{r}
-rbind(
-  "sd = 3" = compare(3, distances, membership = "hard"),
-  "sd = 6" = compare(6, distances, membership = "hard")
-)
 ```
 
 ## Cluster sizes
 
 With `size_adjust = TRUE` (BPDQ) the cluster sizes are estimated, and with
 `size_adjust = FALSE` (BPD) they are kept equal. BPD clustering can be used when
-the clusters have approximately equal sizes. With hard memberships the size
+the clusters have approximately equal sizes. When the overlap is strong, the size
 update can make a cluster empty. In that case the BPD solution is returned and
 the result has `size_adjust = FALSE`.
 
@@ -113,8 +121,9 @@ cluster. This rule keeps the clusters separate even with fuzzy memberships.
 
 ```{r}
 rbind(
-  "sd = 3" = compare(3, distances[1:2], rule = "exp"),
-  "sd = 6" = compare(6, distances[1:2], rule = "exp")
+  "sd = 3" = compare(3, rule = "exp", membership = "fuzzy"),
+  "sd = 6" = compare(6, rule = "exp", membership = "fuzzy"),
+  "sd = 8" = compare(8, rule = "exp", membership = "fuzzy")
 )
 ```
 
