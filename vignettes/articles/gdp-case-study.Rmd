@@ -32,9 +32,12 @@ dim(X)
 
 ## BPDQ clustering
 
+The data matrix is small, and the solution from ten starts can depend on the
+seed. Therefore 100 starts are used.
+
 ```{r}
 set.seed(1)
-fit <- BPDQ(X, K = 2, L = 3)
+fit <- BPDQ(X, K = 2, L = 3, nstart = 100)
 fit
 split(rownames(X), fit$row_mem)
 split(colnames(X), fit$col_mem)
@@ -58,7 +61,7 @@ every block.
 
 ```{r}
 set.seed(1)
-bfit <- BBPDQ(X, K = 2, L = 3, ndraws = 5000)
+bfit <- BBPDQ(X, K = 2, L = 3, ndraws = 5000, nstart = 100)
 split(rownames(X), bfit$row_mem)
 split(colnames(X), bfit$col_mem)
 print(bfit$posterior, digits = 3)
