@@ -114,6 +114,9 @@ test_that("Block Cluster Collapse is reported", {
   expect_output(print(fit), "Block Cluster Collapse")
   Y <- rbind(matrix(0, 10, 6), matrix(5, 10, 6)) + matrix(rep(c(0, 0, 0, 1, 1, 1), each = 20), 20)
   expect_warning(BPDQ(Y, 3, 2, nstart = 1, std = FALSE), "Collapse")
+  expect_message(
+    suppressWarnings(BPDQ(Y, 3, 2, nstart = 1, std = FALSE, verbose = TRUE)), "collapsed"
+  )
 })
 
 test_that("the equal-size solution is kept when the size update empties a cluster", {
