@@ -1,8 +1,9 @@
-# Block probabilistic distance clustering
+# Block PDQ clustering
 
-Clusters the rows and the columns of a data matrix at the same time by
-block probabilistic distance (BPD) clustering or its cluster-size
-adjusted version (BPDQ).
+Performs Block Probabilistic Distance (BPD) clustering and Block
+Probabilistic Distance clustering adjusted for block cluster size (BPDQ)
+of Bhat Kapu and Kiruthika (2025). The rows and the columns of a data
+matrix are clustered simultaneously.
 
 ## Usage
 
@@ -11,14 +12,15 @@ BPDQ(
   X,
   K,
   L,
-  blockdist = c("sqeuclidean", "euclidean", "mahalanobis", "gaussian", "t", "binomial"),
+  blockdist = c("gaussian", "t", "sqeuclidean", "sqmahalanobis", "binomial"),
   size_adjust = TRUE,
-  init = c("kmeanspp", "kmeans"),
+  membership = c("hard", "fuzzy"),
   rule = c("pd", "exp"),
   gamma = 1,
+  init = c("pdq", "kmeanspp", "kmeans"),
   nstart = 10,
   maxit = 200,
-  tol = 1e-06,
+  tol = NULL,
   std = TRUE,
   row_mem = NULL,
   col_mem = NULL,
@@ -33,126 +35,96 @@ BPDQ(
 
 - X:
 
-  Numeric data matrix, or an object coercible with
-  [`as.matrix()`](https://rdrr.io/r/base/matrix.html).
+  A numeric data matrix, or an object that can be converted to one. For
+  `"binomial"`, the category codes \\1, \ldots, m\\ or factors with
+  common levels.
 
-- K:
+- K, L:
 
-  Number of row clusters (at least 2).
-
-- L:
-
-  Number of column clusters (at least 2).
+  Numbers of row clusters and column clusters (at least 2).
 
 - blockdist:
 
-  Block distance between an entry \\x\\ and a block with center \\\mu\\
-  (and scale \\\sigma\\, degrees of freedom \\\nu\\):
-
-  `"sqeuclidean"`
-
-  :   \\(x-\mu)^2\\ (default).
-
-  `"euclidean"`
-
-  :   \\\|x-\mu\|\\; the center is the block median.
-
-  `"mahalanobis"`
-
-  :   \\\|x-\mu\|/\sigma\\.
-
-  `"gaussian"`
-
-  :   \\(x-\mu)^2/(2\sigma^2)\\, the Gaussian probabilistic distance of
-      Tortora et al. (2020).
-
-  `"t"`
-
-  :   \\\frac{\nu+1}{2}\log\\1+(x-\mu)^2/(\nu\sigma^2)\\\\, the
-      Student-t probabilistic distance, with block-specific \\\nu\\; for
-      heavy-tailed data.
-
-  `"binomial"`
-
-  :   the binomial probabilistic distance \\-\log P(x-1)\\, with \\x - 1
-      \sim \mathrm{Binomial}(m-1, \pi)\\ in the block. For ordered
-      categories with one peak per block.
-
-  For `"binomial"`, `X` holds category codes \\1, \ldots, m\\, or
-  factors (all columns share the same levels; ordered factors keep their
-  order). The number of categories \\m\\ is the largest code. This
-  distance is bounded, and the size update of BPDQ can then let one
-  cluster absorb the others; when the size update empties a cluster, the
-  equal-size (BPD) solution of that start is kept, and the result
-  reports `size_adjust = FALSE`.
+  Block distance: `"gaussian"` (default), `"t"`, `"sqeuclidean"`,
+  `"sqmahalanobis"` or `"binomial"`. See *Block distances*.
 
 - size_adjust:
 
-  Logical. `TRUE` (default) estimates the row and column cluster sizes
-  (BPDQ); `FALSE` keeps them equal (BPD).
+  Logical. If `TRUE` (default) the cluster sizes are estimated (BPDQ).
+  If `FALSE` they are kept equal (BPD).
 
-- init:
+- membership:
 
-  Starting partitions: `"kmeanspp"` (default; k-means++ seeding of the
-  rows and of the columns) or `"kmeans"` (k-means on the rows and on the
-  columns). Ignored when `row_mem` and `col_mem` are given.
+  `"hard"` (default) assigns every row and column to its most probable
+  cluster inside the iterations, which avoids Block Cluster Collapse.
+  `"fuzzy"` uses the membership probabilities. See *Block Cluster
+  Collapse*.
 
 - rule:
 
-  Membership rule: `"pd"` (default; probability inversely proportional
-  to a power of the distance) or `"exp"` (probability decaying
-  exponentially with the distance). See *Membership rules*.
+  Membership rule, `"pd"` (default) or `"exp"`. See *Membership rules*.
 
 - gamma:
 
-  Positive exponent (`"pd"`) or rate (`"exp"`) of the membership rule.
-  Default 1. Under `"pd"` with equal sizes it changes the probabilities
-  but not the partition.
+  A positive number, the exponent (`"pd"`) or the rate (`"exp"`) of the
+  membership rule. Default is 1.
+
+- init:
+
+  Method for the starting partitions, applied to the rows and to the
+  columns separately: `"pdq"` (default, one-way PDQ clustering),
+  `"kmeanspp"` (k-means++ seeding) or `"kmeans"`. With fuzzy memberships
+  the partition is first improved by the algorithm with hard
+  memberships.
 
 - nstart:
 
-  Number of starts.
+  Number of starts. The start with the largest classification
+  log-likelihood (smallest extremal function for `rule = "exp"`) is
+  returned.
 
 - maxit:
 
-  Maximum number of iterations of each start.
+  Maximum number of iterations.
 
 - tol:
 
-  Relative tolerance on the change of the block centers.
+  The iterations stop when the extremal function changes by less than
+  `tol`. With hard memberships the partition should also remain the
+  same. By default 0.5 for `rule = "pd"` with fuzzy memberships, and
+  0.001 otherwise.
 
 - std:
 
-  Logical. If `TRUE` (default), continuous data are centered and scaled
-  by the overall mean and standard deviation of the matrix before
-  fitting; the block parameters are reported on the original scale. One
-  global transformation keeps the block structure intact. Not used with
+  Logical. If `TRUE` (default) the data are centered and scaled by the
+  overall mean and standard deviation of the matrix. The block
+  parameters are returned on the original scale. Not used for
   `"binomial"`.
 
 - row_mem, col_mem:
 
-  Optional starting row and column partitions, as label vectors or as
-  membership matrices (one row per object). Both must be given together;
-  a single start is then run from them.
+  Optional starting partitions of the rows and the columns, as label
+  vectors or membership matrices. Both should be given together, and the
+  algorithm is then run once from them.
 
 - row_labels, col_labels:
 
-  Optional known row and column clusters for semi-supervised clustering:
-  whole numbers from 1 to `K` (or `L`), or a factor, with `NA` for
-  unknown. See *Semi-supervised clustering*.
+  Optional known clusters of the rows and the columns: whole numbers or
+  a factor, with `NA` for unknown. See *Known clusters*.
 
 - trust:
 
-  Reliability of the known labels, between 0 and 1. `1` (default) fixes
-  them; smaller values let the data overrule them.
+  A number between 0 and 1, the reliability of the known clusters.
+  Default is 1.
 
 - verbose:
 
-  Logical; report the progress of each start.
+  Logical. If `TRUE` the progress of each start is reported.
 
 ## Value
 
-An object of class `"BPDQ"`, a list with
+An object of class `"BPDQ"`, which is a list with the following
+components:
 
 - data:
 
@@ -162,45 +134,58 @@ An object of class `"BPDQ"`, a list with
 
   Numbers of row and column clusters.
 
-- blockdist, size_adjust, rule, gamma:
+- blockdist, size_adjust, membership, rule, gamma:
 
   The settings used.
 
-- row_labels, col_labels, trust:
-
-  The known labels and their trust (`NULL` when none were given).
-
 - row_mem, col_mem:
 
-  Row and column cluster labels.
+  Row and column clusters.
 
 - row_prob, col_prob:
 
-  Row (n x K) and column (d x L) membership probabilities.
+  Membership probabilities of the rows (\\n \times K\\) and of the
+  columns (\\d \times L\\).
+
+- row_dist, col_dist:
+
+  Marginal distances of the rows (\\n \times K\\) and of the columns
+  (\\d \times L\\).
 
 - row_size, col_size:
 
-  Row and column cluster sizes.
+  Row and column cluster sizes. They are proportions for `rule = "exp"`.
 
 - params:
 
-  Block parameters on the data scale: `mu`, and `sigma2` and `df` where
-  the distance has them (K x L matrices). For `"binomial"`, `mu` is the
-  block mean code, `prob` the binomial probabilities and `levels` the
-  category labels.
+  Block parameters as \\K \times L\\ matrices: `mu`, and where
+  applicable `sigma2`, `df` and `prob`. For `"binomial"`, `levels` has
+  the categories.
 
 - objective, objective_trace:
 
-  Extremal function at the solution and at every iteration of the
-  selected start.
+  Extremal function at the solution and at every iteration.
+
+- jdf:
+
+  Total JDF, \\\sum\_{i,j} D(x\_{ij})\\, where \\D(x\_{ij})\\ is
+  averaged over the blocks. `NA` for `rule = "exp"`.
 
 - iterations, converged:
 
-  Iterations of the selected start and whether it converged.
+  Number of iterations and whether the algorithm converged.
+
+- collapsed:
+
+  `TRUE` in the case of Block Cluster Collapse.
 
 - scores:
 
-  Selection score of every start.
+  Score of every start that did not collapse.
+
+- row_labels, col_labels, trust:
+
+  The known clusters and their reliability.
 
 - scaling:
 
@@ -210,114 +195,147 @@ An object of class `"BPDQ"`, a list with
 
   The call.
 
-## Details
+## BPDQ clustering
 
-In probabilistic distance clustering the probability that an object
-belongs to a cluster is inversely proportional to its distance from the
-cluster (Ben-Israel and Iyigun, 2008), scaled by the cluster size in the
-PDQ version (Iyigun and Ben-Israel, 2008). The block version measures
-the distance of a row to a row cluster through all the blocks of that
-row cluster, and likewise for columns. The algorithm alternates three
-steps until the partition no longer changes:
+Let \\X = \[x\_{ij}\]\\ be an \\n \times d\\ data matrix whose rows are
+grouped into \\K\\ row clusters and whose columns are grouped into \\L\\
+column clusters. The PDQ block clustering principle states that, for a
+given entry \\x\_{ij}\\, \$\$\frac{p\_{kl}(x\_{ij})\\
+d\_{kl}(x\_{ij})}{q\_{kl}} = D(x\_{ij})\$\$ is the same constant for
+every block cluster \\(k, l)\\. Here \\p\_{kl}(x\_{ij})\\ is the
+membership probability, \\d\_{kl}(x\_{ij})\\ is the block distance,
+\\q\_{kl} = q\_{k\cdot} q\_{\cdot l}\\ is the block cluster size and
+\\D(x\_{ij})\\ is the joint distance function (JDF). The row and column
+clusters are independent, so that \\p\_{kl}(x\_{ij}) \approx
+p\_{k\cdot}(x\_{i\cdot})\\ p\_{\cdot l}(x\_{\cdot j})\\, and the
+extremal function \$\$F = \sum\_{i,j,k,l}
+\frac{p\_{k\cdot}(x\_{i\cdot})^2\\ p\_{\cdot l}(x\_{\cdot j})^2\\
+d\_{kl}(x\_{ij})}{q\_{k\cdot}\\ q\_{\cdot l}}\$\$ is minimized by
+alternating between the rows and the columns.
 
-1.  row step: marginal row distances, row cluster sizes and row
-    assignments;
+Given the column memberships, the marginal row distances, the row
+cluster sizes and the row membership probabilities are
+\$\$d\_{k\cdot}(x\_{i\cdot}) = \sum\_{j,l} \frac{p\_{\cdot l}(x\_{\cdot
+j})^2}{q\_{\cdot l}}\\ d\_{kl}(x\_{ij}),\$\$ \$\$q\_{k\cdot} = n\\
+\frac{\\\sum_i p\_{k\cdot}(x\_{i\cdot})^2\\
+d\_{k\cdot}(x\_{i\cdot})\\^{1/2}}{\sum_a \\\sum_i
+p\_{a\cdot}(x\_{i\cdot})^2\\ d\_{a\cdot}(x\_{i\cdot})\\^{1/2}}, \qquad
+p\_{k\cdot}(x\_{i\cdot}) = \frac{q\_{k\cdot} /
+d\_{k\cdot}(x\_{i\cdot})}{\sum_a q\_{a\cdot} /
+d\_{a\cdot}(x\_{i\cdot})}.\$\$ The columns are updated in the same way,
+and then the block parameters. The steps are repeated until the extremal
+function changes by less than `tol`. With `size_adjust = FALSE` all the
+cluster sizes are equal to one, which gives BPD clustering.
 
-2.  column step: the same for the columns;
+## Block distances
 
-3.  block step: the block parameters that minimize the within-block
-    distances.
+- `"gaussian"`, `"t"`, `"binomial"`:
 
-Rows and columns are assigned to their most probable cluster inside the
-iterations. The membership probabilities of every row and column are
-returned at the solution. Several starts are run and the best one is
-kept: by the smallest extremal function for the `"sqeuclidean"` and
-`"euclidean"` distances and for `rule = "exp"`, by the binomial
-classification log-likelihood for `"binomial"`, and by the
-classification log-likelihood of a Gaussian block model otherwise.
+  The probabilistic distance \$\$d\_{kl}(x\_{ij}) = \ln
+  \frac{M(x\_{ij})}{f(x\_{ij}; \theta\_{kl})},\$\$ where \\f(\cdot;
+  \theta\_{kl})\\ is the density of block \\(k, l)\\ and \\M(x\_{ij})\\
+  is the maximum of \\f(x\_{ij}; \theta\_{kl})\\ over all the blocks.
+  The density is Gaussian with mean \\\mu\_{kl}\\ and variance
+  \\\sigma^2\_{kl}\\, location-scale \\t\\ with \\v\_{kl}\\ degrees of
+  freedom, or binomial. A block with a large variance has a small
+  density everywhere and therefore a large distance.
+
+- `"sqeuclidean"`:
+
+  The squared Euclidean distance \\(x\_{ij} - \mu\_{kl})^2\\.
+
+- `"sqmahalanobis"`:
+
+  The squared Mahalanobis distance \\(x\_{ij} - \mu\_{kl})^2 /
+  \sigma^2\_{kl}\\. It is, up to a factor of two, the Gaussian
+  probabilistic distance with \\M\\ taken as the maximum of the density
+  of block \\(k, l)\\ alone.
+
+The parameters \\\mu\_{kl}\\ and \\\sigma^2\_{kl}\\ are the mean and the
+variance of the data with weights \\p\_{k\cdot}(x\_{i\cdot})^2\\
+p\_{\cdot l}(x\_{\cdot j})^2\\. For the \\t\\ distance these weights are
+multiplied by \\(v\_{kl} + 1)/(v\_{kl} + \delta\_{kl})\\, with
+\\\delta\_{kl} = (x\_{ij} - \mu\_{kl})^2 / \sigma^2\_{kl}\\, and
+\\v\_{kl}\\ solves a digamma equation.
+
+The Gaussian distance is recommended for general use and the \\t\\
+distance for data with outliers. The binomial distance is meant for
+ordered categories \\1, \ldots, m\\, with \\x\_{ij} - 1\\ binomial with
+\\m - 1\\ trials.
+
+## Block Cluster Collapse
+
+When the blocks overlap, the algorithm with fuzzy memberships can
+converge to fewer clusters than requested, or to clusters with the same
+block centers. This is called Block Cluster Collapse. It affects the
+squared Euclidean and squared Mahalanobis distances more than the
+probabilistic distances. The package has two corrections:
+
+- `membership = "hard"` (default). Every row and column is assigned to
+  its most probable cluster inside the iterations, and the membership
+  probabilities are calculated at the solution. The algorithm is run
+  first with equal sizes and then with the size update. If the size
+  update empties a cluster, the equal-size solution is kept and the
+  result has `size_adjust = FALSE`.
+
+- `rule = "exp"`, the exponential rule given below, with hard or fuzzy
+  memberships. It is suitable when the block variances are very large.
+
+`membership = "fuzzy"` with `rule = "pd"` is the algorithm as given in
+Bhat Kapu and Kiruthika (2025). It starts from the partition obtained
+with hard memberships, and it should be used when the blocks are well
+separated. A small `tol` then allows more iterations towards the
+collapsed solution, and for this reason its default is not very small.
+
+A start that collapses is discarded and drawn again. A warning is given
+when every start collapses.
 
 ## Membership rules
 
-Two rules link the membership probability \\p\_{ik}\\ of row \\i\\ in
-row cluster \\k\\ to its marginal distance \\d\_{ik}\\ and the cluster
-size \\q_k\\ (and likewise for columns):
-
 - `rule = "pd"`:
 
-  \\p\_{ik} \propto q_k / d\_{ik}^{\gamma}\\, the power principle \\p\\
-  d^{\gamma}/q = \\ constant of Iyigun (2008, Sec. 3.2.8); \\\gamma =
-  1\\ is PD clustering. The sizes are \\q_k \propto (\sum\_{i \in k}
-  d\_{ik}^{\gamma})^{1/2}\\.
+  \\p\_{k\cdot} \propto q\_{k\cdot} / d\_{k\cdot}^{\gamma}\\. With
+  \\\gamma = 1\\ this is the BPDQ principle given above. In the size
+  update \\d\_{k\cdot}\\ is replaced by \\d\_{k\cdot}^{\gamma}\\.
 
 - `rule = "exp"`:
 
-  \\p\_{ik} \propto q_k \exp(-\gamma d\_{ik})\\, the exponential
-  principle of Iyigun (2008, Sec. 3.3) with cluster sizes. It follows
-  from minimizing \\\sum\_{ik} p\_{ik} d\_{ik} + \sum\_{ik} p\_{ik}
-  \log(p\_{ik}/q_k)\\ subject to \\\sum_k q_k = 1\\, which gives \\q_k =
-  \sum_i p\_{ik}/n\\, the proportion of rows in cluster \\k\\. The
-  distances of `"gaussian"`, `"t"` and `"mahalanobis"` then include the
-  normalizing term of their density (Gaussian, Student-t and Laplace),
-  so that \\d\\ is a negative log-density.
+  Exponential BPDQ clustering, \\p\_{k\cdot} \propto q\_{k\cdot}
+  \exp(-\gamma\\ d\_{k\cdot})\\, where the cluster size \\q\_{k\cdot}\\
+  is the mean membership probability of the cluster and the marginal
+  distance is \\\sum\_{j,l} p\_{\cdot l}(x\_{\cdot j})\\
+  d\_{kl}(x\_{ij})\\. The function minimized is \\\gamma \sum
+  p\_{k\cdot} p\_{\cdot l} d\_{kl} + \sum p\_{k\cdot} \ln(p\_{k\cdot} /
+  q\_{k\cdot}) + \sum p\_{\cdot l} \ln(p\_{\cdot l} / q\_{\cdot l})\\.
+  The block parameters have the weights \\p\_{k\cdot} p\_{\cdot l}\\,
+  and \\M(x\_{ij})\\ cancels from the memberships.
 
-With hard memberships and the `"pd"` size update, the extremal function
-at the optimal sizes is \\(\sum_k S_k^{1/2})^2/n\\, where \\S_k\\ is the
-distance sum of cluster \\k\\; merging two clusters lowers it whenever
-it less than doubles their distance sum, so overlapping clusters tend to
-merge. A larger \\\gamma\\ sharpens the distance ratios and resists
-this. The `"exp"` rule has no such tendency, and is the safer choice for
-overlapping blocks, blocks with different spreads, and categorical data.
+## Known clusters
 
-## Semi-supervised clustering
-
-When some row or column clusters are known, give them in `row_labels`
-and `col_labels` (cluster numbers, `NA` for unknown). The labels are
-used throughout the fit:
-
-- starts: the first start groups the labeled side by its labels and the
-  other side by its profile over those groups, the second joins
-  unlabeled objects to the nearest labeled group, and random starts are
-  renumbered to agree with the labels before they are fixed;
-
-- iterations: a labeled object with label indicator \\r\\ has membership
-  \\\theta r + (1-\theta) p\\, where \\p\\ is its unsupervised
-  membership and \\\theta\\ = `trust`; this minimizes \\(1-\theta)\sum_k
-  d_k p_k^2 + \theta \sum_k d_k (p_k-r_k)^2\\ (Iyigun, 2008, Ch. 10);
-
-- results: the returned memberships and probabilities include the
-  labels.
-
-With `trust = 1` (default) the labels are fixed, as in the
-semi-supervised latent block models of the blockcluster package; with
-`trust < 1` the data can overrule a label.
+The known clusters of some rows or columns can be given in `row_labels`
+and `col_labels`. For a row with known cluster \\r\\ the membership
+probability is \\t\\ 1(k = r) + (1 - t)\\ p\_{k\cdot}(x\_{i\cdot})\\,
+where \\t\\ is `trust`. With `trust = 1` the known clusters are fixed,
+and with `trust < 1` the data can change them. The known clusters are
+also used to form the starting partitions.
 
 ## References
 
-Ben-Israel, A. and Iyigun, C. (2008). Probabilistic D-clustering.
-*Journal of Classification*, 25(1), 5–26.
-
-Iyigun, C. (2008). *Probabilistic Distance Clustering*. PhD thesis,
-Rutgers, The State University of New Jersey.
-[doi:10.7282/T3JW8F81](https://doi.org/10.7282/T3JW8F81)
-
-Iyigun, C. and Ben-Israel, A. (2008). Probabilistic distance clustering
-adjusted for cluster size. *Probability in the Engineering and
-Informational Sciences*, 22(4), 603–621.
-
-Tortora, C., McNicholas, P. D. and Palumbo, F. (2020). A probabilistic
-distance clustering algorithm using Gaussian and Student-t multivariate
-density distributions. *SN Computer Science*, 1, 65.
+Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance
+Clustering: A Unified Framework and Evaluation. Research Square,
+preprint.
+[doi:10.21203/rs.3.rs-6973596/v1](https://doi.org/10.21203/rs.3.rs-6973596/v1)
 
 ## See also
 
 [`summary.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
 and
 [`plot.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md)
-for summaries and plots,
+for the results,
 [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
-for the Bayesian version,
+for Bayesian BPDQ clustering,
 [`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md)
-to compare partitions.
+to compare two block clusterings.
 
 ## Examples
 
@@ -326,16 +344,55 @@ set.seed(1)
 sim <- rblocknorm(60, 40, c(0.4, 0.6), c(0.3, 0.3, 0.4),
   meanmat = matrix(c(0, 3, -3, 0, 3, -3), nrow = 2)
 )
-fit <- BPDQ(sim$data, K = 2, L = 3, blockdist = "gaussian")
+
+# Gaussian BPDQ clustering
+fit <- BPDQ(sim$data, K = 2, L = 3)
 fit
-#> Block PDQ clustering, gaussian distance: 60 x 40 data, K = 2, L = 3
-#> Objective 2.93488 after 3 iterations (converged)
-#> Row cluster counts:    35 25 
-#> Column cluster counts: 16 15 9 
-#> Block centers:
-#>         [,1]    [,2]    [,3]
-#> [1,] -2.9858  2.9643  0.0901
-#> [2,]  2.9134 -0.0538 -2.9612
+#> Block PDQ (BPDQ) clustering, gaussian distance, hard memberships
+#> Data: 60 rows, 40 columns; K = 2, L = 3
+#> Extremal function: 0.888063 after 2 iterations (converged)
+#> Rows in each row cluster:        35 25 
+#> Columns in each column cluster:  15 16 9 
+#> Block means:
+#>          col 1  col 2    col 3
+#> row 1  2.96433 -2.986  0.09013
+#> row 2 -0.05384  2.913 -2.96121
 cari(sim$rowclass, sim$colclass, fit$row_mem, fit$col_mem)
 #> [1] 1
+
+# Squared Euclidean BPD clustering
+BPDQ(sim$data, K = 2, L = 3, blockdist = "sqeuclidean", size_adjust = FALSE)
+#> Block PD (BPD) clustering, sqeuclidean distance, hard memberships
+#> Data: 60 rows, 40 columns; K = 2, L = 3
+#> Extremal function: 353.866 after 1 iterations (converged)
+#> Rows in each row cluster:        25 35 
+#> Columns in each column cluster:  9 16 15 
+#> Block means:
+#>          col 1  col 2    col 3
+#> row 1 -2.96121  2.913 -0.05384
+#> row 2  0.09013 -2.986  2.96433
+
+# Exponential BPDQ clustering
+BPDQ(sim$data, K = 2, L = 3, rule = "exp")
+#> Exponential Block PDQ (BPDQ) clustering, gaussian distance, hard memberships
+#> Data: 60 rows, 40 columns; K = 2, L = 3
+#> Extremal function: 1190.65 after 1 iterations (converged)
+#> Rows in each row cluster:        25 35 
+#> Columns in each column cluster:  15 9 16 
+#> Block means:
+#>          col 1    col 2  col 3
+#> row 1 -0.05384 -2.96121  2.913
+#> row 2  2.96433  0.09013 -2.986
+
+# Fuzzy memberships
+BPDQ(sim$data, K = 2, L = 3, membership = "fuzzy")
+#> Block PDQ (BPDQ) clustering, gaussian distance, fuzzy memberships
+#> Data: 60 rows, 40 columns; K = 2, L = 3
+#> Extremal function: 0.815753 after 1 iterations (converged)
+#> Rows in each row cluster:        25 35 
+#> Columns in each column cluster:  15 9 16 
+#> Block means:
+#>          col 1    col 2  col 3
+#> row 1 -0.05737 -2.96003  2.912
+#> row 2  2.95707  0.09482 -2.984
 ```

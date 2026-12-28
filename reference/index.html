@@ -26,15 +26,15 @@
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles"><li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Using blockclusterPDQ</h6></li>
-    <li><a class="dropdown-item" href="../articles/distances.html">Block distances and fitting options</a></li>
-    <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian block PDQ clustering</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Vignettes</h6></li>
+    <li><a class="dropdown-item" href="../articles/distances.html">Block distances and options</a></li>
+    <li><a class="dropdown-item" href="../articles/bayesian.html">Bayesian BPDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
-    <li><a class="dropdown-item" href="../articles/membership-rules.html">Membership rules: power and exponential</a></li>
-    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Semi-supervised block clustering</a></li>
-    <li><a class="dropdown-item" href="../articles/plotting.html">Plotting BPDQ fits</a></li>
-    <li><a class="dropdown-item" href="../articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Articles</h6></li>
+    <li><a class="dropdown-item" href="../articles/membership-rules.html">Exponential BPDQ clustering</a></li>
+    <li><a class="dropdown-item" href="../articles/semi-supervised.html">Known row and column clusters</a></li>
+    <li><a class="dropdown-item" href="../articles/plotting.html">Plots of BPDQ clustering</a></li>
+    <li><a class="dropdown-item" href="../articles/gdp-case-study.html">GDP growth of fifteen economies</a></li>
   </ul></li>
 <li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
@@ -59,7 +59,7 @@
     <div class="section level2">
       <h2 id="block-clustering">Block clustering<a class="anchor" aria-label="anchor" href="#block-clustering"></a></h2>
 
-      <div class="section-desc"><p>Block probabilistic distance clustering of the rows and columns of a data matrix, and its Bayesian version for Gaussian blocks.</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -71,18 +71,18 @@
           <code><a href="BPDQ.html">BPDQ()</a></code>
 
         </dt>
-        <dd>Block probabilistic distance clustering</dd>
+        <dd>Block PDQ clustering</dd>
 
         <dt>
 
           <code><a href="BBPDQ.html">BBPDQ()</a></code>
 
         </dt>
-        <dd>Bayesian block probabilistic distance clustering</dd>
+        <dd>Bayesian Block PDQ clustering</dd>
       </dl></div><div class="section level2">
-      <h2 id="results">Results<a class="anchor" aria-label="anchor" href="#results"></a></h2>
+      <h2 id="methods-for-bpdq-">Methods for BPDQ()<a class="anchor" aria-label="anchor" href="#methods-for-bpdq-"></a></h2>
 
-      <div class="section-desc"><p>Printing, summaries and plots of a block clustering.</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -94,18 +94,18 @@
           <code><a href="summary.BPDQ.html">print(<i>&lt;BPDQ&gt;</i>)</a></code> <code><a href="summary.BPDQ.html">summary(<i>&lt;BPDQ&gt;</i>)</a></code> <code><a href="summary.BPDQ.html">print(<i>&lt;summary.BPDQ&gt;</i>)</a></code>
 
         </dt>
-        <dd>Print and summarize a block clustering</dd>
+        <dd>Print and summarize BPDQ clustering</dd>
 
         <dt>
 
           <code><a href="plot.BPDQ.html">plot(<i>&lt;BPDQ&gt;</i>)</a></code>
 
         </dt>
-        <dd>Plot a block clustering</dd>
+        <dd>Plot BPDQ clustering</dd>
       </dl></div><div class="section level2">
-      <h2 id="bayesian-results">Bayesian results<a class="anchor" aria-label="anchor" href="#bayesian-results"></a></h2>
+      <h2 id="methods-for-bbpdq-">Methods for BBPDQ()<a class="anchor" aria-label="anchor" href="#methods-for-bbpdq-"></a></h2>
 
-      <div class="section-desc"><p>Posterior summaries and credible intervals, and plots of the posterior draws, for fits from BBPDQ().</p></div>
+
 
       <dl></dl></div><div class="section level2">
 
@@ -117,16 +117,16 @@
           <code><a href="summary.BBPDQ.html">print(<i>&lt;BBPDQ&gt;</i>)</a></code> <code><a href="summary.BBPDQ.html">summary(<i>&lt;BBPDQ&gt;</i>)</a></code> <code><a href="summary.BBPDQ.html">print(<i>&lt;summary.BBPDQ&gt;</i>)</a></code>
 
         </dt>
-        <dd>Print and summarize a Bayesian block clustering</dd>
+        <dd>Print and summarize Bayesian BPDQ clustering</dd>
 
         <dt>
 
           <code><a href="plot.BBPDQ.html">plot(<i>&lt;BBPDQ&gt;</i>)</a></code>
 
         </dt>
-        <dd>Plot a Bayesian block clustering</dd>
+        <dd>Plot Bayesian BPDQ clustering</dd>
       </dl></div><div class="section level2">
-      <h2 id="evaluation">Evaluation<a class="anchor" aria-label="anchor" href="#evaluation"></a></h2>
+      <h2 id="comparison-of-block-clusterings">Comparison of block clusterings<a class="anchor" aria-label="anchor" href="#comparison-of-block-clusterings"></a></h2>
 
 
 
@@ -142,7 +142,7 @@
         </dt>
         <dd>Co-clustering adjusted Rand index</dd>
       </dl></div><div class="section level2">
-      <h2 id="simulating-block-data">Simulating block data<a class="anchor" aria-label="anchor" href="#simulating-block-data"></a></h2>
+      <h2 id="simulation-of-block-data">Simulation of block data<a class="anchor" aria-label="anchor" href="#simulation-of-block-data"></a></h2>
 
 
 
@@ -156,14 +156,14 @@
           <code><a href="rblocknorm.html">rblocknorm()</a></code> <code><a href="rblocknorm.html">print(<i>&lt;rblocknorm&gt;</i>)</a></code>
 
         </dt>
-        <dd>Generate random Gaussian block data</dd>
+        <dd>Simulate Gaussian block data</dd>
 
         <dt>
 
           <code><a href="rblockbinom.html">rblockbinom()</a></code> <code><a href="rblockbinom.html">print(<i>&lt;rblockbinom&gt;</i>)</a></code>
 
         </dt>
-        <dd>Generate random binomial block data</dd>
+        <dd>Simulate binomial block data</dd>
       </dl></div><div class="section level2">
       <h2 id="package">Package<a class="anchor" aria-label="anchor" href="#package"></a></h2>
 
@@ -186,7 +186,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://github.com/kskbhat" class="external-link">Shrikrishna Bhat Kapu</a>, <a href="https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/" class="external-link">Kiruthika C</a>.</p>
+  <p>Developed by <a href="https://github.com/kskbhat" class="external-link">Shrikrishna Bhat K</a>, <a href="https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/" class="external-link">Kiruthika C</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

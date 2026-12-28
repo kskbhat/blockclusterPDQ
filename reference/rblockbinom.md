@@ -1,9 +1,8 @@
-# Generate random binomial block data
+# Simulate binomial block data
 
-Simulates a matrix of ordered category codes \\1, \ldots, m\\: the entry
-in block (k, l) is \\1 + Y\\ with \\Y \sim \mathrm{Binomial}(m - 1,
-\pi\_{kl})\\. This is the model behind `blockdist = "binomial"` in
-[`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
+Generates a data matrix of ordered categories \\1, \ldots, m\\. The
+entries of block cluster \\(k, l)\\ are \\1 + Y\\, where \\Y\\ is
+binomial with \\m - 1\\ trials and success probability `probmat[k, l]`.
 
 ## Usage
 
@@ -16,25 +15,17 @@ print(x, ...)
 
 ## Arguments
 
-- row:
+- row, col:
 
-  Number of rows.
+  Numbers of rows and columns.
 
-- col:
+- row.size, col.size:
 
-  Number of columns.
-
-- row.size:
-
-  Row cluster proportions.
-
-- col.size:
-
-  Column cluster proportions.
+  Proportions of the row clusters and of the column clusters.
 
 - probmat:
 
-  K x L matrix of block success probabilities \\\pi\_{kl}\\.
+  A \\K \times L\\ matrix of the block success probabilities.
 
 - m:
 
@@ -46,12 +37,18 @@ print(x, ...)
 
 - ...:
 
-  Unused.
+  Not used.
 
 ## Value
 
-An object of class `rblockbinom`: a list with `data` (codes 1 to m),
-`rowclass` and `colclass`.
+An object of class `"rblockbinom"`, which is a list with `data` (the
+data matrix), `rowclass` and `colclass` (the true row and column
+clusters).
+
+## See also
+
+[`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
+for Gaussian blocks.
 
 ## Examples
 

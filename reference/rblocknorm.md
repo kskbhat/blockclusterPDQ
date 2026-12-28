@@ -1,12 +1,13 @@
-# Generate random Gaussian block data
+# Simulate Gaussian block data
 
-Simulates a matrix whose entries are independent Gaussian with mean and
-standard deviation given by their (row cluster, column cluster) block.
+Generates a data matrix from Gaussian blocks. The entries of block
+cluster \\(k, l)\\ are independent with mean `meanmat[k, l]` and
+standard deviation `sigmamat[k, l]`.
 
 ## Usage
 
 ``` r
-rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = NULL)
+rblocknorm(row, col, row.size, col.size, meanmat, sigmamat = 1)
 
 # S3 method for class 'rblocknorm'
 print(x, ...)
@@ -14,30 +15,23 @@ print(x, ...)
 
 ## Arguments
 
-- row:
+- row, col:
 
-  Number of rows.
+  Numbers of rows and columns.
 
-- col:
+- row.size, col.size:
 
-  Number of columns.
-
-- row.size:
-
-  Row cluster proportions.
-
-- col.size:
-
-  Column cluster proportions.
+  Proportions of the row clusters and of the column clusters.
 
 - meanmat:
 
-  K x L matrix of block means.
+  A \\K \times L\\ matrix of the block means.
 
 - sigmamat:
 
-  K x L matrix of block **standard deviations** (default all 1). For
-  block variances `s`, pass `sqrt(s)`.
+  A \\K \times L\\ matrix of the block standard deviations, or a single
+  number for all the blocks. Default is 1. For block variances \\s\\,
+  give \\\sqrt{s}\\.
 
 - x:
 
@@ -45,20 +39,26 @@ print(x, ...)
 
 - ...:
 
-  Unused.
+  Not used.
 
 ## Value
 
-An object of class `rblocknorm`: a list with `data`, `rowclass` and
-`colclass`.
+An object of class `"rblocknorm"`, which is a list with `data` (the data
+matrix), `rowclass` and `colclass` (the true row and column clusters).
+
+## See also
+
+[`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
+for ordered categories.
 
 ## Examples
 
 ``` r
 sim <- rblocknorm(100, 60, c(0.4, 0.6), c(0.3, 0.3, 0.4),
-                  meanmat = matrix(c(0, 0, 10, -10, -10, 10), nrow = 2))
-table(sim$rowclass)
-#> 
-#>  1  2 
-#> 39 61 
+  meanmat = matrix(c(0, 0, 10, -10, -10, 10), nrow = 2)
+)
+sim
+#> Simulated block data: 100 rows, 60 columns
+#> Row cluster sizes:     39 61 
+#> Column cluster sizes:  18 16 26 
 ```

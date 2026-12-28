@@ -21,8 +21,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="blockclusterPDQ Package">
-<meta name="description" content="Simultaneous clustering of the rows and columns of a data matrix by block probabilistic distance clustering and its cluster-size adjusted version, extending the probabilistic distance clustering of Ben-Israel and Iyigun (2008) &lt;doi:10.1007/s00357-008-9002-z&gt; and Iyigun and Ben-Israel (2008) &lt;doi:10.1017/S0269964808000351&gt; to two-way data. Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square block distances are available. Rows and columns are assigned to their most probable cluster inside the iterations, as in the classification versions of the block expectation-maximization algorithm of Govaert and Nadif (2008) &lt;doi:10.1016/j.csda.2007.09.007&gt;, and several starts are compared. A Bayesian version for Gaussian blocks draws the block means and variances from a calibrated Gibbs posterior, following Bissiri, Holmes and Walker (2016) &lt;doi:10.1111/rssb.12158&gt;, given the estimated partition as in a cut posterior (Plummer, 2015) &lt;doi:10.1007/s11222-014-9503-z&gt;. The co-clustering adjusted Rand index is provided for evaluation.">
-<meta property="og:description" content="Simultaneous clustering of the rows and columns of a data matrix by block probabilistic distance clustering and its cluster-size adjusted version, extending the probabilistic distance clustering of Ben-Israel and Iyigun (2008) &lt;doi:10.1007/s00357-008-9002-z&gt; and Iyigun and Ben-Israel (2008) &lt;doi:10.1017/S0269964808000351&gt; to two-way data. Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and chi-square block distances are available. Rows and columns are assigned to their most probable cluster inside the iterations, as in the classification versions of the block expectation-maximization algorithm of Govaert and Nadif (2008) &lt;doi:10.1016/j.csda.2007.09.007&gt;, and several starts are compared. A Bayesian version for Gaussian blocks draws the block means and variances from a calibrated Gibbs posterior, following Bissiri, Holmes and Walker (2016) &lt;doi:10.1111/rssb.12158&gt;, given the estimated partition as in a cut posterior (Plummer, 2015) &lt;doi:10.1007/s11222-014-9503-z&gt;. The co-clustering adjusted Rand index is provided for evaluation.">
+<meta name="description" content="Performs block clustering, that is, simultaneous clustering of the rows and the columns of a data matrix. Implements the Block Probabilistic Distance (BPD) and Block PDQ (BPDQ) clustering algorithms of Bhat Kapu and Kiruthika (2025) &lt;doi:10.21203/rs.3.rs-6973596/v1&gt;, in which the membership probabilities of the rows and the columns are obtained from block distances and block cluster sizes. The Gaussian and Student's t probabilistic distances, the squared Euclidean and squared Mahalanobis distances, and a binomial distance for ordered categories are available. Bayesian BPDQ clustering gives credible intervals for the block parameters of Gaussian blocks, and exponential BPDQ clustering uses an exponential membership rule. Known clusters of some rows or columns can be supplied. Provides summaries, plots, the extended silhouette index, the co-clustering adjusted Rand index, and functions to simulate block data.">
+<meta property="og:description" content="Performs block clustering, that is, simultaneous clustering of the rows and the columns of a data matrix. Implements the Block Probabilistic Distance (BPD) and Block PDQ (BPDQ) clustering algorithms of Bhat Kapu and Kiruthika (2025) &lt;doi:10.21203/rs.3.rs-6973596/v1&gt;, in which the membership probabilities of the rows and the columns are obtained from block distances and block cluster sizes. The Gaussian and Student's t probabilistic distances, the squared Euclidean and squared Mahalanobis distances, and a binomial distance for ordered categories are available. Bayesian BPDQ clustering gives credible intervals for the block parameters of Gaussian blocks, and exponential BPDQ clustering uses an exponential membership rule. Known clusters of some rows or columns can be supplied. Provides summaries, plots, the extended silhouette index, the co-clustering adjusted Rand index, and functions to simulate block data.">
 <meta property="og:image" content="https://kskbhat.github.io/blockclusterPDQ/logo.png">
 </head>
 <body>
@@ -48,15 +48,15 @@
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
   <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
 <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>Using blockclusterPDQ</h6></li>
-    <li><a class="dropdown-item" href="articles/distances.html">Block distances and fitting options</a></li>
-    <li><a class="dropdown-item" href="articles/bayesian.html">Bayesian block PDQ clustering</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Vignettes</h6></li>
+    <li><a class="dropdown-item" href="articles/distances.html">Block distances and options</a></li>
+    <li><a class="dropdown-item" href="articles/bayesian.html">Bayesian BPDQ clustering</a></li>
     <li><hr class="dropdown-divider"></li>
-    <li><h6 class="dropdown-header" data-toc-skip>More</h6></li>
-    <li><a class="dropdown-item" href="articles/membership-rules.html">Membership rules: power and exponential</a></li>
-    <li><a class="dropdown-item" href="articles/semi-supervised.html">Semi-supervised block clustering</a></li>
-    <li><a class="dropdown-item" href="articles/plotting.html">Plotting BPDQ fits</a></li>
-    <li><a class="dropdown-item" href="articles/gdp-case-study.html">Case study: GDP growth of fifteen economies</a></li>
+    <li><h6 class="dropdown-header" data-toc-skip>Articles</h6></li>
+    <li><a class="dropdown-item" href="articles/membership-rules.html">Exponential BPDQ clustering</a></li>
+    <li><a class="dropdown-item" href="articles/semi-supervised.html">Known row and column clusters</a></li>
+    <li><a class="dropdown-item" href="articles/plotting.html">Plots of BPDQ clustering</a></li>
+    <li><a class="dropdown-item" href="articles/gdp-case-study.html">GDP growth of fifteen economies</a></li>
   </ul>
 </li>
 <li class="nav-item"><a class="nav-link" href="news/index.html">Changelog</a></li>
@@ -89,29 +89,25 @@
 </div>
 <!-- badges: start -->
 
-<p>An R package for block probabilistic distance clustering and its Bayesian extension.</p>
-<p>Clusters the <strong>rows and the columns</strong> of a data matrix at the same time, so that the matrix is divided into homogeneous blocks. Implements block probabilistic distance (BPD) clustering and its cluster-size adjusted version (BPDQ) by <a href="https://doi.org/10.21203/rs.3.rs-6973596/v1" class="external-link">Bhat Kapu &amp; Kiruthika (2025)</a>, which extend the probabilistic distance clustering of <a href="https://doi.org/10.1007/s00357-008-9002-z" class="external-link">Ben-Israel &amp; Iyigun (2008)</a> and <a href="https://doi.org/10.1017/S0269964808000351" class="external-link">Iyigun &amp; Ben-Israel (2008)</a> to two-way data, with the Gaussian and Student-t distances of <a href="https://doi.org/10.1007/s42979-020-0067-z" class="external-link">Tortora et al. (2020)</a>. A Bayesian version for Gaussian blocks uses a calibrated Gibbs posterior following <a href="https://doi.org/10.1111/rssb.12158" class="external-link">Bissiri, Holmes &amp; Walker (2016)</a> and a cut posterior (<a href="https://doi.org/10.1007/s11222-014-9503-z" class="external-link">Plummer, 2015</a>). Rows and columns are assigned to their most probable cluster inside the iterations, as in the classification versions of the block EM algorithm of <a href="https://doi.org/10.1016/j.csda.2007.09.007" class="external-link">Govaert &amp; Nadif (2008)</a>.</p>
+<p>An <a href="https://www.r-project.org/" class="external-link">R</a> package for block probabilistic distance clustering.</p>
+<p>Clusters the <strong>rows and the columns</strong> of a data matrix simultaneously into homogeneous blocks. Implements the Block Probabilistic Distance (BPD) and Block PDQ (BPDQ) clustering algorithms proposed by <a href="https://doi.org/10.21203/rs.3.rs-6973596/v1" class="external-link">Bhat Kapu &amp; Kiruthika (2025)</a>, and their Bayesian and exponential versions. The membership probabilities of the rows and the columns are obtained from block distances and block cluster sizes, so the algorithm can be used with both distances and densities.</p>
 <hr>
 <div class="section level2">
 <h2 id="white_check_mark-why-this-package">✅ Why This Package?<a class="anchor" aria-label="anchor" href="#white_check_mark-why-this-package"></a>
 </h2>
 <ul>
 <li>
-<strong>Two functions</strong>: <code><a href="reference/BPDQ.html">BPDQ()</a></code> clusters the rows and columns; <code><a href="reference/BBPDQ.html">BBPDQ()</a></code> adds posterior distributions of the block means and variances.</li>
+<strong>Block clustering with distances</strong>: <code><a href="reference/BPDQ.html">BPDQ()</a></code> implements BPD and BPDQ clustering with Gaussian, <em>t</em>, squared Euclidean, squared Mahalanobis and binomial distances.</li>
 <li>
-<strong>Six block distances</strong>: Squared Euclidean, Euclidean, Mahalanobis, Gaussian, Student-t and binomial, for continuous, heavy-tailed and ordered categorical data.</li>
+<strong>Uncertainty</strong>: <code><a href="reference/BBPDQ.html">BBPDQ()</a></code> performs Bayesian BPDQ clustering and gives credible intervals of the block means and variances, and assignment probabilities of the rows and the columns.</li>
 <li>
-<strong>Two membership rules</strong>: the classical power rule (<code>rule = "pd"</code>) and an exponential rule (<code>rule = "exp"</code>) with cluster sizes estimated as proportions, which keeps overlapping or unequally spread blocks apart.</li>
+<strong>Overlapping blocks</strong>: Block Cluster Collapse is corrected by hard memberships (<code>membership = "hard"</code>, default) and by the exponential rule (<code>rule = "exp"</code>), so the clusters are recovered even when the block variances are large.</li>
 <li>
-<strong>Semi-supervised</strong>: known row or column clusters (<code>row_labels</code>, <code>col_labels</code>) guide the starts and are used in every iteration, fixed or, with <code>trust</code> below 1, open to correction.</li>
+<strong>Known clusters</strong>: Known clusters of some rows or columns can be used in the clustering (<code>row_labels</code>, <code>col_labels</code>).</li>
 <li>
-<strong>Stable and fast</strong>: Rows and columns are assigned to their most probable cluster inside the iterations, several starts are compared, and every computation works block by block, so large matrices fit in seconds.</li>
+<strong>Evaluation</strong>: Provides the co-clustering adjusted Rand index (<code><a href="reference/cari.html">cari()</a></code>) and the extended silhouette index (<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>).</li>
 <li>
-<strong>Uncertainty</strong>: <code><a href="reference/BBPDQ.html">BBPDQ()</a></code> gives posterior means, credible intervals and assignment probabilities from exact independent draws.</li>
-<li>
-<strong>Evaluation</strong>: The co-clustering adjusted Rand index (<code><a href="reference/cari.html">cari()</a></code>) and simulators for Gaussian and binomial block data (<code><a href="reference/rblocknorm.html">rblocknorm()</a></code>, <code><a href="reference/rblockbinom.html">rblockbinom()</a></code>).</li>
-<li>
-<strong>Visualization</strong>: Plots of the reordered data, block distributions, convergence, membership uncertainty and posterior draws.</li>
+<strong>Visualization</strong>: Blockcluster plot, distribution plot, convergence plot and plots of the posterior draws.</li>
 </ul>
 <hr>
 </div>
@@ -126,7 +122,7 @@
 <span><span class="op">}</span></span>
 <span></span>
 <span><span class="co"># Install from GitHub</span></span>
-<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"kskbhat/blockclusterPDQ"</span>, build_vignettes <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
+<span><span class="fu">devtools</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"kskbhat/blockclusterPDQ"</span><span class="op">)</span></span></code></pre></div>
 <hr>
 </div>
 <div class="section level2">
@@ -139,12 +135,13 @@
 <span>  meanmat <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">3</span>, <span class="op">-</span><span class="fl">3</span>, <span class="fl">0</span>, <span class="fl">3</span>, <span class="op">-</span><span class="fl">3</span><span class="op">)</span>, nrow <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Block PDQ clustering with the Gaussian distance</span></span>
-<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">3</span>, blockdist <span class="op">=</span> <span class="st">"gaussian"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/cari.html">cari</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">sim</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">fit</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">fit</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
+<span><span class="co"># BPDQ clustering with the Gaussian distance</span></span>
+<span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/BPDQ.html">BPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
+<span><span class="fu"><a href="reference/cari.html">cari</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">rowclass</span>, <span class="va">sim</span><span class="op">$</span><span class="va">colclass</span>, <span class="va">fit</span><span class="op">$</span><span class="va">row_mem</span>, <span class="va">fit</span><span class="op">$</span><span class="va">col_mem</span><span class="op">)</span></span>
 <span></span>
-<span><span class="co"># Bayesian block PDQ clustering</span></span>
+<span><span class="co"># Bayesian BPDQ clustering</span></span>
 <span><span class="va">bfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/BBPDQ.html">BBPDQ</a></span><span class="op">(</span><span class="va">sim</span><span class="op">$</span><span class="va">data</span>, K <span class="op">=</span> <span class="fl">2</span>, L <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">bfit</span><span class="op">)</span></span></code></pre></div>
@@ -154,13 +151,19 @@
 <a href="https://kskbhat.github.io/blockclusterPDQ/articles/blockclusterPDQ.html">Getting started</a>: <code><a href="articles/blockclusterPDQ.html">vignette("blockclusterPDQ")</a></code>
 </li>
 <li>
-<a href="https://kskbhat.github.io/blockclusterPDQ/articles/distances.html">Block distances and fitting options</a>: <code><a href="articles/distances.html">vignette("distances", package = "blockclusterPDQ")</a></code>
+<a href="https://kskbhat.github.io/blockclusterPDQ/articles/distances.html">Block distances and options</a>: <code><a href="articles/distances.html">vignette("distances", package = "blockclusterPDQ")</a></code>
 </li>
 <li>
-<a href="https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html">Bayesian block PDQ clustering</a>: <code><a href="articles/bayesian.html">vignette("bayesian", package = "blockclusterPDQ")</a></code>
+<a href="https://kskbhat.github.io/blockclusterPDQ/articles/bayesian.html">Bayesian BPDQ clustering</a>: <code><a href="articles/bayesian.html">vignette("bayesian", package = "blockclusterPDQ")</a></code>
 </li>
 </ul>
-<p>The <a href="https://kskbhat.github.io/blockclusterPDQ/">package website</a> has two further articles: a guide to <a href="https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html">plotting fits</a>, and a <a href="https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html">case study</a> clustering fifteen economies and 24 years by GDP growth.</p>
+<p>The <a href="https://kskbhat.github.io/blockclusterPDQ/">package website</a> has further articles on <a href="https://kskbhat.github.io/blockclusterPDQ/articles/membership-rules.html">exponential BPDQ clustering</a>, <a href="https://kskbhat.github.io/blockclusterPDQ/articles/semi-supervised.html">known row and column clusters</a>, <a href="https://kskbhat.github.io/blockclusterPDQ/articles/plotting.html">plots</a>, and <a href="https://kskbhat.github.io/blockclusterPDQ/articles/gdp-case-study.html">GDP growth of fifteen economies</a>.</p>
+<hr>
+</div>
+<div class="section level2">
+<h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
+</h2>
+<p>Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance Clustering: A Unified Framework and Evaluation. Research Square, preprint. <a href="https://doi.org/10.21203/rs.3.rs-6973596/v1" class="external-link uri">https://doi.org/10.21203/rs.3.rs-6973596/v1</a></p>
 <hr>
 </div>
 <div class="section level2">
@@ -210,7 +213,7 @@
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
 <li>
-<a href="https://github.com/kskbhat" class="external-link">Shrikrishna Bhat Kapu</a> <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0009-0000-6180-5783" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
+<a href="https://github.com/kskbhat" class="external-link">Shrikrishna Bhat K</a> <br><small class="roles"> Author, maintainer, copyright holder </small> <a href="https://orcid.org/0009-0000-6180-5783" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 <li>
 <a href="https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/" class="external-link">Kiruthika C</a> <br><small class="roles"> Author </small> <a href="https://orcid.org/0000-0001-9655-702X" target="orcid.widget" aria-label="ORCID" class="external-link"><span class="fab fa-orcid orcid" aria-hidden="true"></span></a>  </li>
 </ul>
@@ -223,7 +226,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by <a href="https://github.com/kskbhat" class="external-link">Shrikrishna Bhat Kapu</a>, <a href="https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/" class="external-link">Kiruthika C</a>.</p>
+  <p>Developed by <a href="https://github.com/kskbhat" class="external-link">Shrikrishna Bhat K</a>, <a href="https://www.pondiuni.edu.in/faculy_profiles/dr-kiruthika/" class="external-link">Kiruthika C</a>.</p>
 </div>
 
 <div class="pkgdown-footer-right">

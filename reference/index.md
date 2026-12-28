@@ -2,50 +2,42 @@
 
 ## Block clustering
 
-Block probabilistic distance clustering of the rows and columns of a
-data matrix, and its Bayesian version for Gaussian blocks.
-
 - [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
-  : Block probabilistic distance clustering
+  : Block PDQ clustering
 - [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
-  : Bayesian block probabilistic distance clustering
+  : Bayesian Block PDQ clustering
 
-## Results
-
-Printing, summaries and plots of a block clustering.
+## Methods for BPDQ()
 
 - [`print(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
   [`summary(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
   [`print(`*`<summary.BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BPDQ.md)
-  : Print and summarize a block clustering
+  : Print and summarize BPDQ clustering
 - [`plot(`*`<BPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md)
-  : Plot a block clustering
+  : Plot BPDQ clustering
 
-## Bayesian results
-
-Posterior summaries and credible intervals, and plots of the posterior
-draws, for fits from BBPDQ().
+## Methods for BBPDQ()
 
 - [`print(`*`<BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
   [`summary(`*`<BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
   [`print(`*`<summary.BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/summary.BBPDQ.md)
-  : Print and summarize a Bayesian block clustering
+  : Print and summarize Bayesian BPDQ clustering
 - [`plot(`*`<BBPDQ>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BBPDQ.md)
-  : Plot a Bayesian block clustering
+  : Plot Bayesian BPDQ clustering
 
-## Evaluation
+## Comparison of block clusterings
 
 - [`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md)
   : Co-clustering adjusted Rand index
 
-## Simulating block data
+## Simulation of block data
 
 - [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   [`print(`*`<rblocknorm>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
-  : Generate random Gaussian block data
+  : Simulate Gaussian block data
 - [`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
   [`print(`*`<rblockbinom>`*`)`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
-  : Generate random binomial block data
+  : Simulate binomial block data
 
 ## Package
 

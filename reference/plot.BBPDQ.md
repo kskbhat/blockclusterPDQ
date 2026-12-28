@@ -1,9 +1,10 @@
-# Plot a Bayesian block clustering
+# Plot Bayesian BPDQ clustering
 
-Plots of the posterior draws of a fit from
-[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md),
-together with all the plots of
-[`plot.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md).
+Plots of the posterior distribution obtained by
+[`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md).
+All the plots of
+[`plot.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md)
+are also available.
 
 ## Usage
 
@@ -11,8 +12,8 @@ together with all the plots of
 # S3 method for class 'BBPDQ'
 plot(
   x,
-  type = c("intervals", "density", "trace", "blocks", "distribution", "convergence",
-    "uncertainty"),
+  type = c("intervals", "density", "trace", "blockcluster", "distribution",
+    "convergence", "uncertainty"),
   ...
 )
 ```
@@ -21,7 +22,7 @@ plot(
 
 - x:
 
-  A fit from
+  An object returned by
   [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md).
 
 - type:
@@ -30,23 +31,22 @@ plot(
 
   `"intervals"`
 
-  :   posterior means and 95\\ block means and variances (default);
+  :   Posterior means and 95\\ block means and variances (default).
 
   `"density"`
 
-  :   a histogram of the posterior draws of every block mean;
+  :   Histograms of the posterior draws of the block means.
 
   `"trace"`
 
-  :   the posterior draws of every block mean and variance in the order
-      drawn;
+  :   Posterior draws of the block means and variances in the order in
+      which they are drawn.
 
-  `"blocks"`, `"distribution"`, `"convergence"`, `"uncertainty"`
+  `"blockcluster"`, `"distribution"`, `"convergence"`, `"uncertainty"`
 
-  :   as in
-      [`plot.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md);
-      `"uncertainty"` shows the assignment probabilities over the
-      posterior draws.
+  :   The plots of
+      [`plot.BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BPDQ.md).
+      The `"uncertainty"` plot uses the assignment probabilities.
 
 - ...:
 
@@ -55,7 +55,7 @@ plot(
 
 ## Value
 
-Called for its side effect; returns `x` invisibly.
+`x`, invisibly. The function is called for the plot.
 
 ## See also
 
@@ -76,5 +76,5 @@ plot(bfit, type = "density")
 
 plot(bfit, type = "trace")
 
-plot(bfit, type = "blocks")
+plot(bfit, type = "blockcluster")
 ```

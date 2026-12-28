@@ -1,10 +1,10 @@
-# Plot a block clustering
+# Plot BPDQ clustering
 
-Plots for fits from
+Plots of the block clusters obtained by
 [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
-Fits from
+For the plots of the posterior draws of
 [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
-have further plots of the posterior draws; see
+see
 [`plot.BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/plot.BBPDQ.md).
 
 ## Usage
@@ -13,7 +13,7 @@ have further plots of the posterior draws; see
 # S3 method for class 'BPDQ'
 plot(
   x,
-  type = c("blocks", "distribution", "convergence", "uncertainty"),
+  type = c("blockcluster", "distribution", "convergence", "uncertainty"),
   grayscale = TRUE,
   digits = 2,
   ...
@@ -24,46 +24,48 @@ plot(
 
 - x:
 
-  A fit from
+  An object returned by
   [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md).
 
 - type:
 
   Type of plot:
 
-  `"blocks"`
+  `"blockcluster"`
 
-  :   the data before and after reordering the rows and columns by
-      cluster (default);
+  :   Blockcluster plot (default): the data matrix before and after
+      arranging the rows and the columns by cluster.
 
   `"distribution"`
 
-  :   a histogram of the entries of every block, with its center;
+  :   Distribution plot: histogram of the entries of every block with
+      its center.
 
   `"convergence"`
 
-  :   the extremal function at every iteration of the selected start;
+  :   Extremal function at every iteration.
 
   `"uncertainty"`
 
-  :   histograms of one minus the largest membership probability of the
+  :   Histograms of one minus the largest membership probability of the
       rows and of the columns.
 
 - grayscale:
 
-  Logical; gray (default) or color scale in the `"blocks"` plot.
+  Logical. If `TRUE` (default) the blockcluster plot is in gray,
+  otherwise in color.
 
 - digits:
 
-  Number of decimals of the block center in the `"distribution"` plot.
+  Number of decimals of the block centers in the distribution plot.
 
 - ...:
 
-  Further graphical arguments for the `"convergence"` plot.
+  Further graphical parameters for the `"convergence"` plot.
 
 ## Value
 
-Called for its side effect; returns `x` invisibly.
+`x`, invisibly. The function is called for the plot.
 
 ## See also
 

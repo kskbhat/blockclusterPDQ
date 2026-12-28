@@ -1,24 +1,33 @@
 # blockclusterPDQ: Block Probabilistic Distance Clustering
 
-Simultaneous clustering of the rows and columns of a data matrix by
-block probabilistic distance clustering, with a Bayesian version for
-Gaussian blocks.
+Block clustering partitions the rows and the columns of a data matrix
+simultaneously into homogeneous blocks. This package implements the
+Block Probabilistic Distance (BPD) and Block PDQ (BPDQ) clustering of
+Bhat Kapu and Kiruthika (2025), its Bayesian version, and its
+exponential version.
 
 ## Details
 
 - [`BPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BPDQ.md)
-  fits block PD and PDQ clustering with six block distances.
+  performs BPD and BPDQ clustering with five block distances.
 
 - [`BBPDQ()`](https://kskbhat.github.io/blockclusterPDQ/reference/BBPDQ.md)
-  fits the Bayesian version for Gaussian blocks.
+  performs Bayesian BPDQ clustering for Gaussian blocks.
 
 - [`cari()`](https://kskbhat.github.io/blockclusterPDQ/reference/cari.md)
-  compares two block partitions.
+  compares two block clusterings.
 
 - [`rblocknorm()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblocknorm.md)
   and
   [`rblockbinom()`](https://kskbhat.github.io/blockclusterPDQ/reference/rblockbinom.md)
   simulate Gaussian and binomial block data.
+
+## References
+
+Bhat Kapu, S. and Kiruthika, C. (2025). Block Probabilistic Distance
+Clustering: A Unified Framework and Evaluation. Research Square,
+preprint.
+[doi:10.21203/rs.3.rs-6973596/v1](https://doi.org/10.21203/rs.3.rs-6973596/v1)
 
 ## See also
 
@@ -32,7 +41,7 @@ Useful links:
 
 ## Author
 
-**Maintainer**: Shrikrishna Bhat Kapu <skbhat.in@gmail.com>
+**Maintainer**: Shrikrishna Bhat K <skbhat.in@gmail.com>
 ([ORCID](https://orcid.org/0009-0000-6180-5783)) \[copyright holder\]
 
 Authors:
